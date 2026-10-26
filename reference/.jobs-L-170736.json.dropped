@@ -1,0 +1,162 @@
+[
+ {
+  "card": "characters/杜林",
+  "layer": "role",
+  "images": [
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/杜林\\base.png"
+  ],
+  "d": "11224_role.png",
+  "file": "role_key.png",
+  "p": "請編輯這張圖：只保留畫面中的主角（杜林本人，包括角、頭髮、衣服、靴子、翅膀和尾巴），姿勢、五官、細節、位置、大小、構圖比例完全不要改，不包括角色周圍的環繞的金色光帶和星芒；角色被這些東西擋住的部分請自然補完整；主角的全身要完整（畫面邊緣的手腳、頭髮、衣擺也畫出來）。把主角以外的所有東西全部換成純色 #00FF00 綠色。不要陰影、不要棋盤格、不要邊框、不要裁切，輸出直式圖片。"
+ },
+ {
+  "card": "characters/杜林",
+  "layer": "front",
+  "images": [
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/杜林\\base.png"
+  ],
+  "d": "11224_front.png",
+  "file": "front_key.png",
+  "p": "請編輯這張圖：只保留畫面中的環繞的金色光帶和星芒，它們的形狀、顏色、透明感、位置、大小完全不要改，被角色或其他東西擋住的部分請自然補完整。其他所有東西（角色本人、背景）全部換成純色 #00FF00 綠色。不要陰影、不要棋盤格、不要邊框、不要裁切，輸出直式圖片。"
+ },
+ {
+  "card": "characters/杜林",
+  "layer": "background",
+  "images": [
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/杜林\\base.png"
+  ],
+  "d": "11224_background.png",
+  "file": "background_gen.png",
+  "p": "請編輯這張圖：把角色本人、環繞的金色光帶和星芒全部完整移除，被擋住的地方用周圍的背景自然補滿。其他部分（背景的顏色、漸層、畫風）不要改，構圖比例不變，不要裁切、不要加邊框，輸出直式圖片。"
+ },
+ {
+  "card": "characters/黑蛇騎士·斬風之劍",
+  "layer": "role",
+  "images": [
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/黑蛇騎士·斬風之劍\\base.png"
+  ],
+  "d": "10952_role.png",
+  "file": "role_key.png",
+  "p": "請編輯這張圖：只保留畫面中的主角（黑蛇騎士本人，包括盔甲、披風和手上的大劍），姿勢、五官、細節、位置、大小、構圖比例完全不要改，不包括角色周圍的身前的青綠色風刃；角色被這些東西擋住的部分請自然補完整；主角的全身要完整（畫面邊緣的手腳、頭髮、衣擺也畫出來）。把主角以外的所有東西全部換成純色 #FF00FF 洋紅色。不要陰影、不要棋盤格、不要邊框、不要裁切，輸出直式圖片。"
+ },
+ {
+  "card": "characters/黑蛇騎士·斬風之劍",
+  "layer": "front",
+  "images": [
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/黑蛇騎士·斬風之劍\\base.png"
+  ],
+  "d": "10952_front.png",
+  "file": "front_key.png",
+  "p": "請編輯這張圖：只保留畫面中的身前的青綠色風刃，它們的形狀、顏色、透明感、位置、大小完全不要改，被角色或其他東西擋住的部分請自然補完整。其他所有東西（角色本人、背景）全部換成純色 #FF00FF 洋紅色。不要陰影、不要棋盤格、不要邊框、不要裁切，輸出直式圖片。"
+ },
+ {
+  "card": "characters/黑蛇騎士·斬風之劍",
+  "layer": "background",
+  "images": [
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/黑蛇騎士·斬風之劍\\base.png"
+  ],
+  "d": "10952_background.png",
+  "file": "background_gen.png",
+  "p": "請編輯這張圖：把角色本人、身前的青綠色風刃全部完整移除，被擋住的地方用周圍的背景自然補滿。其他部分（背景的顏色、漸層、畫風）不要改，構圖比例不變，不要裁切、不要加邊框，輸出直式圖片。"
+ },
+ {
+  "card": "characters/靈覺隱修的迷者",
+  "layer": "role",
+  "images": [
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/靈覺隱修的迷者\\base.png"
+  ],
+  "d": "10951_role.png",
+  "file": "role_key.png",
+  "p": "請編輯這張圖：只保留畫面中的主角（迷者本人，包括頭飾、面具、頭髮、衣服和手上的冰晶），姿勢、五官、細節、位置、大小、構圖比例完全不要改，不包括角色周圍的雪花和冰藍色光帶；角色被這些東西擋住的部分請自然補完整；主角的全身要完整（畫面邊緣的手腳、頭髮、衣擺也畫出來）。把主角以外的所有東西全部換成純色 #00FF00 綠色。不要陰影、不要棋盤格、不要邊框、不要裁切，輸出直式圖片。"
+ },
+ {
+  "card": "characters/靈覺隱修的迷者",
+  "layer": "front",
+  "images": [
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/靈覺隱修的迷者\\base.png"
+  ],
+  "d": "10951_front.png",
+  "file": "front_key.png",
+  "p": "請編輯這張圖：只保留畫面中的雪花和冰藍色光帶，它們的形狀、顏色、透明感、位置、大小完全不要改，被角色或其他東西擋住的部分請自然補完整。其他所有東西（角色本人、背景）全部換成純色 #00FF00 綠色。不要陰影、不要棋盤格、不要邊框、不要裁切，輸出直式圖片。"
+ },
+ {
+  "card": "characters/靈覺隱修的迷者",
+  "layer": "background",
+  "images": [
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/靈覺隱修的迷者\\base.png"
+  ],
+  "d": "10951_background.png",
+  "file": "background_gen.png",
+  "p": "請編輯這張圖：把角色本人、雪花和冰藍色光帶全部完整移除，被擋住的地方用周圍的背景自然補滿。其他部分（背景的顏色、漸層、畫風）不要改，構圖比例不變，不要裁切、不要加邊框，輸出直式圖片。"
+ },
+ {
+  "card": "characters/實驗性場力發生裝置",
+  "layer": "role",
+  "images": [
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/實驗性場力發生裝置\\base.png"
+  ],
+  "d": "10771_role.png",
+  "file": "role_key.png",
+  "p": "請編輯這張圖：只保留畫面中的主角（場力發生裝置本體（金色的圓形機械和中間的眼睛）），姿勢、五官、細節、位置、大小、構圖比例完全不要改，不包括角色周圍的上方的金色光環、飛散的碎石和下方的金色光；角色被這些東西擋住的部分請自然補完整；主角的全身要完整（畫面邊緣的手腳、頭髮、衣擺也畫出來）。把主角以外的所有東西全部換成純色 #0000FF 藍色。不要陰影、不要棋盤格、不要邊框、不要裁切，輸出直式圖片。"
+ },
+ {
+  "card": "characters/實驗性場力發生裝置",
+  "layer": "middle",
+  "images": [
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/實驗性場力發生裝置\\base.png"
+  ],
+  "d": "10771_middle.png",
+  "file": "middle_key.png",
+  "p": "請編輯這張圖：只保留畫面中的上方的金色光環，它們的形狀、顏色、透明感、位置、大小完全不要改，被角色或其他東西擋住的部分請自然補完整。其他所有東西（角色本人、飛散的碎石和下方的金色光、背景）全部換成純色 #0000FF 藍色。不要陰影、不要棋盤格、不要邊框、不要裁切，輸出直式圖片。"
+ },
+ {
+  "card": "characters/實驗性場力發生裝置",
+  "layer": "front",
+  "images": [
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/實驗性場力發生裝置\\base.png"
+  ],
+  "d": "10771_front.png",
+  "file": "front_key.png",
+  "p": "請編輯這張圖：只保留畫面中的飛散的碎石和下方的金色光，它們的形狀、顏色、透明感、位置、大小完全不要改，被角色或其他東西擋住的部分請自然補完整。其他所有東西（角色本人、上方的金色光環、背景）全部換成純色 #0000FF 藍色。不要陰影、不要棋盤格、不要邊框、不要裁切，輸出直式圖片。"
+ },
+ {
+  "card": "characters/實驗性場力發生裝置",
+  "layer": "background",
+  "images": [
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/實驗性場力發生裝置\\base.png"
+  ],
+  "d": "10771_background.png",
+  "file": "background_gen.png",
+  "p": "請編輯這張圖：把角色本人、上方的金色光環、飛散的碎石和下方的金色光全部完整移除，被擋住的地方用周圍的背景自然補滿。其他部分（背景的顏色、漸層、畫風）不要改，構圖比例不變，不要裁切、不要加邊框，輸出直式圖片。"
+ },
+ {
+  "card": "characters/聖骸牙獸",
+  "layer": "role",
+  "images": [
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/聖骸牙獸\\base.png"
+  ],
+  "d": "10503_role.png",
+  "file": "role_key.png",
+  "p": "請編輯這張圖：只保留畫面中的主角（聖骸牙獸本體，包括頭骨、身體、爪子和尾巴），姿勢、五官、細節、位置、大小、構圖比例完全不要改，不包括角色周圍的身前的綠色光帶；角色被這些東西擋住的部分請自然補完整；主角的全身要完整（畫面邊緣的手腳、頭髮、衣擺也畫出來）。把主角以外的所有東西全部換成純色 #FF00FF 洋紅色。不要陰影、不要棋盤格、不要邊框、不要裁切，輸出直式圖片。"
+ },
+ {
+  "card": "characters/聖骸牙獸",
+  "layer": "front",
+  "images": [
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/聖骸牙獸\\base.png"
+  ],
+  "d": "10503_front.png",
+  "file": "front_key.png",
+  "p": "請編輯這張圖：只保留畫面中的身前的綠色光帶，它們的形狀、顏色、透明感、位置、大小完全不要改，被角色或其他東西擋住的部分請自然補完整。其他所有東西（角色本人、背景）全部換成純色 #FF00FF 洋紅色。不要陰影、不要棋盤格、不要邊框、不要裁切，輸出直式圖片。"
+ },
+ {
+  "card": "characters/聖骸牙獸",
+  "layer": "background",
+  "images": [
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/聖骸牙獸\\base.png"
+  ],
+  "d": "10503_background.png",
+  "file": "background_gen.png",
+  "p": "請編輯這張圖：把角色本人、身前的綠色光帶全部完整移除，被擋住的地方用周圍的背景自然補滿。其他部分（背景的顏色、漸層、畫風）不要改，構圖比例不變，不要裁切、不要加邊框，輸出直式圖片。"
+ }
+]

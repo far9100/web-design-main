@@ -1,0 +1,8 @@
+<!-- 技能圖示：元素戰技（迴旋的星芒） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="-24 -24 48 48" fill="#ece3cf">
+  <path d="M0,-17 C1.5,-6 6,-1.5 17,0 C6,1.5 1.5,6 0,17 C-1.5,6 -6,1.5 -17,0 C-6,-1.5 -1.5,-6 0,-17Z"/>
+  <path d="M-14,-10 A17,17 0 0 1 10,-14" fill="none" stroke="#ece3cf" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M14,10 A17,17 0 0 1 -10,14" fill="none" stroke="#ece3cf" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="12" cy="-12" r="2"/>
+  <circle cx="-12" cy="12" r="2"/>
+</svg>

@@ -1,0 +1,8 @@
+<!-- 技能圖示：被動技能（站立的人形） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="-24 -24 48 48" fill="#ece3cf">
+  <circle cx="0" cy="-14" r="5"/>
+  <path d="M-8,-6 Q0,-9 8,-6 L6,6 L3,6 L3,19 L-3,19 L-3,6 L-6,6Z"/>
+  <path d="M-15,-2 L-10,-8 M15,-2 L10,-8" stroke="#ece3cf" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="-14" cy="6" r="2"/>
+  <circle cx="14" cy="6" r="2"/>
+</svg>

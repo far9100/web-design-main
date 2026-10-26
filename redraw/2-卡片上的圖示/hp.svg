@@ -1,0 +1,16 @@
+<!-- 角色牌左上角的生命值水滴：金框、米白底（數字由網頁疊上去） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="70" viewBox="0 0 60 70">
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6eccd"/>
+      <stop offset="1" stop-color="#b59c6c"/>
+    </linearGradient>
+    <radialGradient id="fill" cx=".45" cy=".6" r=".6">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="1" stop-color="#e7dcc4"/>
+    </radialGradient>
+  </defs>
+  <path d="M30,2 C35,14 52,26 54,42 C56,58 44,68 30,68 C16,68 4,58 6,42 C8,26 25,14 30,2Z" fill="#4c3f33"/>
+  <path d="M30,6 C34,17 49,28 51,42 C53,56 42,65 30,65 C18,65 7,56 9,42 C11,28 26,17 30,6Z" fill="url(#rim)"/>
+  <path d="M30,12 C34,21 45,30 47,42 C48,53 40,61 30,61 C20,61 12,53 13,42 C15,30 26,21 30,12Z" fill="url(#fill)" stroke="#9c8660" stroke-width="1"/>
+</svg>

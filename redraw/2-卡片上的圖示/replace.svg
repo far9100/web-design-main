@@ -1,0 +1,14 @@
+<!-- 初始手牌：要替換的卡中間的紅色叉叉（外面一圈箭頭） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="-70 -70 140 140">
+  <defs>
+    <radialGradient id="red" cx=".5" cy=".4" r=".6">
+      <stop offset="0" stop-color="#ff5a4a"/>
+      <stop offset=".75" stop-color="#d9281f"/>
+      <stop offset="1" stop-color="#a8170f"/>
+    </radialGradient>
+  </defs>
+  <path d="M-52,-24 A58,58 0 1 1 -40,42" fill="none" stroke="#f4b6a6" stroke-width="10" stroke-linecap="round" opacity=".85"/>
+  <path d="M-66,-30 L-50,-8 L-36,-34Z" fill="#f4b6a6" opacity=".85"/>
+  <circle r="44" fill="url(#red)" stroke="#ffd6cc" stroke-width="4"/>
+  <path d="M-17,-17 L17,17 M17,-17 L-17,17" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+</svg>

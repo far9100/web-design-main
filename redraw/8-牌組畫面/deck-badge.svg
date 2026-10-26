@@ -1,0 +1,17 @@
+<!-- 出戰中的牌組：牌組盒左上角的藍灰色盾牌，裡面是交叉的雙劍（67×86） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="67" height="86" viewBox="0 0 67 86">
+  <defs>
+    <g id="sword">
+      <path d="M0,-28 L2.8,-23 V7 H-2.8 V-23Z"/>
+      <rect x="-8.5" y="7" width="17" height="3.6" rx="1.6"/>
+      <rect x="-2" y="10.6" width="4" height="8" rx="1"/>
+      <circle cx="0" cy="20.5" r="2.6"/>
+    </g>
+  </defs>
+  <path d="M8,1.5 H59 Q65.5,1.5 65.5,8 V58 L33.5,84 L1.5,58 V8 Q1.5,1.5 8,1.5Z" fill="#53637f" stroke="#a7b6cf" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M10.5,8 H56.5 Q59,8 59,10.5 V55 L33.5,76 L8,55 V10.5 Q8,8 10.5,8Z" fill="none" stroke="#7385a5" stroke-width="1.5" stroke-linejoin="round"/>
+  <g fill="#eef2f8" transform="translate(33.5 39)">
+    <use href="#sword" transform="rotate(42)"/>
+    <use href="#sword" transform="rotate(-42)"/>
+  </g>
+</svg>

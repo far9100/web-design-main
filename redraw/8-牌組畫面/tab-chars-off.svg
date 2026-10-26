@@ -1,0 +1,7 @@
+<!-- 編輯牌組上方的分頁「角色牌」（沒選到時）：淺灰的卡片、深色的人像 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="38" height="52" viewBox="0 0 38 52">
+  <path d="M19,0.5 L23,4.5 H33 Q36.5,4.5 36.5,8 V44 Q36.5,47.5 33,47.5 H23 L19,51.5 L15,47.5 H5 Q1.5,47.5 1.5,44 V8 Q1.5,4.5 5,4.5 H15Z" fill="#c0b9b1"/>
+  <rect x="5" y="8" width="28" height="36" rx="2.5" fill="none" stroke="#ddd7cf" stroke-width="1.4"/>
+  <circle cx="19" cy="21" r="6.6" fill="#2b2329"/>
+  <path d="M8.5,40.5 C8.5,32.8 13,29.4 19,29.4 C25,29.4 29.5,32.8 29.5,40.5Z" fill="#2b2329"/>
+</svg>
