@@ -1,0 +1,280 @@
+/* ============================================================
+   五、面板共用：底色、標題列、分隔線、關閉鈕
+   ============================================================ */
+.panel { background: var(--veil); }
+
+.panel__icon { position: absolute; }
+
+.panel__title {
+  position: absolute;
+  left: 120px;
+  top: 33.4px;
+  font-size: 24px;
+  color: var(--tan);
+  white-space: nowrap;
+}
+
+.panel__title span {                /* 「設定 / 聲音」中間的斜線 */
+  display: inline-block;
+  width: 1.24em;
+  text-align: center;
+}
+
+.panel__rule {
+  position: absolute;
+  left: 0;
+  top: 85.8px;
+  width: 1920px;
+  height: 20px;
+}
+
+.panel__close {                     /* 對話回顧：只有一個 ✕ */
+  position: absolute;
+  left: 1818.6px;
+  top: 23.85px;
+  width: 48px;
+  height: 48px;
+  transition: transform .12s, filter .12s;
+}
+
+.panel__close img {
+  width: 36px;
+  height: 36px;
+  margin: auto;
+  opacity: .7;
+}
+
+.panel__close--round {              /* 設定：米色圓鈕，外面一圈淡環 */
+  left: 1820.6px;
+  top: 24.65px;
+  width: 46.6px;
+  height: 46.6px;
+  border-radius: 50%;
+  background: var(--cream);
+  box-shadow: 0 0 0 5.6px rgba(235, 228, 216, .45);
+}
+
+.panel__close--round img {
+  width: 29px;
+  height: 29px;
+  opacity: 1;
+}
+
+/* 關閉鈕的滑鼠回饋：移上去稍微變亮、放大，按下去縮小（設定的米色圓鈕不一樣，寫在下面） */
+.panel__close:hover { filter: brightness(1.08); transform: scale(1.06); }
+.panel__close:active { transform: scale(.95); }
+
+/* 設定的關閉鈕：移上去外圈變成實心的白色，按下去整顆變黃；大小不變 */
+.panel__close--round { transition: background-color .05s, box-shadow .05s; }
+.panel__close--round:hover { filter: none; transform: none; box-shadow: 0 0 0 5.6px #eeebe3; }
+.panel__close--round:active { transform: none; background: #f3dc98; box-shadow: 0 0 0 5.6px #fbf0b3, 0 0 8px 6px rgba(251, 240, 179, .5); }
+.panel__close--round:active img { opacity: .45; }
+
+/* ============================================================
+   六、對話回顧
+   ============================================================ */
+.review .panel__icon {
+  left: 48.8px;
+  top: 18.1px;
+  width: 56px;
+  height: 56px;
+}
+
+.review__list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 114.4px;
+  bottom: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 188, 142, .5) transparent;
+}
+
+.review__row {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 50.5px;
+  margin: 0 219px 7.375px 219.5px;
+  padding-bottom: 4.8px;            /* 讓文字落在列的視覺中線上 */
+  font-size: 24px;
+  white-space: nowrap;
+}
+
+.review__row--choice { background: rgba(255, 255, 255, .1); }   /* 玩家選過的選項：整列反白 */
+
+.review__who {
+  flex: none;
+  width: 346.75px;
+  margin-right: 28.75px;
+  text-align: right;
+  color: var(--tan);
+}
+
+.review__tag {                      /* 「選項」標籤 */
+  position: relative;
+  top: 1.65px;
+  display: inline-block;
+  width: 75px;
+  height: 27px;
+  border-radius: 3px;
+  background: var(--tan);
+  color: var(--slate);
+  margin-right: .7px;
+  font-size: 21.5px;
+  line-height: 22.5px;
+  text-align: center;
+}
+
+.review__text { color: #ede4d8; }
+
+/* ============================================================
+   七、設定 / 聲音
+   ============================================================ */
+.settings .panel__icon {
+  left: 49.05px;
+  top: 24.8px;
+  width: 59px;
+  height: 46px;
+}
+
+/* 左側分頁 */
+.settings__tab {
+  position: absolute;
+  left: 105px;
+  top: 131.05px;
+  display: flex;
+  align-items: center;
+  font-size: 39px;
+}
+
+.settings__tab img {                /* 菱形圖示比文字的中線低一點 */
+  position: relative;
+  top: 4.15px;
+  flex: none;
+}
+
+.settings__tab span { margin-left: 13px; }
+
+/* 右側內容 */
+.settings__body {
+  position: absolute;
+  left: 480.5px;
+  top: 133.1px;
+  width: 1319.5px;
+  display: flex;
+  flex-direction: column;
+}
+
+.settings__heading {
+  margin-bottom: 21.6px;
+  font-size: 28.5px;
+  text-indent: -.7px;
+}
+
+.volume + .settings__heading { margin-top: 7.65px; }
+
+/* 一列音量：標籤、喇叭圖示、數字、滑桿 */
+.volume {
+  position: relative;
+  height: 55.75px;
+  margin-bottom: 11.42px;
+  border-radius: 28px;
+  background: var(--row-pattern) left center / auto 100% no-repeat rgba(235, 228, 216, .815);   /* 左端有淡淡的花紋 */
+  color: var(--ink);
+}
+
+/* 滑鼠移到的那一列（或正在拖它的滑桿）：底色變實，外面一圈白框 */
+.volume:hover,
+.volume:has(input:active) {
+  background-color: rgb(235, 228, 216);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .92), 0 0 5px rgba(255, 255, 255, .4);
+}
+
+.volume__label {
+  position: absolute;
+  left: 28.75px;
+  top: 13.2px;
+  font-size: 23.8px;
+}
+
+.volume__icon {
+  position: absolute;
+  left: 801.55px;
+  top: 13.4px;
+  height: 28px;                     /* 寬度跟著圖檔走：音量 0 的那張多了禁止標示，比較寬 */
+}
+
+/* 音量是 0（.is-muted）而且那一列亮著的時候，紅色禁止標示後面襯一塊白色的圓底（比標示大一圈）；
+   沒亮的列不襯，標示直接疊在那一列的底色上 */
+.volume.is-muted:hover .volume__icon,
+.volume.is-muted:has(input:active) .volume__icon {
+  background: radial-gradient(circle at 30.45px 14px, #fffefd 11.9px, rgba(255, 254, 253, 0) 12.9px);
+}
+
+.volume__value {
+  position: absolute;
+  left: 851.15px;
+  top: 9.75px;
+  box-sizing: border-box;
+  width: 69px;
+  height: 36.25px;
+  border: 1.5px solid rgba(0, 0, 0, .06);
+  border-radius: 4px;
+  font-size: 25.5px;
+  line-height: 27.5px;
+  text-align: center;
+}
+
+.volume__slider {                   /* 軌道：亮的部分填到滑塊中心為止 */
+  position: absolute;
+  left: 951.1px;
+  top: 50%;
+  width: 338.9px;
+  height: 7.8px;
+  margin-top: -3.9px;
+  border-radius: 3.9px;
+  background: linear-gradient(to right, #f9ede2 calc(8.65px + var(--value) * 32.175px), #6b6a64 0);
+}
+
+.volume__slider input {             /* 原生滑桿疊在軌道上，只看得到菱形滑塊 */
+  position: absolute;
+  left: -5.6px;
+  top: 50%;
+  width: 350.25px;
+  height: 40px;
+  margin: -20px 0 0;
+  -webkit-appearance: none;
+          appearance: none;
+  background: none;
+  cursor: inherit;
+}
+
+.volume__slider input::-webkit-slider-runnable-track {
+  height: 40px;
+  background: none;
+}
+
+.volume__slider input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28.5px;
+  height: 28.5px;
+  margin-top: 5.75px;
+  background: var(--knob) center / contain no-repeat;
+  filter: drop-shadow(0 0 1px rgba(60, 50, 30, .5));
+}
+
+.volume__slider input::-moz-range-track { background: none; }
+
+.volume__slider input::-moz-range-thumb {
+  width: 28.5px;
+  height: 28.5px;
+  border: 0;
+  border-radius: 0;
+  background: var(--knob) center / contain no-repeat;
+  filter: drop-shadow(0 0 1px rgba(60, 50, 30, .5));
+}

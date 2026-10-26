@@ -1,0 +1,446 @@
+/* ============================================================
+   七聖召喚：整頁的畫面
+     VS 載入 → 初始手牌 → （選出戰角色在牌桌上）→ 擲骰 → 重擲骰子／擲骰結果 → … → 對局失敗
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   共用：畫面上方的大標題、小字說明，下方的膠囊鈕
+   ------------------------------------------------------------ */
+.screen {
+  position: absolute;
+  inset: 0;
+}
+
+.screen__title {
+  position: absolute;
+  left: 0;
+  top: 172px;
+  width: 100%;
+  font-size: 54px;
+  text-align: center;
+  color: #fff;
+  letter-spacing: 2px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, .45);
+}
+
+.screen__sub {
+  position: absolute;
+  left: 0;
+  top: 238px;
+  width: 100%;
+  font-size: 23px;
+  text-align: center;
+  color: rgba(236, 229, 216, .8);
+}
+
+/* 膠囊鈕：深色的尖頭外框、米白的底，左邊一個圓形圖示 */
+.pill {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  width: 344px;
+  height: 74px;
+  transition: transform .1s linear, filter .1s;
+}
+
+.pill::before {                     /* 外框：左右兩端是尖的 */
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 50%, calc(100% - 20px) 100%, 20px 100%, 0 50%);
+  background: linear-gradient(#a08a66, #6a5640);
+}
+
+.pill::after {                      /* 米白的底 */
+  content: "";
+  position: absolute;
+  inset: 7px 18px;
+  border-radius: 30px;
+  background: linear-gradient(#f7f2e8, #e4dccb);
+  box-shadow: 0 0 0 2px #fff6df, inset 0 -3px 4px rgba(150, 130, 100, .25);
+}
+
+.pill__icon {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-left: 26px;
+  border-radius: 50%;
+  background: #353c4b;
+  display: grid;
+  place-items: center;
+}
+
+.pill__icon::before {               /* 預設：黃色的圓圈（確定） */
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3.5px #f2c94c;
+}
+
+.pill__icon img { width: 26px; height: 26px; }
+.pill__icon:has(img)::before { display: none; }
+
+.pill__text {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  margin-right: 48px;
+  font-size: 25px;
+  text-align: center;
+  color: #3b4354;
+}
+
+.pill:hover { filter: brightness(1.06); transform: scale(1.03); transition-duration: .05s; }
+.pill:active { transform: scale(.97); }
+.pill:active::after { background: linear-gradient(#ffe9a8, #f2d27a); }
+
+/* ------------------------------------------------------------
+   VS 載入
+   ------------------------------------------------------------ */
+.vs {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  background: url("../../icons/tcg/vs-bg.svg") center / 100% 100%;
+}
+
+.vs.is-off { transition-duration: .15s, 0s; transition-delay: 0s, .15s; }   /* 收掉的時候很快（10.6–10.8） */
+
+/* 名牌：外框、捲邊和上下兩段色帶都畫在 plate-own.svg／plate-opp.svg，頭像疊在框的中心 (70, 55) */
+.vs__plate {
+  position: absolute;
+  top: 203px;
+  width: 420px;
+  height: 110px;
+  background: url("../../icons/tcg/plate-own.svg") 0 0 / 100% 100% no-repeat;
+}
+
+.vs__plate--own { left: 302px; --status-ink: #dcc7a3; }
+.vs__plate--opp { left: 1166px; --status-ink: #b9c4d8; background-image: url("../../icons/tcg/plate-opp.svg"); }
+
+.vs__plate .plate__avatar {
+  position: absolute;
+  left: 31px;
+  top: 16px;
+  width: 78px;
+  height: 78px;
+  box-shadow: none;
+}
+
+.vs__plate .plate__text {
+  position: absolute;
+  left: 135px;
+  top: 12px;
+  margin: 0;
+}
+
+.vs__plate .plate__name { font-size: 30px; line-height: 38px; }
+.vs__plate .plate__status { margin-top: 9px; font-size: 21px; color: var(--status-ink); }
+
+.vs__cards .card { top: 401px; }
+
+/* 再次挑戰：先只有背景，0.2 秒後名牌、卡片、VS 字和提示才出現（.is-bare） */
+.vs > * { transition: opacity .2s linear; }
+.vs.is-bare > * { opacity: 0; transition: none; }
+
+.vs__word {
+  position: absolute;
+  left: 0;
+  top: 445px;
+  width: 100%;
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: 168px;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  color: #fff;
+  letter-spacing: -4px;
+  text-shadow: 0 0 20px rgba(255, 230, 190, .7), 0 4px 10px rgba(80, 40, 20, .35);
+}
+
+.vs__tip-title {
+  position: absolute;
+  left: 0;
+  top: 878px;
+  width: 100%;
+  font-size: 24px;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+}
+
+.vs__tip {
+  position: absolute;
+  left: 360px;
+  top: 922px;
+  width: 1200px;
+  font-size: 22px;
+  line-height: 1.45;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+}
+
+/* 載入進度：七個元素圖示一開始就有淡淡的外框，由左到右依序亮起來；
+   亮起來的時間不平均（像真的在載入），由 js/tcg/phases.js 的 VS_LIGHT 設定 --at */
+.vs__progress {
+  position: absolute;
+  left: 50%;
+  top: 990px;
+  display: flex;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+
+.vs__progress img {
+  width: 40px;
+  height: 40px;
+  filter: brightness(0) invert(1) drop-shadow(0 1px 2px rgba(0, 0, 0, .5));
+  opacity: .22;
+  animation: vs-light .2s linear forwards;
+  animation-delay: var(--at);
+}
+
+@keyframes vs-light {
+  to { opacity: 1; }
+}
+
+/* ------------------------------------------------------------
+   初始手牌：五張卡一排，點一下標記替換
+   ------------------------------------------------------------ */
+.mulligan .card {
+  --w: 204;
+  top: 362px;
+  transition: transform .15s, filter .15s, left .3s cubic-bezier(.3, 0, .2, 1);
+}
+
+.mulligan .card:hover { transform: translateY(-8px); filter: brightness(1.06) drop-shadow(0 0 8px rgba(255, 240, 200, .5)); }
+
+.mulligan .card__mark { width: 13.5em; height: 13.5em; }   /* 替換的叉叉比打勾大（replace.svg 168×168，一單位 1px） */
+
+.mulligan__tag {                    /* 卡片下面的「替換」：紅色的光暈 */
+  position: absolute;
+  isolation: isolate;               /* 光暈（z-index: -1）留在字的後面，不會掉到整個畫面的底下 */
+  top: 735px;
+  width: 204px;
+  font-size: 22px;
+  text-align: center;
+  color: #f3d6cf;
+  opacity: 0;
+  transition: opacity .12s;
+  pointer-events: none;
+}
+
+.mulligan__tag::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: 150px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(200, 40, 30, .75), transparent);
+}
+
+.mulligan__tag.is-on { opacity: 1; }
+
+.mulligan .pill,
+.reroll .pill { left: 788px; top: 910px; }
+
+/* 發牌、替換的時候：標題和按鈕先藏起來，不能按 */
+.mulligan > :not(.mulligan__cards) { transition: opacity .25s; }
+
+.mulligan.is-dealing > :not(.mulligan__cards) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mulligan.is-dealing .card { pointer-events: none; }
+
+/* 右上角的眼睛鈕（.is-peek）：暫時藏起初始手牌、重擲骰子的畫面，看底下的牌桌；再點一下回來 */
+.tcg.is-peek .board__dim,
+.tcg.is-peek .screen { opacity: 0; pointer-events: none; }
+.tcg.is-peek [data-act="peek"] { background: #f3dc98; }
+
+/* ------------------------------------------------------------
+   擲骰：牌桌中間的聚光燈，骰子在光裡滾
+   ------------------------------------------------------------ */
+.dice-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.dice-stage::before {               /* 聚光燈：中心在 (950, 470) */
+  content: "";
+  position: absolute;
+  left: 950px;
+  top: 470px;
+  width: 800px;
+  height: 740px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .8), rgba(230, 250, 245, .5) 55%, transparent);
+  mix-blend-mode: screen;
+  opacity: 0;
+  transition: opacity .3s;
+}
+
+.dice-stage.is-lit::before { opacity: 1; }
+
+.dice-stage::after {                /* 骰子丟進來時，下方中央的框飾發金光 */
+  content: "";
+  position: absolute;
+  left: 960px;
+  top: 1040px;
+  width: 520px;
+  height: 120px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 246, 210, .95), rgba(255, 214, 120, .6) 45%, transparent);
+  mix-blend-mode: screen;
+  opacity: 0;
+}
+
+.dice-stage.is-thrown::after { animation: crest-glow .9s ease-out; }
+
+@keyframes crest-glow {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ------------------------------------------------------------
+   重擲骰子、擲骰結果：2×4 顆骰子
+   ------------------------------------------------------------ */
+.reroll__msg {
+  position: absolute;
+  left: 0;
+  top: 856px;
+  width: 100%;
+  font-size: 24px;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .5);
+}
+
+/* data-step：arrive 骰子飛進格子（還沒有字）→ choose 選要重擲的（標題、說明、確定鈕）→
+   rolling 重擲中（什麼字都沒有）→ result 擲骰結果（標題換字、下面一行提示）→ out 全部淡出 */
+.reroll > * { transition: opacity .2s; }
+.reroll[data-step="result"] .screen__title { top: 180px; }
+.reroll:not([data-step="choose"]):not([data-step="result"]) .screen__title,
+.reroll:not([data-step="choose"]) .screen__sub,
+.reroll:not([data-step="choose"]) .pill,
+.reroll:not([data-step="result"]) .reroll__msg { opacity: 0; pointer-events: none; }
+.reroll[data-step="out"] > * { opacity: 0; transition-duration: .25s; }
+.reroll:not([data-step="choose"]) .reroll__dice { pointer-events: none; }
+
+/* ------------------------------------------------------------
+   對局失敗
+   ------------------------------------------------------------ */
+.defeat {                           /* 牌桌模糊、變暗，罩一層深藍色：中間比較亮、四邊比較暗 */
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  -webkit-backdrop-filter: blur(10px) brightness(.55) saturate(.6);
+          backdrop-filter: blur(10px) brightness(.55) saturate(.6);
+  background: radial-gradient(70% 75% at 50% 58%, rgba(60, 70, 150, .4), rgba(30, 38, 70, .45) 55%, rgba(8, 14, 18, .62));
+}
+
+.defeat::before {                   /* 下方兩側的浪花 */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../../icons/tcg/defeat-deco.svg") center / 100% 100%;
+}
+
+.defeat__title {
+  position: absolute;
+  left: 0;
+  top: 362px;
+  width: 100%;
+  font-size: 74px;
+  text-align: center;
+  color: #fff;
+  letter-spacing: 3px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .5);
+}
+
+.defeat__tips {
+  position: absolute;
+  left: 504px;
+  top: 480px;
+  width: 910px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.defeat__tips li {                  /* 提示列：中間偏左最亮，往兩端淡掉 */
+  display: flex;
+  align-items: center;
+  height: 45px;
+  margin-bottom: 10px;
+  padding-left: 18px;
+  background: linear-gradient(to right, rgba(110, 135, 175, .28), rgba(110, 135, 175, .52) 18%, rgba(110, 135, 175, .45) 55%, rgba(110, 135, 175, .22));
+  font-size: 23px;
+  color: #e6eaf1;
+}
+
+.defeat__tips li::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  margin-right: 16px;
+  background: url("../../icons/tcg/star-line.svg") center / 100% 100%;   /* 空心的四角星（影片 117.0 秒是灰藍色） */
+  filter: grayscale(1) brightness(1.25);
+  opacity: .6;
+}
+
+.defeat__count {
+  position: absolute;
+  left: 0;
+  top: 829px;
+  width: 100%;
+  font-size: 24px;
+  text-align: center;
+  color: #ffd24f;
+}
+
+.defeat .pill { top: 882px; width: 424px; height: 76px; }
+.defeat .pill--quit { left: 519px; }
+.defeat .pill--retry { left: 977px; }
+.defeat .pill__icon { width: 46px; height: 46px; }
+
+/* 進場：「對局失敗」先出現在畫面正中間，1.4 秒後往上移到最後的位置，
+   同時提示、倒數和按鈕淡入（.is-full，由 js/tcg/phases.js 的 defeat 加上） */
+.defeat__title {
+  transform: translateY(132px);
+  transition: transform .35s cubic-bezier(.3, 0, .2, 1);
+}
+
+.defeat.is-full .defeat__title { transform: none; }
+
+.defeat__tips,
+.defeat__count,
+.defeat .pill {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .35s linear, transform .1s linear, filter .1s;
+}
+
+.defeat.is-full .defeat__tips,
+.defeat.is-full .defeat__count,
+.defeat.is-full .pill {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* VS 畫面的角色卡只有卡圖和金框，沒有生命值和充能 */
+.vs .card__hp,
+.vs .card__energy { display: none; }

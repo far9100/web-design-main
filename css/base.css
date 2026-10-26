@@ -1,0 +1,155 @@
+/* ============================================================
+   設定：換背景圖只要改 --bg-image 這一行
+   （網址是從這個 css 資料夾算起的，放在 index.html 旁邊的圖片要寫成 ../檔名）
+   ============================================================ */
+:root {
+  --bg-image: url("../background.jpg");
+
+  --cream: #ebe4d8;        /* 圓形按鈕底色 */
+  --slate: #3b4354;        /* 回顧裡「選項」標籤的字 */
+  --gold: #ffc200;         /* 角色名 */
+  --text: #f5f1ed;         /* 對話內文 */
+  --pill: #263240;         /* 選項底色 */
+  --pill-line: #7a7566;    /* 選項框線：亮起來的選項（目前選到的，或滑鼠移到的）閃爍時最暗的顏色 */
+  --pill-line-bright: #dbd3bf;   /* 亮起來的選項：框線在上一個顏色和這個顏色之間來回閃爍，這是最亮的時候 */
+  --pill-line-dim: #595853;      /* 沒亮的選項：框線不閃，停在這個顏色 */
+  --pill-glow-in: rgba(255, 255, 255, .94);    /* 閃爍到最亮時，框線內側的光暈（最暗時完全沒有） */
+  --pill-glow-out: rgba(255, 255, 255, .78);   /* 閃爍到最亮時，框線外側的光暈 */
+  --pill-press: #ffe04c;         /* 按下選項時整個變黃：最左邊的顏色 */
+  --pill-press-end: #a89c46;     /* 變黃的選項往右漸漸變成這個顏色（同時淡出） */
+  --tan: #d4bc8e;          /* 面板的標題、回顧裡的角色名 */
+  --ink: #495267;          /* 設定面板裡的深色字 */
+  --veil: rgba(24, 39, 54, .9);   /* 面板蓋在畫面上的底色 */
+
+  --font: "HYWenHei-85W", "汉仪文黑-85W", "UI Sans Local", "Noto Sans SC",
+          "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+
+  /* 圖示都是 icons/ 資料夾裡的 .svg 檔，顏色寫在各個檔案裡，改上面的色票不會連動 */
+  --knob: url("../icons/knob.svg");   /* 音量滑桿的菱形滑塊 */
+  --row-pattern: url("../icons/row-pattern.svg");   /* 音量列左端的花紋 */
+}
+
+/* 遊戲字型的字形與標點位置接近簡體黑體，所以優先找本機的 Noto Sans SC 粗體 */
+@font-face {
+  font-family: "UI Sans Local";
+  font-weight: 700;
+  src: local("Noto Sans SC Bold"), local("NotoSansSC-Bold"),
+       local("Noto Sans CJK SC Bold"), local("NotoSansCJKsc-Bold"),
+       local("Source Han Sans SC Bold"), local("SourceHanSansSC-Bold");
+}
+
+/* ============================================================
+   舞台：固定 1920×1080，由 js/stage.js 等比縮放到視窗大小
+   以下所有 px 都是這個 1920×1080 畫面上的座標
+   ============================================================ */
+html, body { height: 100%; margin: 0; }
+body { background: #000; overflow: hidden; }
+
+/* 滑鼠游標：整個畫面都用遊戲的樣式（icons/cursor.svg），移到按鈕上也不會換成手指。
+   圖檔後面的兩個數字是箭頭尖端在圖裡的位置 */
+html { cursor: url("../icons/cursor.svg") 1 1, auto; }
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  transform: translate(-50%, -50%) scale(var(--stage-scale, 1));
+  font-family: var(--font);
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  user-select: none;
+}
+
+/* 重設瀏覽器預設樣式；:where 讓這幾組不會蓋過後面各元件自己的設定 */
+:where(.stage p, .stage h2, .stage h3) { margin: 0; }
+
+:where(.stage button) {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: inherit;                  /* 沿用上面設定的游標 */
+}
+
+/* 圖示：不接收滑鼠，點擊算在外層的按鈕上，按住移動時也不會被當成圖片拖走 */
+:where(.stage img) {
+  display: block;
+  pointer-events: none;
+}
+
+.stage button:focus-visible,
+.stage input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+/* 全形標點：遊戲字型的標點比一個字窄，這裡把多出來的空白收掉。
+   寬度一律用左邊的 margin 調、位置再用 left 移回來；
+   右邊不放負的 margin，否則標點剛好在行尾時會被擠到下一行。 */
+.comma, .bang, .ask, .rq { position: relative; }
+.comma { margin-left: -.3em; left: .23em; }    /* ， 佔 0.7 字寬，並再靠左一點 */
+.bang { margin-left: -.15em; left: .15em; }    /* ！ 佔 0.85 字寬 */
+.ask { margin-left: .09em; left: .01em; }      /* ？ 整個往右一點 */
+.lq { margin: 0 .1em 0 -.42em; }               /* 「 收掉左邊的空白 */
+.rq { margin-left: -.28em; left: .43em; }      /* 」 收掉右邊的空白 */
+.lp { margin: 0 .2em 0 -.52em; }               /* （ 收掉左邊的空白 */
+
+/* ============================================================
+   畫面狀態：.stage 的 data-view 決定現在顯示哪一層
+     hud      平常的介面（選單、對話、選項）
+     review   對話回顧
+     settings 設定 / 聲音
+     clean    全部隱藏，只剩背景
+     （七聖召喚的對局 tcg 在 css/tcg/board.css、牌組 decks 在 css/tcg/decks.css）
+   ============================================================ */
+.hud,
+.panel {
+  position: absolute;
+  inset: 0;
+}
+
+/* 平常的介面：開面板時立刻消失；關面板時等面板淡出完（0.2 秒）才立刻出現 */
+.hud { transition: visibility 0s .2s; }
+
+.stage:not([data-view="hud"]) .hud {
+  visibility: hidden;
+  pointer-events: none;
+  transition: none;
+}
+
+.stage[data-view="clean"] .hud {    /* 隱藏介面：淡出 */
+  opacity: 0;
+  transition: opacity .15s, visibility 0s .15s;
+}
+
+.panel {                            /* 關面板：0.2 秒淡出，淡出完才真的藏起來 */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .2s linear, visibility 0s .2s;
+}
+
+/* 開面板：畫面先空 0.27 秒，再用 0.13 秒淡入（一開始就算可見，才能馬上接收焦點） */
+.stage[data-view="review"] .review,
+.stage[data-view="settings"] .settings {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity .13s linear .27s;
+}
+
+/* ============================================================
+   一、背景圖（圖片還沒放進資料夾時，顯示底下的深色漸層）
+   ============================================================ */
+.scene {
+  position: absolute;
+  inset: 0;
+  background:
+    var(--bg-image) center / cover no-repeat,
+    linear-gradient(#4a5560, #2b353e 60%, #1c242b);
+}

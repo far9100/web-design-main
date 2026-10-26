@@ -1,0 +1,122 @@
+[
+ {
+  "scene": "normal",
+  "title": "普通攻擊：雅珂達「見機行矢」（物理）打菈烏瑪（01:18；對齊命中的白光）",
+  "video_t0": 78.2,
+  "step": 0.06666666666666667,
+  "align_shift": 0.192,
+  "frames": 28,
+  "main_run": 2,
+  "pooled_frames": 146
+ },
+ {
+  "scene": "skill",
+  "title": "元素戰技：菈烏瑪「聖言述詠・終宵永眠」（草）打雅珂達（01:03.2 起；對齊命中的白光）",
+  "video_t0": 63.2,
+  "step": 0.06666666666666667,
+  "align_shift": 0.335,
+  "frames": 26,
+  "main_run": 1,
+  "pooled_frames": 80
+ },
+ {
+  "scene": "burst",
+  "title": "元素爆發：芙寧娜「萬眾狂歡」（水）（03:13.6 起；對齊目標上的白光；卡面裡的動畫照指示不做）",
+  "video_t0": 193.6,
+  "step": 0.06666666666666667,
+  "align_shift": 1.704,
+  "frames": 27,
+  "main_run": 2,
+  "pooled_frames": 62
+ },
+ {
+  "scene": "skill2",
+  "title": "元素戰技：哥倫比婭「萬古潮汐」（水）打雅珂達（06:46.2 起；對齊命中的白光）",
+  "video_t0": 406.233,
+  "step": 0.06666666666666667,
+  "align_shift": 0.123,
+  "frames": 29,
+  "main_run": 1,
+  "pooled_frames": 80
+ },
+ {
+  "scene": "jburst",
+  "title": "元素爆發：雅珂達「秘器・獵人的七道具」（風）打菈烏瑪（03:37.6 起；對齊攻擊者的白金閃光）",
+  "video_t0": 217.6,
+  "step": 0.06666666666666667,
+  "align_shift": 1.39,
+  "frames": 44,
+  "main_run": 1,
+  "pooled_frames": 130
+ },
+ {
+  "scene": "lburst",
+  "title": "沒有傷害的元素爆發：菈烏瑪（05:34.4 起；對齊卡牌變白）",
+  "video_t0": 334.4,
+  "step": 0.1,
+  "align_shift": 1.577,
+  "frames": 36,
+  "main_run": 2,
+  "pooled_frames": 98
+ },
+ {
+  "scene": "moonfx",
+  "title": "哥倫比婭被動「借汝月光」的追加傷害：月環、上方的青白閃光（06:49.6）",
+  "video_t0": 409.567,
+  "step": 0.06666666666666667,
+  "align_shift": 0,
+  "frames": 12,
+  "main_run": 1,
+  "pooled_frames": 16
+ },
+ {
+  "scene": "golden",
+  "title": "角色效果發動的金光：哥倫比婭的被動（00:48）",
+  "video_t0": 48.9,
+  "step": 0.06666666666666667,
+  "align_shift": 0,
+  "frames": 11,
+  "main_run": 1,
+  "pooled_frames": 12
+ },
+ {
+  "scene": "play",
+  "title": "我方打出的牌：繽紛馬卡龍（01:44）",
+  "video_t0": 104.6,
+  "step": 0.1,
+  "align_shift": 0.525,
+  "frames": 11,
+  "main_run": 1,
+  "pooled_frames": 11
+ },
+ {
+  "scene": "oppplay",
+  "title": "對方打出的牌：涅朵奇卡（01:50）",
+  "video_t0": 110.7,
+  "step": 0.1,
+  "align_shift": 0.641,
+  "frames": 17,
+  "main_run": 1,
+  "pooled_frames": 18
+ },
+ {
+  "scene": "summon",
+  "title": "召喚物：沙龍成員的結束階段（水、穿透自傷）（04:05）",
+  "video_t0": 245.8,
+  "step": 0.1,
+  "align_shift": 0,
+  "frames": 16,
+  "main_run": 1,
+  "pooled_frames": 16
+ },
+ {
+  "scene": "status",
+  "title": "出戰狀態：霜林聖域的結束階段（草）（03:54）",
+  "video_t0": 234.8,
+  "step": 0.06666666666666667,
+  "align_shift": 0,
+  "frames": 10,
+  "main_run": 1,
+  "pooled_frames": 11
+ }
+]

@@ -1,0 +1,421 @@
+/* ============================================================
+   七聖召喚：卡片（角色牌、行動牌、卡背）、費用徽章、生命值、充能、元素骰圖示
+   卡片的大小由 --w（寬度，px）決定，高度和上面所有的徽章都跟著等比例縮放：
+   1em = 卡寬 164px 時的 10px，所以下面的尺寸都是「卡寬 164px 時的 px ÷ 10」
+   ============================================================ */
+.card {
+  --w: 164;
+  position: absolute;
+  width: calc(var(--w) * 1px);
+  height: calc(var(--w) * 720 / 420 * 1px);   /* 和 card-main 的卡一樣是 420×720 */
+  font-size: calc(var(--w) / 16.4 * 1px);
+  perspective: 120em;
+}
+
+/* 翻面：正面、背面背對背貼在一起，整張轉 180 度就換成另一面 */
+.card__inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform .35s cubic-bezier(.4, 0, .2, 1);
+}
+
+.card.is-down .card__inner { transform: rotateY(180deg); }
+
+.card__face,
+.card__back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.card__back {
+  transform: rotateY(180deg);
+  border-radius: 5.238% / 3.056%;   /* 和卡框的外緣一樣 */
+  background: url("../../icons/tcg/card-back.svg") center / 100% 100%;
+  box-shadow: 0 .3em .8em rgba(0, 0, 0, .35);
+}
+
+.card--back .card__face { display: none; }
+.card--back .card__back { transform: none; }
+
+/* ------------------------------------------------------------
+   卡圖（作法同 card-main，DOM 由 js/tcg/card-art.js 做）：由後到前
+   插圖窗 .card__win（背景分層、角色）→ 卡框 .card__frame（畫布）→ 彩虹鍍膜 .card__foil（閃耀）→
+   破框的角色上半 .card__out → 光澤 .card__glare（傾斜中的大卡）→ 徽章。
+   卡片 420×720，插圖窗 414×714（x 3..417、y 3..717，圓角 18）：插圖的邊緣藏在框底下。
+   圖片的 left/top/width/height 由 JS 依每張卡 card.js 的設定算（百分比）。
+   --px、--py（-1..1）是傾斜量（fx.js 的 tiltCard），平常是 0；--mx、--my 是光點的位置（%），--hyp 是傾斜的程度 0..1
+   ------------------------------------------------------------ */
+.card__face { border-radius: 5.238% / 3.056%; box-shadow: 0 .3em .8em rgba(0, 0, 0, .35); }
+
+.card__win {                        /* 沒有卡圖時：帶名字的色塊 */
+  position: absolute;
+  left: .714%;
+  top: .417%;
+  width: 98.571%;
+  height: 99.167%;
+  overflow: hidden;
+  border-radius: 4.348% / 2.521%;
+  background:
+    radial-gradient(120% 70% at 50% 30%, var(--art-light, #b9c7d8), transparent 70%),
+    linear-gradient(160deg, var(--art-a, #6b7f99), var(--art-b, #2f3b4f));
+}
+
+.card__win img,
+.card__out img { position: absolute; display: block; max-width: none; pointer-events: none; opacity: 0; }
+.card__win img.ready,
+.card__out img.ready { opacity: 1; }
+
+.card__label {                      /* 色塊上的名字：直排在中間 */
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  writing-mode: vertical-rl;
+  font-size: 2.2em;
+  letter-spacing: .15em;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, .82);
+  text-shadow: 0 0 .3em rgba(0, 0, 0, .45);
+}
+
+.card__win.has-art .card__label { display: none; }
+
+/* 背景分層：每層依深度（--tx/--ty/--sc 由 JS 設定）做不同程度的反向位移與放大，越深位移越大；角色往同一邊移 */
+.card__layer { position: absolute; display: block; max-width: none; pointer-events: none; transform: translate(calc(var(--px, 0) * var(--tx, -3.5%)), calc(var(--py, 0) * var(--ty, 2.6%))) scale(var(--sc, 1.1)); }
+.card__chara { transform: translate(calc(var(--px, 0) * 2.6%), calc(var(--py, 0) * -2%)) rotate(var(--rot, 0deg)); }
+
+/* 破框層：與插圖窗同 left/width，從卡片上方 40% 裁到插圖窗上緣；裡面的角色和窗裡那份完全重合 */
+.card__out { position: absolute; left: .714%; width: 98.571%; top: -40%; height: 40.417%; overflow: hidden; pointer-events: none; }
+.card.no-out .card__out { display: none; }       /* breakOut: false：角色圖的上緣是原圖的裁切邊，不破框 */
+
+.card__frame { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+
+/* 彩虹鍍膜與光澤（隨傾斜移動） */
+.card__foil {
+  position: absolute;
+  inset: 0;
+  border-radius: 5.238% / 3.056%;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(110deg,
+      hsl(330 100% 62%) 0%, hsl(18 100% 60%) 5%, hsl(48 100% 58%) 10%, hsl(152 85% 55%) 15%,
+      hsl(198 100% 60%) 20%, hsl(265 95% 66%) 25%, hsl(330 100% 62%) 30%),
+    repeating-linear-gradient(90deg,
+      rgba(255, 255, 255, 0) 0%, rgba(200, 235, 255, .6) 3%, rgba(255, 255, 255, 0) 7%,
+      rgba(255, 255, 255, 0) 12%, rgba(255, 215, 245, .45) 14.5%, rgba(255, 255, 255, 0) 18%);
+  background-size: 200% 200%, 240% 100%;
+  background-position: calc(var(--mx, 50) * 1%) calc(var(--my, 50) * 1%), calc(50% + var(--px, 0) * 60%) 0;
+  background-blend-mode: screen;
+  mix-blend-mode: overlay;
+  -webkit-mask: radial-gradient(farthest-corner circle at calc(var(--mx, 50) * 1%) calc(var(--my, 50) * 1%), #000 0%, rgba(0, 0, 0, .55) 38%, rgba(0, 0, 0, .22) 100%);
+  mask: radial-gradient(farthest-corner circle at calc(var(--mx, 50) * 1%) calc(var(--my, 50) * 1%), #000 0%, rgba(0, 0, 0, .55) 38%, rgba(0, 0, 0, .22) 100%);
+  opacity: calc(.3 + var(--hyp, 0) * .35);
+}
+
+.card__glare {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 5.238% / 3.056%;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background: radial-gradient(farthest-corner circle at calc(var(--mx, 50) * 1%) calc(var(--my, 50) * 1%),
+    rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, .18) 30%, rgba(0, 0, 0, .25) 90%);
+  opacity: calc(.25 + var(--hyp, 0) * .6);
+}
+
+.card.is-tilt .card__inner { transition: none; }
+
+/* 傾斜中的大卡下面的影子，跟著傾斜往反方向移 */
+.card__shadow {
+  position: absolute;
+  inset: 2% 4%;
+  border-radius: 4%;
+  background: #000;
+  filter: blur(1.8em);
+  opacity: .55;
+  transform: translate(calc(var(--px, 0) * -4%), calc(4% + var(--py, 0) * 3%));
+}
+
+/* 卡框等級（規範見 card-main 的 README「卡框等級」）：
+   銅、銀沒有立體效果（背景各層與角色不隨傾斜位移）；銅沒有會動的粒子，卡框也不隨角度變色（card-art.js）；
+   只有閃耀有彩虹鍍膜 */
+.card[data-frame="bronze"] .card__layer,
+.card[data-frame="silver"] .card__layer { transform: scale(var(--sc, 1.1)); }
+.card[data-frame="bronze"] .card__chara,
+.card[data-frame="silver"] .card__chara { transform: rotate(var(--rot, 0deg)); }
+.card[data-frame="bronze"] canvas.card__layer { display: none; }
+.card:not([data-frame="shiny"]) .card__foil { display: none; }
+
+/* 輪到我方時打得出的手牌外圍一圈光（board.css）畫在這層 */
+.card__face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 5.238% / 3.056%;
+  pointer-events: none;
+}
+
+/* 各元素的色塊顏色（沒有卡圖時用） */
+.card[data-element="hydro"]   { --art-a: #4a72c4; --art-b: #1f2f63; --art-light: #a9d6ff; }
+.card[data-element="pyro"]    { --art-a: #d9733e; --art-b: #6e2618; --art-light: #ffd0a0; }
+.card[data-element="electro"] { --art-a: #8a5cc8; --art-b: #35205f; --art-light: #e1c6ff; }
+.card[data-element="cryo"]    { --art-a: #6fb7cf; --art-b: #24566b; --art-light: #d6f7ff; }
+.card[data-element="anemo"]   { --art-a: #3fa98f; --art-b: #17463d; --art-light: #c4f5e6; }
+.card[data-element="geo"]     { --art-a: #c9a03f; --art-b: #5d4415; --art-light: #ffe9a8; }
+.card[data-element="dendro"]  { --art-a: #6aa83a; --art-b: #24451a; --art-light: #d7f5a8; }
+.card[data-element="event"]   { --art-a: #5b6aa8; --art-b: #252b52; --art-light: #c9d2ff; }
+
+/* ------------------------------------------------------------
+   左上角的費用（六角形）：白底是任意元素，彩色是指定元素
+   ------------------------------------------------------------ */
+.cost {
+  --rim: #6e675b;
+  --fill: #f2ecdd;
+  --ink: #3c3a36;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 2.9em;
+  height: 3.2em;
+  font-family: var(--num-font);
+  font-variant-numeric: lining-nums;
+  font-size: 1em;
+  color: var(--ink);
+}
+
+.cost::before,
+.cost::after {
+  content: "";
+  position: absolute;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.cost::before { inset: 0; background: var(--rim); }
+.cost::after {
+  inset: .3em;
+  background: radial-gradient(80% 60% at 50% 35%, rgba(255, 255, 255, .35), transparent), var(--fill);
+}
+
+.cost > b {
+  position: relative;
+  z-index: 1;
+  font-size: 2.2em;
+  font-weight: 700;
+  line-height: 1;
+  -webkit-text-stroke: .02em rgba(0, 0, 0, .25);
+}
+
+.cost--hydro   { --fill: #3b72c8; --rim: #c8d9f2; --ink: #fff; }
+.cost--dendro  { --fill: #5aa232; --rim: #d4ecc0; --ink: #fff; }
+.cost--anemo   { --fill: #2c9a83; --rim: #c3eadf; --ink: #fff; }
+.cost--electro { --fill: #8752c6; --rim: #e0cff5; --ink: #fff; }
+.cost--pyro    { --fill: #cf5235; --rim: #f6cfc2; --ink: #fff; }
+.cost--cryo    { --fill: #4fb0c7; --rim: #d1f0f6; --ink: #fff; }
+.cost--geo     { --fill: #c69a29; --rim: #f3e2b1; --ink: #fff; }
+.cost--omni    { --fill: #ece8de; --rim: #a59d8a; }
+.cost--same    { --fill: #54585f; --rim: #b4b8bf; --ink: #fff; }
+.cost--energy  { --fill: #e6901c; --rim: #ffe1a3; --ink: #fff; }
+
+.cost--energy::before,
+.cost--energy::after {             /* 充能：八角星的樣子 */
+  clip-path: polygon(50% 0, 64% 15%, 85% 15%, 85% 36%, 100% 50%, 85% 64%, 85% 85%, 64% 85%, 50% 100%, 36% 85%, 15% 85%, 15% 64%, 0 50%, 15% 36%, 15% 15%, 36% 15%);
+}
+
+.card__cost {                       /* 卡片左上角的費用：比說明面板裡的大 1.6 倍 */
+  position: absolute;
+  z-index: 2;
+  left: -.25em;
+  top: -.35em;
+  font-size: 1.6em;
+  filter: drop-shadow(0 .1em .2em rgba(0, 0, 0, .5));
+}
+
+.card__legend {                     /* 秘傳卡：費用下面的寶石，一半露在卡片外面（影片 13.4 秒：中心在卡片左緣往內 1.1em、上緣往下 9.4em） */
+  position: absolute;
+  z-index: 2;
+  left: -1.8em;
+  top: 6.5em;
+  width: 5.8em;
+  height: 5.8em;
+  filter: drop-shadow(0 .1em .2em rgba(0, 0, 0, .45));
+}
+
+/* ------------------------------------------------------------
+   角色牌：左上角的生命值水滴、右邊的充能菱形
+   ------------------------------------------------------------ */
+.card__hp {                         /* 位置和大小照影片 105.5 秒量的：水滴的圖 66×79，數字在水滴中間偏下 */
+  position: absolute;
+  z-index: 2;
+  left: -2.4em;
+  top: -1.4em;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 6.6em;
+  height: 7.9em;
+  padding: 1.2em .2em 0 0;
+  background: url("../../icons/tcg/hp.svg") center / 100% 100%;
+  font-family: var(--num-font);
+  font-variant-numeric: lining-nums;
+  font-size: 1em;
+  filter: drop-shadow(0 .1em .25em rgba(0, 0, 0, .45));
+}
+
+.card__hp b {                       /* 白字、深褐色的邊（paint-order 讓邊畫在字的後面，字才不會變細） */
+  font-size: 4em;
+  line-height: 1;
+  color: #fff;
+  -webkit-text-stroke: .09em #3b3029;
+  paint-order: stroke fill;
+  letter-spacing: -.04em;
+}
+
+.card__energy {                     /* 菱形的中心在卡片右緣往內 0.2em，一格 3em、間隔 .15em（影片 105.5 秒） */
+  position: absolute;
+  z-index: 2;
+  right: -1.3em;
+  top: 2.3em;
+  display: flex;
+  flex-direction: column;
+  gap: .15em;
+}
+
+.card__energy i {
+  width: 3em;
+  height: 3em;
+  background: url("../../icons/tcg/energy.svg") center / 100% 100%;
+}
+
+.card__energy i.is-full { background-image: url("../../icons/tcg/energy-full.svg"); }
+
+/* 卡片中間的標記：選出戰角色的打勾、初始手牌的替換 */
+.card__mark {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  width: 10em;
+  height: 10em;
+  transform: translate(-50%, -50%) scale(.6);
+  opacity: 0;
+  transition: opacity .12s, transform .18s cubic-bezier(.3, 1.6, .5, 1);
+}
+
+.card.is-marked .card__mark {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* 取消替換：叉叉消失，外圍的金色迴轉箭頭轉一下，變成淡藍色就消失（19.5–20.0）。
+   影片裡中間的三角形是那張卡（交織之水）的卡圖，不是特效，所以 unmark-core 不顯示 */
+.card__unmark {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  width: 20em;                      /* unmark.svg 200×200：卡寬 164 時一單位 1px */
+  height: 20em;
+  margin: -10em 0 0 -10em;
+  pointer-events: none;
+  animation: unmark .65s ease-out forwards;
+}
+
+.card__unmark img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.card__unmark-arrows { animation: unmark-spin .65s linear forwards; }
+.card__unmark-core { display: none; }
+
+@keyframes unmark {
+  0% { opacity: 0; transform: scale(.85); filter: none; }
+  25% { opacity: 1; transform: none; }
+  65% { opacity: 1; filter: none; }
+  100% { opacity: 0; filter: hue-rotate(170deg) saturate(.7) brightness(1.2); }
+}
+
+@keyframes unmark-spin {             /* 影片裡轉得很慢：0.4 秒轉 6°（往順時針） */
+  0% { transform: rotate(-5deg); }
+  100% { transform: rotate(5deg); }
+}
+
+/* 按下出戰角色：選到的角色牌中間的金色光環（和取消替換同一個光環）。
+   影片 82.67 出現（從 0.9 倍放大）、慢慢往順時針轉（0.55 秒約 8°）、83.3 縮小淡出 */
+.card__ring {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  width: 20em;                      /* ring.svg 200×200：卡寬 164 時一單位 1px */
+  height: 20em;
+  margin: -10em 0 0 -10em;
+  pointer-events: none;
+  animation: deploy-ring .75s linear forwards;
+}
+
+@keyframes deploy-ring {
+  0% { opacity: 0; transform: scale(.9) rotate(-5deg); }
+  12% { opacity: 1; transform: scale(1) rotate(-4deg); }
+  85% { opacity: 1; transform: scale(1) rotate(4deg); }
+  100% { opacity: 0; transform: scale(.86) rotate(5deg); }
+}
+
+/* ------------------------------------------------------------
+   元素骰的小圖示：說明文字裡的【水元素骰】（骰子欄的骰子是 board.css 的 .rail-die，貼骰面的圖）
+   ------------------------------------------------------------ */
+.die-icon {
+  --c: #ddd;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 40px;
+}
+
+.die-icon::before,
+.die-icon::after {
+  content: "";
+  position: absolute;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.die-icon::before { inset: 0; background: linear-gradient(#f6e7bf, #a88a55); }
+.die-icon::after { inset: 3px; background: radial-gradient(80% 70% at 50% 30%, rgba(255, 255, 255, .45), transparent 70%), var(--c); }
+
+.die-icon img {
+  position: relative;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  filter: brightness(0) invert(1) drop-shadow(0 0 1px rgba(0, 0, 0, .4));
+  opacity: .92;
+}
+
+/* 說明文字裡的小骰子：和字一樣高 */
+.die-icon--inline {
+  display: inline-grid;
+  width: 1.05em;
+  height: 1.1em;
+  margin: 0 .12em 0 .04em;
+  vertical-align: -.2em;
+}
+
+.die-icon--inline::after { inset: .08em; }
+.die-icon--inline img { width: .62em; height: .62em; }
+
+/* 元素的代表色（骰子、徽章共用） */
+[data-element="cryo"]    { --c: #69c3d6; }
+[data-element="hydro"]   { --c: #3d7fd6; }
+[data-element="pyro"]    { --c: #e0653d; }
+[data-element="electro"] { --c: #9a63d8; }
+[data-element="anemo"]   { --c: #33b393; }
+[data-element="geo"]     { --c: #e0ac2c; }
+[data-element="dendro"]  { --c: #62b43a; }
+[data-element="omni"]    { --c: #e9e4f2; }
+.die-icon[data-element="omni"] img { filter: drop-shadow(0 0 2px #b28bd6); }

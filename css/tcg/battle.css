@@ -1,0 +1,378 @@
+/* ============================================================
+   七聖召喚：照規則打一局時多出來的東西（js/tcg/battle.js）
+   角色牌上的附著元素、狀態小圖示、形態字；出戰狀態列；召喚物、支援；切換角色鈕；
+   傷害、治療、反應、技能名稱的跳字；挑選畫面；對局勝利
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   角色牌：上面是附著的元素，下緣是狀態和裝備，中間偏下是形態之類的字
+   ------------------------------------------------------------ */
+.card__aura {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: -3.6em;
+  display: flex;
+  gap: .4em;
+  transform: translateX(-50%);
+}
+
+.card__aura img {
+  width: 3em;
+  height: 3em;
+  filter: drop-shadow(0 0 .4em rgba(255, 255, 255, .7));
+  animation: aura-in .3s ease-out;
+}
+
+@keyframes aura-in {
+  from { transform: scale(1.8); opacity: 0; }
+}
+
+.card__statuses {
+  position: absolute;
+  z-index: 3;
+  left: .3em;
+  right: .3em;
+  bottom: -1.4em;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  gap: .3em;
+}
+
+.card__tag {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 3.2em;
+  padding: .15em .7em;
+  border-radius: 1em;
+  background: rgba(30, 24, 18, .78);
+  color: #f6e2b5;
+  font-size: 1.15em;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.card__tag:empty { display: none; }
+
+.field .card.is-dead .card__win,
+.field .card.is-dead .card__frame,
+.field .card.is-dead .card__out { filter: grayscale(1) brightness(.5); }
+.field .card.is-dead .card__hp { filter: grayscale(1); }
+
+.field .card.is-frozen .card__face::before {        /* 凍結：一層冰藍色 */
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(160deg, rgba(190, 240, 255, .55), rgba(120, 200, 240, .25));
+  box-shadow: inset 0 0 1.4em rgba(220, 250, 255, .9);
+}
+
+/* 狀態小圖示：圓的；裝備是方的；護盾是金邊。右下角是次數（或持續回合） */
+.chip {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 3.2em;
+  height: 3.2em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #4a4a52, #23232a);
+  box-shadow: 0 0 0 .18em #c9b48a, 0 .15em .4em rgba(0, 0, 0, .6);
+  font-size: 1em;
+}
+
+.chip img { width: 78%; height: 78%; }
+.chip--equip { border-radius: .5em; }
+.chip.is-shield { box-shadow: 0 0 0 .2em #f1c14f, 0 0 .5em rgba(255, 210, 90, .8); }
+
+.chip__glyph {
+  font-style: normal;
+  font-size: 1.5em;
+  line-height: 1;
+  color: #f3e3c0;
+}
+
+.chip__num {
+  position: absolute;
+  right: -.35em;
+  bottom: -.35em;
+  min-width: 1.5em;
+  padding: 0 .2em;
+  border-radius: .75em;
+  background: #f4ead2;
+  color: #3a2f22;
+  font: 700 1.05em/1.5em var(--num-font, sans-serif);
+  text-align: center;
+}
+
+.chip__label {
+  position: absolute;
+  left: 50%;
+  top: -1.6em;
+  font-style: normal;
+  font-size: .95em;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow: 0 0 .3em #000;
+  transform: translateX(-50%);
+}
+
+/* 出戰狀態：出戰角色下方（對方是上方）的一排小圖示 */
+.combat {
+  position: absolute;
+  display: flex;
+  gap: 8px;
+  font-size: 10px;
+  transition: left .25s cubic-bezier(.3, 0, .2, 1);
+}
+
+.combat--own { top: 922px; }
+.combat--opp { top: 126px; }
+
+/* ------------------------------------------------------------
+   召喚物（角色右邊，2×2）、支援（角色左邊，2×2）
+   ------------------------------------------------------------ */
+.summons,
+.status-zone,
+.supports--opp {
+  position: absolute;
+  display: grid;
+  grid-template-columns: 124px 124px;
+  gap: 10px;
+}
+
+.summons--own { left: 1290px; top: 604px; }
+.summons--opp { left: 1290px; top: 190px; }
+.status-zone { left: 384px; top: 604px; }
+.supports--opp { left: 384px; top: 190px; }
+
+.card--zone {
+  position: relative;
+  --w: 124;
+  height: 144px;
+}
+
+.card--zone.is-new { animation: zone-in .35s cubic-bezier(.3, 1.4, .5, 1); }
+
+@keyframes zone-in {
+  from { transform: scale(.6); opacity: 0; }
+}
+
+.zone-card__num {
+  position: absolute;
+  z-index: 3;
+  right: -.6em;
+  top: -.6em;
+  min-width: 3em;
+  height: 3em;
+  border-radius: 1.5em;
+  background: radial-gradient(circle at 50% 35%, #fff7e2, #e6cf9d);
+  box-shadow: 0 0 0 .2em #5b4632, 0 .2em .4em rgba(0, 0, 0, .5);
+  color: #3a2f22;
+  font: 700 1.8em/1.67em var(--num-font, sans-serif);
+  text-align: center;
+}
+
+.zone-card__num:empty { display: none; }
+
+.zone-card__label {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: .5em;
+  font-style: normal;
+  font-size: 1.3em;
+  color: #fff;
+  text-shadow: 0 0 .3em #000;
+  transform: translateX(-50%);
+}
+
+/* ------------------------------------------------------------
+   手牌：輪到我方時，打得出的才有金框；費用降低是綠色、增加是紅色；附著電擊的有雷電的小圖示
+   ------------------------------------------------------------ */
+.tcg.is-my-turn .hand .card:not(.is-playable) .card__face::after { box-shadow: none; }
+.hand .card.is-cheaper .card__cost b { color: #2f9e44; }
+.hand .card.is-dearer .card__cost b { color: #c92a2a; }
+
+.hand .card:not([data-shock=""])[data-shock] .card__face::before {
+  content: "⚡" attr(data-shock);
+  position: absolute;
+  z-index: 4;
+  right: .6em;
+  top: .6em;
+  padding: .1em .5em;
+  border-radius: 1em;
+  background: rgba(70, 30, 110, .85);
+  color: #f1d9ff;
+  font-size: 1.6em;
+}
+
+/* 選目標中（裝備牌…）：可以選的角色牌亮起來 */
+.tcg.is-targeting .field .card:not(.is-target) { filter: brightness(.6); }
+.tcg.is-targeting .field .card.is-target { filter: drop-shadow(0 0 12px rgba(255, 230, 140, 1)); cursor: pointer; }
+
+/* ------------------------------------------------------------
+   技能鈕旁：實際要花的骰子數（被減費時）、特技、切換角色鈕
+   ------------------------------------------------------------ */
+.skill { position: relative; }
+
+.skill__real {
+  position: absolute;
+  right: 4px;
+  top: -4px;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  background: #3fa35a;
+  color: #fff;
+  font: 700 18px/26px var(--num-font, sans-serif);
+  text-align: center;
+}
+
+.skill__glyph {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-size: 38px;
+  color: #f5e8c8;
+}
+
+.switch-btn {
+  position: absolute;
+  left: 1430px;
+  top: 905px;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  width: 104px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.switch-btn.is-on { display: flex; }
+.switch-btn.is-locked { opacity: .55; cursor: default; }
+
+.switch-btn__disc {
+  display: grid;
+  place-items: center;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, #c08a5a, #8a5a34 64%, #6e4528);
+  box-shadow: 0 0 0 3px #ad815e, 0 0 0 6px #4e3a2d, 0 4px 8px rgba(0, 0, 0, .45);
+  color: #fff5dc;
+  font-size: 20px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.switch-btn:not(.is-locked):hover .switch-btn__disc { transform: scale(1.06); }
+
+.switch-btn__cost {
+  margin-top: 8px;
+  min-width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: #f1ece2;
+  color: #3a2f22;
+  font: 700 20px/30px var(--num-font, sans-serif);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------
+   跳字：傷害（元素的顏色，由 JS 設定）、治療、元素反應、技能名稱
+   ------------------------------------------------------------ */
+.pop {
+  position: absolute;
+  z-index: 50;
+  pointer-events: none;
+  white-space: nowrap;
+  font-weight: 700;
+  text-shadow: 0 0 6px rgba(0, 0, 0, .9), 0 2px 2px rgba(0, 0, 0, .8);
+}
+
+.pop--damage { font: 700 64px/1 var(--num-font, sans-serif); }
+.pop--heal { font: 700 56px/1 var(--num-font, sans-serif); color: #8ff07b; }
+.pop--reaction { font-size: 34px; color: #fff; letter-spacing: 2px; text-shadow: 0 0 10px rgba(255, 230, 160, .95), 0 2px 2px #000; }
+
+.pop--skill {
+  padding: 6px 18px;
+  border-radius: 22px;
+  background: linear-gradient(90deg, rgba(40, 30, 20, 0), rgba(40, 30, 20, .85) 20%, rgba(40, 30, 20, .85) 80%, rgba(40, 30, 20, 0));
+  color: #f7dfa6;
+  font-size: 28px;
+}
+
+.pop--burst { color: #ffd36a; }
+
+/* ------------------------------------------------------------
+   挑選：選項排在中間
+   ------------------------------------------------------------ */
+.pick-screen {
+  background: rgba(10, 12, 18, .72);
+}
+
+.pick-screen__cards .card {
+  top: 380px;
+  cursor: pointer;
+  transition: transform .15s;
+}
+
+.pick-screen__cards .card:hover { transform: translateY(-16px); }
+
+/* 對局勝利：和對局失敗同一個畫面，標題換成金色 */
+.defeat.is-win .defeat__title {
+  background: linear-gradient(#fff7d6, #f2c45a 60%, #c98a2b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .5));
+}
+
+/* 角色詳情下面：這位角色身上目前的狀態 */
+.status-list {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, .18);
+}
+
+.status-list__title { margin-bottom: 6px; color: #e8cf98; font-size: 15px; }
+.status-list__row { margin-bottom: 8px; }
+.status-list__row b { color: #fff; font-size: 15px; }
+.status-list__text { font-size: 14px; opacity: .85; }
+
+/* 挑選召喚物時，卡牌下面的說明 */
+.pick-screen__text {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: calc(100% + 10px);
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(20, 22, 30, .85);
+  color: #eee;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+/* 賦能是牌上的條件標記；即使萬能骰模式費用不變，也要能辨識。 */
+.hand .card__empower {
+  position: absolute;
+  top: 48px;
+  right: 8px;
+  z-index: 8;
+  padding: 3px 8px;
+  border: 1px solid #c7e9da;
+  border-radius: 8px;
+  color: #f1fff7;
+  background: #386d62;
+  font-size: 18px;
+  line-height: 1.3;
+  pointer-events: none;
+}
+.hand .card__empower[hidden] { display: none; }
