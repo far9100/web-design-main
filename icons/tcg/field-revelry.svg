@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 240" preserveAspectRatio="none">
+  <!-- 普世歡騰的場域（照錄影 03:46、05:34 重建）：沿著牌桌下緣漂浮的泡泡、淡粉色的五瓣小花和小星；
+       中間（手牌、角色牌的位置）留空，不擋生命值和按鈕 -->
+  <defs>
+    <radialGradient id="b" cx="35%" cy="30%" r="70%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".9"/>
+      <stop offset=".35" stop-color="#d8eeff" stop-opacity=".25"/>
+      <stop offset=".85" stop-color="#9fd0ff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#cfe8ff" stop-opacity=".7"/>
+    </radialGradient>
+    <g id="f">
+      <circle cx="0" cy="-7" r="5.5"/><circle cx="6.7" cy="-2.2" r="5.5"/><circle cx="4.1" cy="5.7" r="5.5"/><circle cx="-4.1" cy="5.7" r="5.5"/><circle cx="-6.7" cy="-2.2" r="5.5"/>
+    </g>
+    <path id="s" d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z"/>
+  </defs>
+  <g>
+    <circle cx="300" cy="150" r="18" fill="url(#b)"/><circle cx="345" cy="196" r="9" fill="url(#b)"/><circle cx="410" cy="120" r="12" fill="url(#b)"/>
+    <circle cx="520" cy="200" r="14" fill="url(#b)"/><circle cx="196" cy="206" r="10" fill="url(#b)"/>
+    <circle cx="1380" cy="170" r="16" fill="url(#b)"/><circle cx="1460" cy="128" r="10" fill="url(#b)"/><circle cx="1560" cy="196" r="20" fill="url(#b)"/>
+    <circle cx="1690" cy="150" r="12" fill="url(#b)"/><circle cx="1770" cy="210" r="9" fill="url(#b)"/>
+  </g>
+  <g fill="#ffc3da" fill-opacity=".85">
+    <use href="#f" transform="translate(372 172) scale(1.1)"/><use href="#f" transform="translate(250 188) scale(.8)"/>
+    <use href="#f" transform="translate(1420 196) scale(.9)"/><use href="#f" transform="translate(1640 176) scale(1.2)"/>
+  </g>
+  <g fill="#fff3a8" fill-opacity=".9">
+    <circle cx="372" cy="172" r="2.6"/><circle cx="1640" cy="176" r="2.8"/><circle cx="1420" cy="196" r="2.2"/><circle cx="250" cy="188" r="2"/>
+  </g>
+  <g fill="#ffe3f0" fill-opacity=".9">
+    <use href="#s" transform="translate(455 168)"/><use href="#s" transform="translate(1505 150) scale(.8)"/><use href="#s" transform="translate(1720 190) scale(1.2)"/>
+  </g>
+</svg>

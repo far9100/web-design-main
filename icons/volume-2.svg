@@ -1,0 +1,6 @@
+<!-- 音量圖示：音量 6～10，兩道音波 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="28" viewBox="0 -14 40 28" fill="#495267" stroke="#495267">
+  <path stroke-width="1.2" stroke-linejoin="round" d="M.6,-6H6.6L17.4,-12.3V12.3L6.6,6H.6Z"/>
+  <path fill="none" stroke-width="3.2" stroke-linecap="round" opacity=".5" d="M22.5,-7A8.9,8.9 0 0 1 22.5,7"/>
+  <path fill="none" stroke-width="3.2" stroke-linecap="round" opacity=".25" d="M30.5,-11.5A15.1,15.1 0 0 1 30.5,11.5"/>
+</svg>

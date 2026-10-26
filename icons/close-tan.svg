@@ -1,0 +1,5 @@
+<!-- 關閉的 ✕：米金色，對話回顧面板用 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="-18 -18 36 36">
+  <path fill="none" stroke="#d4bc8e" stroke-width="7.4" d="M-13,-13 13,13M13,-13 -13,13"/>
+  <path fill="#d4bc8e" d="M-18,-18H-6V-12.8L-12.8,-6H-18Z M18,-18H6V-12.8L12.8,-6H18Z M-18,18H-6V12.8L-12.8,6H-18Z M18,18H6V12.8L12.8,6H18Z"/>
+</svg>

@@ -1,0 +1,13 @@
+把頭像放在這個資料夾（正方形，png、jpg、webp 都可以）。找不到圖時顯示名字的第一個字。
+
+雙方的名牌：tcg-data.js 的 players 裡 avatar 寫的名字
+  lumine.png  熒（名牌）
+  chasca.png  恰斯卡（名牌）
+
+被動技能橫幅：角色的 id
+  furina.png  芙寧娜
+  columbina.png  哥倫比婭
+  lauma.png  菈烏瑪
+  chasca.png  恰斯卡
+  iansan.png  伊安珊
+  kokomi.png  珊瑚宮心海

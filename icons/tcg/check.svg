@@ -1,0 +1,20 @@
+<!-- 選出戰角色時，選到的角色牌中間的金色打勾：半透明的金色圓盤（邊緣柔和、外面一圈淡淡的光）、淡黃色發光的勾（影片 36.5 秒，圓盤直徑約 93） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="-50 -50 100 100">
+  <defs>
+    <radialGradient id="disc" cx=".5" cy=".42" r=".55">
+      <stop offset="0" stop-color="#f7cf47" stop-opacity=".88"/>
+      <stop offset=".75" stop-color="#e9b02a" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#e3a62a" stop-opacity=".6"/>
+    </radialGradient>
+    <radialGradient id="glow">
+      <stop offset=".82" stop-color="#ffd466" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffd466" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2.6"/></filter>
+  </defs>
+  <circle r="50" fill="url(#glow)"/>
+  <circle r="45.5" fill="url(#disc)"/>
+  <circle r="44" fill="none" stroke="#ffe596" stroke-width="2.5" opacity=".55"/>
+  <path d="M-26,0 L-8,17 L27,-19" fill="none" stroke="#fff08a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" filter="url(#blur)" opacity=".85"/>
+  <path d="M-26,0 L-8,17 L27,-19" fill="none" stroke="#fffbd6" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

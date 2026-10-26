@@ -1,0 +1,13 @@
+<!-- 點下去時的金色特效之一：整片亮起來的金色菱形。對話欄「換下一句」的提示、選項旁的 F 鍵提示都會用到。
+     邊緣是柔的，外面一圈橘紅色的柔光。
+     這張圖畫的是中心到頂點 29.2px 的大小，網頁用縮放讓它由大縮到和菱形框差不多大 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="-48 -48 96 96">
+  <defs>
+    <filter id="edge" filterUnits="userSpaceOnUse" x="-48" y="-48" width="96" height="96"><feGaussianBlur stdDeviation="1.6"/></filter>
+    <filter id="glow" filterUnits="userSpaceOnUse" x="-48" y="-48" width="96" height="96"><feGaussianBlur stdDeviation="4.5"/></filter>
+  </defs>
+  <g transform="rotate(45)">
+    <rect x="-21.2" y="-21.2" width="42.4" height="42.4" fill="#ff6400" fill-opacity=".85" filter="url(#glow)"/>
+    <rect x="-20.65" y="-20.65" width="41.3" height="41.3" fill="#ffc814" filter="url(#edge)"/>
+  </g>
+</svg>

@@ -1,0 +1,5 @@
+<!-- 左上角自動鈕：「播放中」時的暫停圖示 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="#3b4354" fill-opacity=".45">
+  <rect x="16" y="15" width="6" height="18" rx="1.5"/>
+  <rect x="26" y="15" width="6" height="18" rx="1.5"/>
+</svg>

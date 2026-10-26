@@ -1,0 +1,19 @@
+<!-- 「牌組未達出戰要求」確認框右上角的關閉：和 close.svg 同一個形狀，換成灰色 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <defs>
+    <!-- 左上那一端：直角三角形的箭頭（尖角朝外），裡面一條淺色的細線 -->
+    <path id="head" d="M2,2 H15.6 L2,15.6Z"/>
+    <path id="line" d="M12,4.4 H4.4 V12" fill="none" stroke="#9a9da8" stroke-width=".9" stroke-linejoin="round"/>
+  </defs>
+  <g fill="#7a7e8b">
+    <path d="M9.5,4.5 L35.5,30.5 L30.5,35.5 L4.5,9.5Z M30.5,4.5 L35.5,9.5 L9.5,35.5 L4.5,30.5Z"/>
+    <use href="#head"/>
+    <use href="#head" transform="rotate(90 20 20)"/>
+    <use href="#head" transform="rotate(180 20 20)"/>
+    <use href="#head" transform="rotate(270 20 20)"/>
+  </g>
+  <use href="#line"/>
+  <use href="#line" transform="rotate(90 20 20)"/>
+  <use href="#line" transform="rotate(180 20 20)"/>
+  <use href="#line" transform="rotate(270 20 20)"/>
+</svg>

@@ -1,0 +1,15 @@
+<!-- 點下去時的金色特效之一：往外擴散的光圈。對話欄「換下一句」的提示、選項旁的 F 鍵提示都會用到。
+     菱形的環，邊緣是柔的，裡外各有一圈橘紅色的柔光。
+     這張圖畫的是中心到頂點 20px 的大小，網頁用縮放改變它的大小 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="-40 -40 80 80">
+  <defs>
+    <filter id="line" filterUnits="userSpaceOnUse" x="-40" y="-40" width="80" height="80"><feGaussianBlur stdDeviation="1"/></filter>
+    <filter id="near" filterUnits="userSpaceOnUse" x="-40" y="-40" width="80" height="80"><feGaussianBlur stdDeviation="2.6"/></filter>
+    <filter id="far" filterUnits="userSpaceOnUse" x="-40" y="-40" width="80" height="80"><feGaussianBlur stdDeviation="6"/></filter>
+  </defs>
+  <g transform="rotate(45)" fill="none">
+    <rect x="-14.14" y="-14.14" width="28.28" height="28.28" stroke="#ff6a00" stroke-width="4" stroke-opacity=".32" filter="url(#far)"/>
+    <rect x="-14.14" y="-14.14" width="28.28" height="28.28" stroke="#ff6a00" stroke-width="4" stroke-opacity=".75" filter="url(#near)"/>
+    <rect x="-14.14" y="-14.14" width="28.28" height="28.28" stroke="#ffd22a" stroke-width="3.6" filter="url(#line)"/>
+  </g>
+</svg>

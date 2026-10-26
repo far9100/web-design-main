@@ -1,0 +1,4 @@
+<!-- 對局失敗：「退出挑戰」鈕裡的藍色叉叉 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="-13 -13 26 26">
+  <path d="M-7,-7 L7,7 M7,-7 L-7,7" stroke="#5ea9ec" stroke-width="3.6" stroke-linecap="round"/>
+</svg>

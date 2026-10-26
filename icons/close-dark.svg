@@ -1,0 +1,5 @@
+<!-- 關閉的 ✕：深色，設定面板的米色圓鈕用 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="-18 -18 36 36">
+  <path fill="none" stroke="#464c5e" stroke-width="7.4" d="M-13,-13 13,13M13,-13 -13,13"/>
+  <path fill="#464c5e" d="M-18,-18H-6V-12.8L-12.8,-6H-18Z M18,-18H6V-12.8L12.8,-6H18Z M-18,18H-6V12.8L-12.8,6H-18Z M18,18H6V12.8L12.8,6H18Z"/>
+</svg>

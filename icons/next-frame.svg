@@ -1,0 +1,17 @@
+<!-- 「可以換下一句」的提示：邊緣柔柔的金色菱形框，裡外各有一圈橘紅色的柔光。圖的正中央就是菱形的中心 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-32 -32 64 64">
+  <defs>
+    <filter id="line" filterUnits="userSpaceOnUse" x="-32" y="-32" width="64" height="64"><feGaussianBlur stdDeviation=".915"/></filter>
+    <filter id="glow1" filterUnits="userSpaceOnUse" x="-32" y="-32" width="64" height="64"><feGaussianBlur stdDeviation="1.3"/></filter>
+    <filter id="glow2" filterUnits="userSpaceOnUse" x="-32" y="-32" width="64" height="64"><feGaussianBlur stdDeviation="2.6"/></filter>
+    <filter id="glow3" filterUnits="userSpaceOnUse" x="-32" y="-32" width="64" height="64"><feGaussianBlur stdDeviation="5.2"/></filter>
+  </defs>
+  <g transform="rotate(45)" fill="none">
+    <g stroke="#ff5f00" stroke-width="2">
+      <rect x="-8.94" y="-8.94" width="17.88" height="17.88" stroke-opacity=".29" filter="url(#glow3)"/>
+      <rect x="-8.94" y="-8.94" width="17.88" height="17.88" stroke-opacity=".212" filter="url(#glow2)"/>
+      <rect x="-8.94" y="-8.94" width="17.88" height="17.88" stroke-opacity=".17" filter="url(#glow1)"/>
+    </g>
+    <rect x="-8.94" y="-8.94" width="17.88" height="17.88" stroke="#fff000" stroke-opacity=".62" stroke-width="1.4" filter="url(#line)"/>
+  </g>
+</svg>

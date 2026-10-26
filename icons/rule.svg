@@ -1,0 +1,6 @@
+<!-- 面板標題下方的分隔線（橫跨整個畫面，兩端有星形裝飾） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="20" viewBox="0 0 1920 20" fill="#fff" fill-opacity=".13" stroke="#fff" stroke-opacity=".13">
+  <rect x="70" y="9" width="1780" height="2" stroke="none"/>
+  <path stroke="none" d="M35.1,10Q44.6,8 47.1,.5Q49.6,8 59.1,10Q49.6,12 47.1,19.5Q44.6,12 35.1,10Z M1892,10Q1882.5,8 1880,.5Q1877.5,8 1868,10Q1877.5,12 1880,19.5Q1882.5,12 1892,10Z"/>
+  <path fill="none" stroke-width="1.6" d="M59.4,10 64.6,4.8 69.8,10 64.6,15.2Z M1860.6,10 1855.4,4.8 1850.2,10 1855.4,15.2Z"/>
+</svg>

@@ -1,0 +1,11 @@
+<!-- 「確定」類選項裡的對話泡泡：和 bubble.svg 同一個泡泡，裡面是打勾 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="-20 -18.4 40 40">
+  <defs>
+    <linearGradient id="bubble-shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset=".62" stop-color="#fff"/>
+      <stop offset="1" stop-color="#e2e2e2"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#bubble-shade)" d="M-17.9,0A17.9,14.6 0 1 1 10.4,11.9L14.3,17.6Q11,17.9 7.7,17L4.6,13.9A17.9,14.6 0 0 1 -17.9,0Z"/>
+  <path fill="none" stroke="#2e3743" stroke-width="4.95" stroke-linecap="round" stroke-linejoin="round" d="M-8.3,.7 -2.2,6.8 8.55,-4.7"/>
+</svg>

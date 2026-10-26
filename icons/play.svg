@@ -1,0 +1,4 @@
+<!-- 左上角自動鈕：「自動」時的播放圖示（三個角都是圓的） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="#3b4354" stroke="#3b4354">
+  <path stroke-width="2.39" stroke-linejoin="round" d="M20.68,15.52 31.25,24.09 20.68,32.54Z"/>
+</svg>

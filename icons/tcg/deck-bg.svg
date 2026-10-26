@@ -1,0 +1,70 @@
+<!-- 牌組列表、編輯牌組的背景（1920×1080）：模糊的桌面。上方是暗紫色的布和木盒，左邊一卷白色的卷軸、
+     中間攤開的書、右邊兩個紫色的盒子，下方淺米色的桌面、左下兩枚木製的籌碼、右下一枝羽毛筆。
+     整張圖最後再糊掉（feGaussianBlur），只要顏色和大塊的明暗對就好 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="table" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#211a2a"/>
+      <stop offset=".2" stop-color="#2c222f"/>
+      <stop offset=".36" stop-color="#5a4e55"/>
+      <stop offset=".52" stop-color="#8f8079"/>
+      <stop offset=".68" stop-color="#ab9a88"/>
+      <stop offset=".84" stop-color="#ad987f"/>
+      <stop offset="1" stop-color="#9d886b"/>
+    </linearGradient>
+    <radialGradient id="corner" cx="1" cy="0" r="1">
+      <stop offset="0" stop-color="#140e1a" stop-opacity=".95"/>
+      <stop offset=".45" stop-color="#140e1a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft" x="-5%" y="-5%" width="110%" height="110%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#table)"/>
+  <g filter="url(#soft)">
+    <!-- 左上：暗紫色的布，上面淡淡的花紋 -->
+    <path d="M-40,-40 H470 L430,300 Q300,350 120,330 L-40,360Z" fill="#251c2e"/>
+    <g fill="none" stroke="#3e3349" stroke-width="5" opacity=".8">
+      <path d="M40,60 Q140,150 60,250"/><path d="M120,40 Q240,160 150,300"/><circle cx="210" cy="170" r="70"/>
+    </g>
+    <!-- 上方中間：木盒 -->
+    <path d="M980,-30 H1560 L1530,250 Q1300,300 1020,270Z" fill="#3e2c30"/>
+    <path d="M1060,40 H1480 L1460,210 Q1270,240 1080,220Z" fill="#4c383a"/>
+    <!-- 上方偏左：捲起來的布 -->
+    <path d="M440,70 Q620,40 820,90 L800,260 Q620,240 470,270Z" fill="#4d4352"/>
+    <!-- 左邊：白色的卷軸 -->
+    <g transform="rotate(-38 210 430)">
+      <rect x="40" y="372" width="340" height="116" rx="58" fill="#837b84"/>
+      <rect x="60" y="388" width="300" height="50" rx="25" fill="#a39ba4"/>
+    </g>
+    <!-- 左邊偏中：深紫色的書，封面上一個淡金色的紋章 -->
+    <g transform="rotate(-10 520 560)">
+      <rect x="400" y="400" width="250" height="320" rx="10" fill="#4f3e55"/>
+      <circle cx="525" cy="560" r="55" fill="none" stroke="#7d6a63" stroke-width="10"/>
+    </g>
+    <!-- 中間：攤開的書 -->
+    <g transform="rotate(-5 880 590)">
+      <path d="M620,400 Q750,380 880,410 Q1010,380 1140,400 L1130,800 Q1000,780 880,800 Q760,780 630,800Z" fill="#bcb5b2"/>
+      <path d="M880,410 V800" stroke="#9b918d" stroke-width="10"/>
+    </g>
+    <!-- 右邊偏中：兩個紫色的盒子 -->
+    <g transform="rotate(7 1290 520)">
+      <rect x="1150" y="380" width="250" height="300" rx="12" fill="#55455a"/>
+      <circle cx="1275" cy="530" r="50" fill="none" stroke="#7a6764" stroke-width="9"/>
+    </g>
+    <rect x="1440" y="380" width="240" height="220" rx="12" fill="#8a7872" transform="rotate(-6 1560 490)"/>
+    <!-- 右邊：米色的布，最右邊一塊暗色的布摺 -->
+    <path d="M1600,250 Q1780,300 1960,260 V1100 H1640 Q1700,800 1600,600Z" fill="#8a776b"/>
+    <path d="M1740,330 Q1850,360 1960,340 V860 Q1850,880 1760,840 Q1800,600 1740,330Z" fill="#3b3644"/>
+    <!-- 下方：散放的紙和卡 -->
+    <path d="M430,840 L980,800 L1010,1100 H420Z" fill="#a8947b"/>
+    <path d="M980,760 L1300,780 L1280,1000 L960,980Z" fill="#c6b69b"/>
+    <!-- 左下：兩枚木製的籌碼 -->
+    <circle cx="70" cy="930" r="50" fill="#8a6a4e"/>
+    <circle cx="160" cy="985" r="48" fill="#957454"/>
+    <!-- 右下：羽毛筆 -->
+    <path d="M1380,1110 Q1520,880 1840,680 Q1700,950 1560,1110Z" fill="#6a5042"/>
+  </g>
+  <!-- 右上角暗一點 -->
+  <rect width="1920" height="1080" fill="url(#corner)"/>
+</svg>
