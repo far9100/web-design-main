@@ -1,0 +1,21 @@
+# 參考影片：只拿來比對畫面，而且超過 GitHub 單檔 100MB 的上限，不放進版本控制
+*.mp4
+
+# 從參考影片擷取的影格：只拿來比對畫面，不放進版本控制
+reference/frames/
+reference/frames-deck/
+
+# 對照節點、技能時間錄下的 screencast 影格（reference/full-match-nodes.mjs、full-match-skills.mjs 每次重跑都會重產），不放進版本控制
+docs/full-match-compare/raw/*-rec/
+
+# Codex 影片稽核報告（一次性的比對報告，留在本機看，不放進版本控制）
+docs/codex-video-audit-2026-10-25/
+
+# 對照圖、動圖：reference/full-match-nodes.mjs、full-match-skills.mjs 會重產，只留說明和 json
+docs/full-match-compare/**/*.png
+docs/full-match-compare/**/*.webp
+docs/full-match-compare/**/*.gif
+docs/full-match-compare/**/*.jpg
+
+# 螢幕擷取畫面
+螢幕擷取畫面*.png
