@@ -4,3 +4,6 @@
 # 從參考影片擷取的影格：只拿來比對畫面，不放進版本控制
 reference/frames/
 reference/frames-deck/
+
+# 對照節點、技能時間錄下的 screencast 影格（reference/full-match-nodes.mjs、full-match-skills.mjs 每次重跑都會重產），不放進版本控制
+docs/full-match-compare/raw/*-rec/
