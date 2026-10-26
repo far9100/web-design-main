@@ -1,0 +1,6 @@
+<!-- 角色名字下面的陣營標籤（各國、組織都先用這張） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32" fill="none" stroke="#b8bec8" stroke-width="2.6">
+  <circle r="12"/>
+  <circle r="5.5"/>
+  <path d="M0,-12 V-5.5 M0,12 V5.5 M-12,0 H-5.5 M12,0 H5.5" stroke-width="2"/>
+</svg>

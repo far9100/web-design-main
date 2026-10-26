@@ -1,0 +1,19 @@
+<!-- 初始手牌：要替換的卡中間的紅色叉叉。紅色的圓（周圍發一點紅光）、米白的粗叉叉、外面一圈鮭魚色的迴轉箭頭
+     （往逆時針，箭頭在左上，外側的倒鉤比較長）。照影片 19.0 秒量的；168×168，中心在卡片中心 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="168" height="168" viewBox="-84 -84 168 168">
+  <defs>
+    <radialGradient id="red" cx=".5" cy=".42" r=".58">
+      <stop offset="0" stop-color="#e2503c"/>
+      <stop offset=".7" stop-color="#cc3325"/>
+      <stop offset="1" stop-color="#b5251b"/>
+    </radialGradient>
+    <radialGradient id="glow">
+      <stop offset=".62" stop-color="#e8402c" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#e8402c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle r="74" fill="url(#glow)"/>
+  <circle r="58.5" fill="url(#red)"/>
+  <path d="M-29,-29 L29,29 M29,-29 L-29,29" stroke="#f1e4d4" stroke-width="20" stroke-linecap="round"/>
+  <path d="M-56.0,-74.5 Q-69.9,-45.0 -63.0,-18.0 L-59.5,-18.5 L-31.0,-38.4 L-35.0,-47.1 A61.5,61.5 0 1 1 -63.0,6.6 L-77.5,-3.5 A76.4,76.4 0 1 0 -50.6,-54.0 L-50.9,-58.7Z" fill="#eea89a" opacity=".95"/>
+</svg>

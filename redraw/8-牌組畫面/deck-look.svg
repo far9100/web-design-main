@@ -1,0 +1,7 @@
+<!-- 「更改牌組外觀」鈕的圖示：深藍的小卡背，中間一圈淡金色的紋章 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <rect x="10.5" y="5" width="19" height="30" rx="3" fill="#3a4766"/>
+  <rect x="12.8" y="7.3" width="14.4" height="25.4" rx="1.8" fill="none" stroke="#6c7a9b" stroke-width="1.2"/>
+  <circle cx="20" cy="20" r="4.6" fill="none" stroke="#d7c59a" stroke-width="2"/>
+  <circle cx="20" cy="20" r="1.5" fill="#d7c59a"/>
+</svg>

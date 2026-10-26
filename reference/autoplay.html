@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>自動操作測試</title>
+<!-- 測試用：把 index.html 放在 iframe 裡，照影片的流程自動點下去，每一步都印到 console。
+     要用無頭 Chrome 加 --allow-file-access-from-files 開，才讀得到 iframe 裡的東西：
+       sh reference/shot.sh 'reference/autoplay.html?stop=pick' 輸出.png 30000
+     stop 是做到哪一步就停下來（截圖會停在那個畫面）：mulligan、pick、detail、reroll、action、menu、defeat、back -->
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  iframe { width: 1920px; height: 1080px; border: 0; display: block; }
+</style>
+</head>
+<body>
+<iframe src="../index.html"></iframe>
+<script>
+const frame = document.querySelector('iframe');
+const stop = new URLSearchParams(location.search).get('stop') || 'back';
+const started = performance.now();
+const log = text => console.log(`[${Math.round(performance.now() - started)}ms] ${text}`);
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function until(test, label, timeout = 60000) {
+  const t0 = performance.now();
+  while (!test()) {
+    if (performance.now() - t0 > timeout) throw new Error(`等不到：${label}`);
+    await sleep(50);
+  }
+}
+
+function click(node, label) {
+  if (!node) throw new Error(`找不到：${label}`);
+  clickIf(node, label);
+}
+
+/* 有才點（技能說明照 wiki，不一定有可以點的關鍵字） */
+function clickIf(node, label) {
+  if (!node) { log(`（沒有${label}，跳過）`); return; }
+  node.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: frame.contentWindow }));
+  log(`點：${label}`);
+}
+
+frame.addEventListener('load', async () => {
+  const win = frame.contentWindow;
+  const doc = frame.contentDocument;
+  win.addEventListener('error', event => console.log(`iframe 錯誤：${event.message} @ ${event.filename}:${event.lineno}`));
+  win.addEventListener('unhandledrejection', event => console.log(`iframe 未處理的錯誤：${event.reason && (event.reason.stack || event.reason)}`));
+  const $ = selector => doc.querySelector(selector);
+  const on = name => { const part = $(`[data-part="${name}"]`); return part && !part.classList.contains('is-off'); };
+  const phase = () => $('.tcg').dataset.phase;
+  if (stop === 'debug') {           // 每秒印一次目前的狀態
+    setInterval(() => log(`view=${$('.stage').dataset.view} phase=${phase()} run=${win.eval('run')} parts=${[...doc.querySelectorAll('.tcg .part:not(.is-off)')].map(p => p.dataset.part).join(',')}`), 1000);
+  }
+  try {
+    await until(() => $('.option') && !$('.options').classList.contains('options--locked'), '選項出現');
+    await sleep(300);
+    click($('.option[data-index="0"]'), '開始對局的選項');
+
+    await until(() => phase() === 'mulligan' && doc.querySelectorAll('.mulligan__cards .card').length === 5 && !$('.mulligan').classList.contains('is-dealing'), '初始手牌');
+    log('初始手牌');
+    if (stop === 'mulligan') return;
+    /* 和影片一樣：標記第 2、3、4、5 張，再把第 3 張取消，滑鼠停在第 3 張上 */
+    const cards = doc.querySelectorAll('.mulligan__cards .card');
+    for (const i of [1, 2, 3, 4, 2]) { click(cards[i], `第 ${i + 1} 張手牌`); await sleep(150); }
+    cards[2].dispatchEvent(new MouseEvent('mousemove', { bubbles: true, view: win }));   // 滑鼠移到第三張：左上角出現卡牌說明
+    if (stop === 'marked') return;
+    cards[2].dispatchEvent(new MouseEvent('mouseout', { bubbles: true, view: win }));
+    click($('.mulligan .pill'), '確定（初始手牌）');
+    log(`替換後的手牌：${win.eval('S.hand').join('、')}`);
+
+    await until(() => phase() === 'pick', '選出戰角色');
+    await sleep(800);
+    log('選出戰角色');
+    if (stop === 'pick') return;
+    /* 和影片一樣：先看芙寧娜，展開被動技能、點裡面的關鍵字打開規則解釋，再展開元素爆發、點它的關鍵字換過去；最後選菈烏瑪 */
+    click(doc.querySelectorAll('.field--own .card')[0], '第一位角色');
+    await sleep(400);
+    click(doc.querySelectorAll('.char-sheet .skill-row__head')[3], '展開被動技能');
+    await sleep(300);
+    log(`展開技能後規則解釋開著=${Boolean($('.rule-sheet'))}`);
+    clickIf($('.char-sheet .skill-row.is-open .kw'), '被動技能裡的關鍵字');
+    await sleep(300);
+    log(`規則解釋：${[...doc.querySelectorAll('.rule-sheet .rule')].map(r => r.dataset.keyword).join('、')}`);
+    click(doc.querySelectorAll('.char-sheet .skill-row__head')[2], '展開元素爆發');
+    await sleep(300);
+    clickIf(doc.querySelectorAll('.char-sheet .skill-row')[2].querySelector('.kw'), '元素爆發裡的關鍵字');
+    await sleep(300);
+    log(`規則解釋：${[...doc.querySelectorAll('.rule-sheet .rule')].map(r => r.dataset.keyword).join('、')}`);
+    if (stop === 'rules') return;
+    clickIf(doc.querySelectorAll('.char-sheet .skill-row')[2].querySelector('.kw'), '同一個關鍵字再點一次');
+    await sleep(300);
+    log(`再點一次後規則解釋開著=${Boolean($('.rule-sheet'))}`);
+    click($('[data-act="log"]'), '牌局紀錄');
+    await sleep(400);
+    log(`牌局紀錄：${[...doc.querySelectorAll('.game-log__row')].map(r => r.textContent).join('、')}`);
+    if (stop === 'log') return;
+    click($('[data-act="logClose"]'), '關閉牌局紀錄');
+    await sleep(300);
+    click(doc.querySelectorAll('.field--own .card')[2], '第三位角色');
+    await sleep(400);
+    if (stop === 'detail') return;
+    click($('.deploy-btn'), '出戰角色');
+    if (stop === 'turn') return;      // 停在回合開始的橫幅（截圖時間抓點下去後 1.2 秒左右）
+
+    await until(() => phase() === 'reroll' && $('.reroll').dataset.step === 'choose', '重擲骰子', 20000);
+    await sleep(500);
+    log(`重擲前的骰子：${win.eval('S.dice').join('、')}`);
+    if (stop === 'reroll') return;
+    /* 和影片一樣：選格子裡的第 5～8 顆（第 3、4 欄） */
+    const dice = doc.querySelectorAll('.reroll__dice .die3d');
+    for (const i of [4, 5, 6, 7]) { click(dice[i], `第 ${i + 1} 顆骰子`); await sleep(120); }
+    if (stop === 'picked') return;
+    click($('.reroll .pill'), '確定（重擲）');
+    await until(() => $('.reroll').dataset.step === 'result', '擲骰結果');
+    log(`擲骰結果：${win.eval('S.dice').join('、')}`);
+    if (stop === 'result') return;
+
+    await until(() => phase() === 'action', '行動階段', 20000);
+    log('行動階段開始');
+    if (stop === 'opening') return;
+    await until(() => $('.tcg').classList.contains('is-my-turn'), '輪到我方', 40000);
+    await sleep(1500);
+    log(`行動階段演完：手牌 ${win.eval('S.hand').join('、')}；骰子 ${win.eval('S.dice').join('、')}；牌局紀錄 ${win.eval('S.log').join('、')}`);
+    if (stop === 'action') return;
+    if (stop === 'extras') {          // 選單的設定、Esc、再次挑戰
+      const key = k => win.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }));
+      click($('[data-act="menu"]'), '選單');
+      await sleep(300);
+      click($('[data-act="settings"]'), '設定');
+      await sleep(500);
+      log(`打開設定後 view=${$('.stage').dataset.view}`);
+      click($('.settings .panel__close'), '關閉設定');
+      await sleep(400);
+      log(`關掉設定後 view=${$('.stage').dataset.view}`);
+      key('Escape');
+      await sleep(300);
+      log(`Esc 後選單開著=${on('tcgMenu')}`);
+      key('Escape');
+      await sleep(300);
+      log(`再按 Esc 後選單開著=${on('tcgMenu')}`);
+      click(doc.querySelectorAll('.field--opp .card')[0], '對方第一位角色');
+      await sleep(300);
+      log(`角色詳情開著=${on('detail')}，是 ${$('.char-detail').dataset.id}`);
+      key('Escape');
+      await sleep(300);
+      log(`Esc 後角色詳情開著=${on('detail')}`);
+      click($('[data-act="menu"]'), '選單');
+      await sleep(300);
+      click($('[data-act="surrender"]'), '放棄對局');
+      await sleep(300);
+      click($('[data-act="yes"]'), '確認');
+      await until(() => on('defeat'), '對局失敗');
+      await sleep(1500);
+      log(`倒數：${$('.defeat__count').textContent}`);
+      click($('[data-act="retry"]'), '再次挑戰');
+      await sleep(800);
+      log(`再次挑戰後 phase=${phase()} defeat=${on('defeat')} 手牌=${doc.querySelectorAll('.hand .card').length}`);
+      await until(() => phase() === 'mulligan' && doc.querySelectorAll('.mulligan__cards .card').length === 5 && !$('.mulligan').classList.contains('is-dealing'), '第二局的初始手牌');
+      log('第二局的初始手牌出現了');
+      return;
+    }
+    click(doc.querySelectorAll('.hand .card')[0], '手牌（看說明）');
+    click($('[data-act="menu"]'), '選單');
+    await sleep(400);
+    if (stop === 'menu') return;
+    click($('[data-act="surrender"]'), '放棄對局');
+    await sleep(400);
+    if (stop === 'confirm') return;
+    click($('[data-act="yes"]'), '確認');
+    await until(() => on('defeat'), '對局失敗');
+    await sleep(2500);
+    log('對局失敗');
+    if (stop === 'defeat') return;
+    click($('[data-act="quit"]'), '退出挑戰');
+    await until(() => $('.stage').dataset.view === 'hud', '回到對話');
+    await sleep(1500);
+    log(`回到對話：${$('.dialogue__text').textContent}`);
+  } catch (error) {
+    console.log(`測試失敗：${error.message}`);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+<!-- 元素圖示：冰（說明文字裡的彩色圖示、骰子面、角色的元素標籤都用這張；要白色的版本由 css 轉色） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32" fill="#9fe6ef" stroke="#9fe6ef">
+  <g stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M0,-14 V14 M-12.1,-7 L12.1,7 M-12.1,7 L12.1,-7"/><path d="M-4,-11 L0,-7 L4,-11 M-4,11 L0,7 L4,11 M-11.5,-2 L-6,-3.5 L-7.5,-9 M11.5,2 L6,3.5 L7.5,9 M-11.5,2 L-6,3.5 L-7.5,9 M11.5,-2 L6,-3.5 L7.5,-9"/></g>
+</svg>

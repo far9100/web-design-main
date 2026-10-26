@@ -1,0 +1,5695 @@
+[
+  {
+    "id": "n1",
+    "title": "切換角色：確認與支付",
+    "video": 87.5,
+    "video2": null,
+    "second": null,
+    "assume": null,
+    "injected": null,
+    "shots": [
+      "before",
+      "after"
+    ],
+    "errors": [],
+    "before": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "beforeState": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "after": {
+      "round": 1,
+      "phase": "action",
+      "turn": 1,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 1,
+          "dice": 7,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "afterScreen": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 1,
+          "dice": 7,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 8,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 1,
+          "dice": 5,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶↓1"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "敏捷切換×1"
+          ],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "seconds": 5.899,
+    "frames": 86,
+    "end": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 1,
+          "dice": 7,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 8,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 1,
+          "dice": 5,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶↓1"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "敏捷切換×1"
+          ],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    }
+  },
+  {
+    "id": "n2",
+    "title": "技能確認：選骰與傷害預覽（菈烏瑪 聖言述詠・終宵永眠）",
+    "video": 266,
+    "video2": null,
+    "second": null,
+    "assume": null,
+    "injected": "const g = BATTLE.g; g.players[0].active = 2; g.players[1].active = 2; g.players[0].dice = [6,5,5,4,3,2,1,1]; H.sync();",
+    "shots": [
+      "before",
+      "after"
+    ],
+    "errors": [],
+    "before": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 2,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 2,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "beforeState": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 2,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 2,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "after": {
+      "round": 1,
+      "phase": "action",
+      "turn": 1,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 2,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "霜林聖域×2"
+          ],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 2,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 8,
+              "energy": 0,
+              "alive": true,
+              "aura": "dendro",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "afterScreen": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 2,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "霜林聖域×2"
+          ],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 2,
+          "dice": 5,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 8,
+              "energy": 1,
+              "alive": true,
+              "aura": "dendro",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "護盾×2"
+          ],
+          "summons": [
+            "薇爾琪塔×2"
+          ],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "seconds": 7.093,
+    "frames": 121,
+    "end": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 2,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "霜林聖域×2"
+          ],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 2,
+          "dice": 5,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 8,
+              "energy": 1,
+              "alive": true,
+              "aura": "dendro",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "護盾×2"
+          ],
+          "summons": [
+            "薇爾琪塔×2"
+          ],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    }
+  },
+  {
+    "id": "n3",
+    "title": "綻放祝福：結算中挑選卡牌（暫停→詳情→確定）",
+    "video": 148,
+    "video2": null,
+    "second": null,
+    "assume": null,
+    "injected": "const g = BATTLE.g; const c = H.ctx(0, 1); addEntity(g, g.players[0], CARD_RULES['bloom-blessing'].entity, null, { kind: 'support' }); g.players[0].active = 1; g.players[1].chars[0].aura = ['dendro']; takeEvents(g); H.sync();",
+    "shots": [
+      "before",
+      "after"
+    ],
+    "errors": [],
+    "before": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 1,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "dendro",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "beforeState": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [
+        "pick0"
+      ],
+      "players": [
+        {
+          "active": 1,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水↓1",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "引力漣漪×2"
+          ],
+          "summons": [],
+          "supports": []
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 7,
+              "energy": 0,
+              "alive": true,
+              "aura": "dendro",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "after": {
+      "round": 1,
+      "phase": "action",
+      "turn": 1,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 1,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水↓1",
+            "聖俗雜座",
+            "綻放祝佑・蔓生"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "引力漣漪×2"
+          ],
+          "summons": [],
+          "supports": []
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 7,
+              "energy": 0,
+              "alive": true,
+              "aura": "dendro",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "afterScreen": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 1,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水↓1",
+            "聖俗雜座",
+            "綻放祝佑・蔓生"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 8,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "引力漣漪×2"
+          ],
+          "summons": [],
+          "supports": []
+        },
+        {
+          "active": 1,
+          "dice": 5,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶↓1"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 7,
+              "energy": 1,
+              "alive": true,
+              "aura": "dendro",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "敏捷切換×1"
+          ],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "seconds": 10.961,
+    "frames": 236,
+    "end": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 1,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水↓1",
+            "聖俗雜座",
+            "綻放祝佑・蔓生"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 8,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "引力漣漪×2"
+          ],
+          "summons": [],
+          "supports": []
+        },
+        {
+          "active": 1,
+          "dice": 5,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶↓1"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 7,
+              "energy": 1,
+              "alive": true,
+              "aura": "dendro",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "敏捷切換×1"
+          ],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    }
+  },
+  {
+    "id": "n4",
+    "title": "元素調和：只捨棄手牌，骰子不變",
+    "video": 318,
+    "video2": null,
+    "second": null,
+    "assume": null,
+    "injected": null,
+    "shots": [
+      "before",
+      "after"
+    ],
+    "errors": [],
+    "before": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "beforeState": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "after": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "afterScreen": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "seconds": 5.319,
+    "frames": 98,
+    "end": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    }
+  },
+  {
+    "id": "n5",
+    "title": "結束階段：多段傷害與治療依序結算（中途挑選時暫停）",
+    "video": 238,
+    "video2": 148,
+    "second": null,
+    "assume": null,
+    "injected": "const g = BATTLE.g; const me = H.ctx(0, 0); me.summon('沙龍成員'); H.ctx(0, 2).addCombat('霜林聖域'); me.addCombat('普世歡騰');\n      H.ctx(1, 0).addCombat('貓貓協同支援機器人'); g.players[1].chars[0].hp = 7; g.players[0].chars[2].hp = 6; takeEvents(g); H.sync();",
+    "shots": [
+      "mid",
+      "paused",
+      "after"
+    ],
+    "errors": [],
+    "before": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 6,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "霜林聖域×2",
+            "普世歡騰（2回合）"
+          ],
+          "summons": [
+            "沙龍成員×2"
+          ],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 7,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "貓貓協同支援機器人×2"
+          ],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "midState": {
+      "round": 1,
+      "phase": "end",
+      "turn": 0,
+      "winner": null,
+      "pending": [
+        "pick0"
+      ],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月↓1",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水↓1",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 8,
+              "energy": 0,
+              "alive": true,
+              "aura": "hydro",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 9,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 6,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "霜林聖域×1",
+            "普世歡騰（2回合）"
+          ],
+          "summons": [
+            "沙龍成員×1"
+          ],
+          "supports": []
+        },
+        {
+          "active": 1,
+          "dice": 0,
+          "hand": [
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "順手牽來的寶藏瓶↓1",
+            "交給我吧！",
+            "立本"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 7,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 2,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "貓貓協同支援機器人×2",
+            "敏捷切換×2",
+            "換班時間（1回合）"
+          ],
+          "summons": [],
+          "supports": [
+            "立本"
+          ]
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "pausedState": {
+      "round": 1,
+      "phase": "end",
+      "turn": 0,
+      "winner": null,
+      "pending": [
+        "pick0"
+      ],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月↓1",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水↓1",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 8,
+              "energy": 0,
+              "alive": true,
+              "aura": "hydro",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 9,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 6,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "霜林聖域×1",
+            "普世歡騰（2回合）"
+          ],
+          "summons": [
+            "沙龍成員×1"
+          ],
+          "supports": []
+        },
+        {
+          "active": 1,
+          "dice": 0,
+          "hand": [
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "順手牽來的寶藏瓶↓1",
+            "交給我吧！",
+            "立本"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 7,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 2,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "貓貓協同支援機器人×2",
+            "敏捷切換×2",
+            "換班時間（1回合）"
+          ],
+          "summons": [],
+          "supports": [
+            "立本"
+          ]
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "after": {
+      "round": 2,
+      "phase": "roll",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月↓1",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水↓1",
+            "聖俗雜座",
+            "綻放祝福：甘露",
+            "蓮花酥",
+            "元素共鳴：交織之水↓1"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 7,
+              "energy": 0,
+              "alive": true,
+              "aura": "hydro",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 9,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 6,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "霜林聖域×1",
+            "普世歡騰（1回合）",
+            "狂歡值×1"
+          ],
+          "summons": [
+            "沙龍成員×1"
+          ],
+          "supports": []
+        },
+        {
+          "active": 1,
+          "dice": 8,
+          "hand": [
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "順手牽來的寶藏瓶↓1",
+            "交給我吧！",
+            "立本",
+            "蓮花酥",
+            "一擲乾坤"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 7,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 4,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "貓貓協同支援機器人×1",
+            "敏捷切換×2"
+          ],
+          "summons": [],
+          "supports": [
+            "立本"
+          ]
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "afterScreen": {
+      "round": 2,
+      "phase": "roll",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月↓1",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水↓1",
+            "聖俗雜座",
+            "綻放祝福：甘露",
+            "蓮花酥",
+            "元素共鳴：交織之水↓1"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 7,
+              "energy": 0,
+              "alive": true,
+              "aura": "hydro",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 9,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 6,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "霜林聖域×1",
+            "普世歡騰（1回合）",
+            "狂歡值×1"
+          ],
+          "summons": [
+            "沙龍成員×1"
+          ],
+          "supports": []
+        },
+        {
+          "active": 1,
+          "dice": 8,
+          "hand": [
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "順手牽來的寶藏瓶↓1",
+            "交給我吧！",
+            "立本",
+            "蓮花酥",
+            "一擲乾坤"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 7,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 4,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "貓貓協同支援機器人×1",
+            "敏捷切換×2"
+          ],
+          "summons": [],
+          "supports": [
+            "立本"
+          ]
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "seconds": 33.312,
+    "frames": 570,
+    "end": {
+      "round": 2,
+      "phase": "roll",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月↓1",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水↓1",
+            "聖俗雜座",
+            "綻放祝福：甘露",
+            "蓮花酥",
+            "元素共鳴：交織之水↓1"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 7,
+              "energy": 0,
+              "alive": true,
+              "aura": "hydro",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 9,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 6,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "霜林聖域×1",
+            "普世歡騰（1回合）",
+            "狂歡值×1"
+          ],
+          "summons": [
+            "沙龍成員×1"
+          ],
+          "supports": []
+        },
+        {
+          "active": 1,
+          "dice": 8,
+          "hand": [
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "順手牽來的寶藏瓶↓1",
+            "交給我吧！",
+            "立本",
+            "蓮花酥",
+            "一擲乾坤"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 7,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 4,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "貓貓協同支援機器人×1",
+            "敏捷切換×2"
+          ],
+          "summons": [],
+          "supports": [
+            "立本"
+          ]
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    }
+  },
+  {
+    "id": "n6",
+    "title": "擊倒：紅印、等待對方選擇出戰角色",
+    "video": 273.5,
+    "video2": null,
+    "second": null,
+    "assume": null,
+    "injected": "const g = BATTLE.g; g.players[1].chars[0].hp = 1; H.sync();",
+    "shots": [
+      "mid",
+      "after"
+    ],
+    "errors": [],
+    "before": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 1,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "midState": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 10,
+              "energy": 1,
+              "alive": true,
+              "aura": "hydro",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 1,
+          "dice": 5,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "敏捷切換×1"
+          ],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          1
+        ],
+        "winRound": null
+      }
+    },
+    "after": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [
+        "active1"
+      ],
+      "players": [
+        {
+          "active": 0,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          1
+        ],
+        "winRound": null
+      }
+    },
+    "afterScreen": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 10,
+              "energy": 1,
+              "alive": true,
+              "aura": "hydro",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 1,
+          "dice": 5,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "敏捷切換×1"
+          ],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          1
+        ],
+        "winRound": null
+      }
+    },
+    "seconds": 9.08,
+    "frames": 105,
+    "end": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 10,
+              "energy": 1,
+              "alive": true,
+              "aura": "hydro",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 1,
+          "dice": 5,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "敏捷切換×1"
+          ],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          1
+        ],
+        "winRound": null
+      }
+    }
+  },
+  {
+    "id": "n7",
+    "title": "角色詳情：出戰狀態折疊區",
+    "video": 334,
+    "video2": null,
+    "second": null,
+    "assume": null,
+    "injected": "const g = BATTLE.g; const me = H.ctx(0, 0); me.addCombat('普世歡騰'); me.addCombat('狂歡值'); H.ctx(0, 2).addCombat('霜林聖域', { vars: { damage: 2 } });\n      me.addCombat({ name: '另一側的霜月・生效中', kind: 'combat', text: '行動階段開始時：賦予我方隨機1張手牌費用降低。' }); takeEvents(g); H.sync();",
+    "shots": [
+      "before",
+      "after"
+    ],
+    "errors": [],
+    "before": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "普世歡騰（2回合）",
+            "狂歡值×1",
+            "霜林聖域×2",
+            "另一側的霜月・生效中"
+          ],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "beforeState": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "普世歡騰（2回合）",
+            "狂歡值×1",
+            "霜林聖域×2",
+            "另一側的霜月・生效中"
+          ],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "after": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "普世歡騰（2回合）",
+            "狂歡值×1",
+            "霜林聖域×2",
+            "另一側的霜月・生效中"
+          ],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "afterScreen": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "普世歡騰（2回合）",
+            "狂歡值×1",
+            "霜林聖域×2",
+            "另一側的霜月・生效中"
+          ],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "seconds": 4.993,
+    "frames": 52,
+    "end": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "普世歡騰（2回合）",
+            "狂歡值×1",
+            "霜林聖域×2",
+            "另一側的霜月・生效中"
+          ],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    }
+  },
+  {
+    "id": "n8",
+    "title": "勝利頁：挑戰目標、獎勵、退出",
+    "video": 418.3,
+    "video2": 420.4,
+    "second": null,
+    "assume": null,
+    "injected": "const g = BATTLE.g; const foe = H.ctx(0, 0); for (const i of [1, 2]) foe.damage(99, 'piercing', g.players[1].chars[i]); g.players[1].chars[0].hp = 1; takeEvents(g); H.sync();",
+    "shots": [
+      "goals",
+      "rewards",
+      "after"
+    ],
+    "errors": [],
+    "before": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 1,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          2
+        ],
+        "winRound": null
+      }
+    },
+    "goalsState": {
+      "round": 1,
+      "phase": "over",
+      "turn": 0,
+      "winner": 0,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          3
+        ],
+        "winRound": 1
+      }
+    },
+    "rewardsState": {
+      "round": 1,
+      "phase": "over",
+      "turn": 0,
+      "winner": 0,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          3
+        ],
+        "winRound": 1
+      }
+    },
+    "after": {
+      "round": 1,
+      "phase": "over",
+      "turn": 0,
+      "winner": 0,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          3
+        ],
+        "winRound": 1
+      }
+    },
+    "afterScreen": {
+      "round": 1,
+      "phase": "over",
+      "turn": 0,
+      "winner": 0,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          3
+        ],
+        "winRound": 1
+      }
+    },
+    "seconds": 12.221,
+    "frames": 172,
+    "end": {
+      "round": 1,
+      "phase": "over",
+      "turn": 0,
+      "winner": 0,
+      "pending": [],
+      "players": [
+        {
+          "active": 0,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 12,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 11,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": []
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          3
+        ],
+        "winRound": 1
+      }
+    }
+  },
+  {
+    "id": "m1",
+    "title": "同局面：菈烏瑪戰技 −4 擊倒伊涅芙 → 等待對方選人、對白（04:26–04:36）",
+    "video": 266,
+    "video2": 276,
+    "second": "mid",
+    "assume": "錄影看得到：我方芙寧娜10／哥倫比婭8／菈烏瑪5（出戰）；對方雅珂達9／愛諾2／伊涅芙4（出戰、附著水）；我方出戰狀態 另一側的霜月・生效中、普世歡騰1、狂歡值1；對方 銀月之庭0、伊涅芙身上 1 個綠色狀態（判斷為涅朵奇卡的戰鬥計劃）。看不到：雙方手牌、牌庫；骰子用 8 顆數字骰。",
+    "injected": "const g = BATTLE.g, me = g.players[0], op = g.players[1];\n      me.active = 2; op.active = 2;\n      [10, 8, 5].forEach((hp, i) => { me.chars[i].hp = hp; }); [9, 2, 4].forEach((hp, i) => { op.chars[i].hp = hp; });\n      op.chars[2].aura = ['hydro'];\n      H.ctx(0, 0).addCombat('普世歡騰', { duration: 1 }); H.ctx(0, 0).addCombat('狂歡值', { usage: 1 });\n      addEntity(g, me, { name: '另一側的霜月・生效中', kind: 'combat', text: '行動階段開始時：賦予我方隨機1張手牌費用降低。' }, null, { kind: 'combat' });\n      addEntity(g, op, CARD_RULES['silvermoon-hall'].entity, null, { kind: 'support' });\n      addEntity(g, op, { name: '戰鬥計劃', kind: 'status', usage: 1, text: '所附屬角色下次使用技能時少花費1個元素骰。' }, op.chars[2], { kind: 'status' });\n      me.dice = [6, 6, 5, 5, 4, 3, 2, 1]; takeEvents(g); H.sync();",
+    "shots": [
+      "before",
+      "mid",
+      "after"
+    ],
+    "errors": [],
+    "before": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 2,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 8,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 5,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "普世歡騰（1回合）",
+            "狂歡值×1",
+            "另一側的霜月・生效中"
+          ],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 2,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 9,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 2,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 4,
+              "energy": 0,
+              "alive": true,
+              "aura": "hydro",
+              "statuses": [
+                "戰鬥計劃×1"
+              ]
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "銀月之庭×0"
+          ]
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "beforeState": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 2,
+          "dice": 8,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 8,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 5,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "普世歡騰（1回合）",
+            "狂歡值×1",
+            "另一側的霜月・生效中"
+          ],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 2,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 9,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 2,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 4,
+              "energy": 0,
+              "alive": true,
+              "aura": "hydro",
+              "statuses": [
+                "戰鬥計劃×1"
+              ]
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "銀月之庭×0"
+          ]
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "midState": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [
+        "pick0"
+      ],
+      "players": [
+        {
+          "active": 2,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 8,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 5,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "普世歡騰（1回合）",
+            "另一側的霜月・生效中",
+            "霜林聖域×2"
+          ],
+          "summons": [],
+          "supports": []
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 9,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 2,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "銀月之庭×0"
+          ]
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          1
+        ],
+        "winRound": null
+      }
+    },
+    "after": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [
+        "active1",
+        "pick0"
+      ],
+      "players": [
+        {
+          "active": 2,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 8,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 5,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "普世歡騰（1回合）",
+            "另一側的霜月・生效中",
+            "霜林聖域×2"
+          ],
+          "summons": [],
+          "supports": []
+        },
+        {
+          "active": 2,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 9,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 2,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "銀月之庭×0"
+          ]
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          1
+        ],
+        "winRound": null
+      }
+    },
+    "afterScreen": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [
+        "pick0"
+      ],
+      "players": [
+        {
+          "active": 2,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 8,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 5,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "普世歡騰（1回合）",
+            "另一側的霜月・生效中",
+            "霜林聖域×2"
+          ],
+          "summons": [],
+          "supports": []
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 9,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 2,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "銀月之庭×0"
+          ]
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          1
+        ],
+        "winRound": null
+      }
+    },
+    "seconds": 35.427,
+    "frames": 820,
+    "end": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [
+        "pick0"
+      ],
+      "players": [
+        {
+          "active": 2,
+          "dice": 5,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 10,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 8,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 5,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "普世歡騰（1回合）",
+            "另一側的霜月・生效中",
+            "霜林聖域×2"
+          ],
+          "summons": [],
+          "supports": []
+        },
+        {
+          "active": 0,
+          "dice": 8,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 9,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "愛諾",
+              "hp": 2,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "銀月之庭×0"
+          ]
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          1
+        ],
+        "winRound": null
+      }
+    }
+  },
+  {
+    "id": "m2",
+    "title": "同局面：菈烏瑪元素爆發的確認畫面（05:34）",
+    "video": 334,
+    "video2": null,
+    "second": null,
+    "assume": "錄影看得到：我方芙寧娜9／哥倫比婭7／菈烏瑪1（出戰、充能滿）；芙寧娜、哥倫比婭附著雷；對方只剩雅珂達7（出戰），裝著飾金之夢、暗巷的黠慧；我方出戰狀態 另一側的霜月・生效中、普世歡騰1、霜林聖域2、狂歡值1；對方 銀月之庭1。看不到：手牌、牌庫；骰子用 4 顆。",
+    "injected": "const g = BATTLE.g, me = g.players[0], op = g.players[1];\n      me.active = 2; op.active = 0;\n      [9, 7, 1].forEach((hp, i) => { me.chars[i].hp = hp; }); me.chars[2].energy = me.chars[2].maxEnergy;\n      me.chars[0].aura = ['electro']; me.chars[1].aura = ['electro'];\n      op.chars[0].hp = 7; for (const i of [1, 2]) { op.chars[i].hp = 0; op.chars[i].alive = false; }\n      addEntity(g, me, { name: '另一側的霜月・生效中', kind: 'combat', text: '行動階段開始時：賦予我方隨機1張手牌費用降低。' }, null, { kind: 'combat' });\n      H.ctx(0, 0).addCombat('普世歡騰', { duration: 1 }); H.ctx(0, 2).addCombat('霜林聖域', { usage: 2 }); H.ctx(0, 0).addCombat('狂歡值', { usage: 1 });\n      addEntity(g, op, CARD_RULES['silvermoon-hall'].entity, null, { kind: 'support', usage: 1 });\n      addEntity(g, op, CARD_RULES['gilded-dreams'].entity, op.chars[0], { kind: 'equip' }); addEntity(g, op, CARD_RULES['talent-jahoda'].entity, op.chars[0], { kind: 'equip' });\n      me.dice = [6, 5, 4, 3]; takeEvents(g); H.sync();",
+    "shots": [
+      "before",
+      "after"
+    ],
+    "errors": [],
+    "before": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 2,
+          "dice": 4,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 9,
+              "energy": 0,
+              "alive": true,
+              "aura": "electro",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 7,
+              "energy": 0,
+              "alive": true,
+              "aura": "electro",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 1,
+              "energy": 2,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "另一側的霜月・生效中",
+            "普世歡騰（1回合）",
+            "霜林聖域×2",
+            "狂歡值×1"
+          ],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 10,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 7,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": [
+                "飾金之夢",
+                "暗巷的黠慧"
+              ]
+            },
+            {
+              "name": "愛諾",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "銀月之庭×1"
+          ]
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "beforeState": {
+      "round": 1,
+      "phase": "action",
+      "turn": 0,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 2,
+          "dice": 4,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇",
+            "最好的夥伴！",
+            "最好的夥伴！",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 9,
+              "energy": 0,
+              "alive": true,
+              "aura": "electro",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 7,
+              "energy": 0,
+              "alive": true,
+              "aura": "electro",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 1,
+              "energy": 2,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "另一側的霜月・生效中",
+            "普世歡騰（1回合）",
+            "霜林聖域×2",
+            "狂歡值×1"
+          ],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 10,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 7,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": [
+                "飾金之夢",
+                "暗巷的黠慧"
+              ]
+            },
+            {
+              "name": "愛諾",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "銀月之庭×1"
+          ]
+        }
+      ],
+      "stats": {
+        "defeated": [
+          0,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "after": {
+      "round": 1,
+      "phase": "action",
+      "turn": 1,
+      "winner": null,
+      "pending": [],
+      "players": [
+        {
+          "active": 2,
+          "dice": 1,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇↓1",
+            "最好的夥伴！↓1",
+            "最好的夥伴！↓1",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 9,
+              "energy": 0,
+              "alive": true,
+              "aura": "electro",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 7,
+              "energy": 0,
+              "alive": true,
+              "aura": "electro",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 1,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "另一側的霜月・生效中",
+            "普世歡騰（1回合）",
+            "霜林聖域×2",
+            "狂歡值×1",
+            "「蒼色禱歌」×3"
+          ],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 10,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 7,
+              "energy": 0,
+              "alive": true,
+              "aura": "",
+              "statuses": [
+                "飾金之夢",
+                "暗巷的黠慧"
+              ]
+            },
+            {
+              "name": "愛諾",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [],
+          "summons": [],
+          "supports": [
+            "銀月之庭×1"
+          ]
+        }
+      ],
+      "stats": {
+        "defeated": [
+          1,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "afterScreen": {
+      "round": 1,
+      "phase": "action",
+      "turn": 1,
+      "winner": null,
+      "pending": [
+        "active0"
+      ],
+      "players": [
+        {
+          "active": 2,
+          "dice": 1,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇↓1",
+            "最好的夥伴！↓1",
+            "最好的夥伴！↓1",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 9,
+              "energy": 0,
+              "alive": true,
+              "aura": "electro",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 7,
+              "energy": 0,
+              "alive": true,
+              "aura": "electro",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "另一側的霜月・生效中",
+            "普世歡騰（1回合）",
+            "霜林聖域×2",
+            "狂歡值×2",
+            "「蒼色禱歌」×3"
+          ],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 7,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶↓1"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 7,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": [
+                "飾金之夢",
+                "暗巷的黠慧"
+              ]
+            },
+            {
+              "name": "愛諾",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "敏捷切換×1"
+          ],
+          "summons": [],
+          "supports": [
+            "銀月之庭×2"
+          ]
+        }
+      ],
+      "stats": {
+        "defeated": [
+          1,
+          0
+        ],
+        "winRound": null
+      }
+    },
+    "seconds": 32.506,
+    "frames": 604,
+    "end": {
+      "round": 1,
+      "phase": "action",
+      "turn": 1,
+      "winner": null,
+      "pending": [
+        "active0"
+      ],
+      "players": [
+        {
+          "active": 2,
+          "dice": 1,
+          "hand": [
+            "另一側的霜月",
+            "溫妮莎傳奇↓1",
+            "最好的夥伴！↓1",
+            "最好的夥伴！↓1",
+            "元素共鳴：交織之水",
+            "聖俗雜座"
+          ],
+          "chars": [
+            {
+              "name": "芙寧娜",
+              "hp": 9,
+              "energy": 0,
+              "alive": true,
+              "aura": "electro",
+              "statuses": []
+            },
+            {
+              "name": "哥倫比婭",
+              "hp": 7,
+              "energy": 0,
+              "alive": true,
+              "aura": "electro",
+              "statuses": []
+            },
+            {
+              "name": "菈烏瑪",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "另一側的霜月・生效中",
+            "普世歡騰（1回合）",
+            "霜林聖域×2",
+            "狂歡值×2",
+            "「蒼色禱歌」×3"
+          ],
+          "summons": [],
+          "supports": [
+            "元素變化：綻放祝福"
+          ]
+        },
+        {
+          "active": 0,
+          "dice": 7,
+          "hand": [
+            "運籌帷幄",
+            "溫妮莎傳奇",
+            "星天之兆",
+            "星天之兆",
+            "運籌帷幄",
+            "順手牽來的寶藏瓶↓1"
+          ],
+          "chars": [
+            {
+              "name": "雅珂達",
+              "hp": 7,
+              "energy": 1,
+              "alive": true,
+              "aura": "",
+              "statuses": [
+                "飾金之夢",
+                "暗巷的黠慧"
+              ]
+            },
+            {
+              "name": "愛諾",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            },
+            {
+              "name": "伊涅芙",
+              "hp": 0,
+              "energy": 0,
+              "alive": false,
+              "aura": "",
+              "statuses": []
+            }
+          ],
+          "combat": [
+            "敏捷切換×1"
+          ],
+          "summons": [],
+          "supports": [
+            "銀月之庭×2"
+          ]
+        }
+      ],
+      "stats": {
+        "defeated": [
+          1,
+          0
+        ],
+        "winRound": null
+      }
+    }
+  }
+]

@@ -1,0 +1,14 @@
+<!-- 充能格（滿的）：和空的同一個形狀，中間換成發光的橘色（影片裡角色都沒有充能，這個樣子是自己想的） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="-15 -15 30 30">
+  <defs>
+    <radialGradient id="glow" r=".6">
+      <stop offset="0" stop-color="#fff4cf"/>
+      <stop offset=".45" stop-color="#f6b44a"/>
+      <stop offset="1" stop-color="#d9771c"/>
+    </radialGradient>
+  </defs>
+  <path d="M-1.4,-13.6 Q0,-15 1.4,-13.6 L13.6,-1.4 Q15,0 13.6,1.4 L1.4,13.6 Q0,15 -1.4,13.6 L-13.6,1.4 Q-15,0 -13.6,-1.4Z"
+        fill="#e9d3a0" stroke="#9a7a48" stroke-width="1"/>
+  <path d="M0,-11 Q2.6,-2.6 10.5,0 Q2.6,2.6 0,11 Q-2.6,2.6 -10.5,0 Q-2.6,-2.6 0,-11Z" fill="url(#glow)" stroke="#fff1c8" stroke-width="1.8"
+        stroke-linejoin="round"/>
+</svg>

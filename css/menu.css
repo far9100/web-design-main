@@ -1,0 +1,153 @@
+/* ============================================================
+   四、左上角選單（橫向排列：文字變短時，右邊的按鈕會跟著往左靠）、右上角圓鈕
+   ============================================================ */
+/* 圓底的邊緣畫出來時會被對齊到整數 px（.5 會往右下推），
+   所以 left、top、圓鈕的大小和間距都選成讓每個圓底的邊緣剛好落在影片的位置上 */
+.menu {
+  position: absolute;
+  left: 47px;
+  top: 24px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+/* 自動鈕：aria-pressed="true" 是「播放中」，"false" 是「自動」 */
+.auto {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  margin-right: 32.3px;
+}
+
+.auto[aria-pressed="true"] .when-off,
+.auto[aria-pressed="false"] .when-on {
+  display: none;
+}
+
+.auto__disc {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  transition: scale .1s linear;     /* 滑鼠移開時縮回來（放大見這個檔案最後的「滑鼠回饋」） */
+}
+
+.auto__disc::before {               /* 圓底 */
+  content: "";
+  position: absolute;
+  inset: 3.5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .2);
+  transition: background-color .12s;
+}
+
+.auto__ring {                       /* 進度環：整組 50% 不透明，播放中持續順時針旋轉 */
+  position: absolute;
+  inset: -1px;
+  opacity: .5;
+  animation: ring-spin 2s linear infinite;   /* 轉一圈的秒數 */
+}
+
+@keyframes ring-spin {
+  to { transform: rotate(360deg); }
+}
+
+.auto__ring::before {               /* 環：從環頭（22°）往回漸淡 */
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 22deg,
+    rgba(255, 205, 10, .1) 0deg, rgba(255, 205, 10, .1) 40deg,
+    rgba(255, 205, 10, .4) 100deg, rgba(255, 205, 10, .5) 185deg,
+    rgb(255, 205, 10) 200deg, rgb(255, 205, 10) 360deg);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 18.75px, #000 20.25px, #000 23.25px, transparent 24.75px);
+          mask-image: radial-gradient(circle closest-side, transparent 18.75px, #000 20.25px, #000 23.25px, transparent 24.75px);
+}
+
+.auto__ring::after {                /* 環頭的圓角 */
+  content: "";
+  position: absolute;
+  left: calc(50% + 8.15px - 2.25px);
+  top: calc(50% - 20.17px - 2.25px);
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: rgb(255, 205, 10);
+}
+
+.auto__icon {                       /* 暫停與播放各一張圖，由上面的 .when-on、.when-off 擇一顯示 */
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.auto__label {
+  position: relative;
+  top: -2.45px;
+  margin-left: 9.7px;
+  font-size: 24px;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, .5);
+  text-shadow: 0 0 1px rgba(0, 0, 0, .45), 0 0 2.5px rgba(0, 0, 0, .3);
+  transition: color .12s;
+}
+
+/* 「自動」：實心圓底（和旁邊的圓鈕一樣大）、播放圖示、不透明的字，沒有進度環 */
+.auto[aria-pressed="false"] .auto__ring { display: none; }
+
+.auto[aria-pressed="false"] .auto__disc::before {
+  inset: 4px;
+  background: var(--cream);
+}
+
+.auto[aria-pressed="false"] .auto__label { color: #fff; }
+
+/* 「自動」而且現在沒辦法自動播放（有選項要選，或已經是最後一句）：
+   圓鈕整顆變淡、縮小一點，字也變淡，這時候不能按 */
+.auto[aria-disabled="true"] .auto__disc {
+  opacity: .24;
+  transform: scale(.935);
+}
+
+.auto[aria-disabled="true"] .auto__label { color: rgba(255, 255, 255, .62); }
+
+/* 圓形按鈕：左上角三顆，右上角一顆 */
+.round {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--cream);
+  transition: transform .1s linear;   /* 滑鼠移開時縮回來（放大見這個檔案最後的「滑鼠回饋」） */
+}
+
+.round + .round { margin-left: 34.6px; }
+
+.round img {
+  width: 100%;
+  height: 100%;
+}
+
+/* 右上角圓鈕：和左上角的圓鈕一樣高；按下去的效果之後再做 */
+.corner {
+  position: absolute;
+  left: 1829px;
+  top: 28px;
+}
+
+/* ------------------------------------------------------------
+   滑鼠回饋
+   ------------------------------------------------------------ */
+/* 上方的圓鈕（左上角三顆、右上角一顆，還有自動鈕的圓底）：滑鼠移上去 0.05 秒放大成 1.1 倍，
+   移開 0.1 秒縮回來，顏色不變。自動鈕只有圓底放大，旁邊的字不動；不能按（變淡）的時候不放大。
+   自動鈕的圓底用 scale 這個屬性放大，才不會讓「不能按」時的縮小（transform）也跟著有動畫 */
+.round:hover { transform: scale(1.1); transition-duration: .05s; }
+.round:active { transform: scale(.95); }
+.auto:not([aria-disabled="true"]):hover .auto__disc { scale: 1.1; transition-duration: .05s; }
+
+/* 「播放中」：滑鼠移上去時，圓底和字都變亮一點 */
+.auto[aria-pressed="true"]:hover .auto__disc::before { background: rgba(255, 255, 255, .32); }
+.auto[aria-pressed="true"]:hover .auto__label { color: rgba(255, 255, 255, .8); }

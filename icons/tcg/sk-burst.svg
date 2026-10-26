@@ -1,0 +1,6 @@
+<!-- 技能圖示：元素爆發（放射狀的光） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="-24 -24 48 48" fill="#ece3cf">
+  <path d="M0,-19 L3,-6 L13,-14 L7,-3 L19,0 L7,3 L13,14 L3,6 L0,19 L-3,6 L-13,14 L-7,3 L-19,0 L-7,-3 L-13,-14 L-3,-6Z"/>
+  <circle r="5" fill="#5b4a3a"/>
+  <circle r="2.5"/>
+</svg>

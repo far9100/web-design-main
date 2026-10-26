@@ -1,0 +1,11 @@
+<!-- 初始手牌：取消替換時，卡片中間的三角形（金色的邊、深藍色的底；外面轉的箭頭在 unmark.svg） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="-100 -100 200 200">
+  <defs>
+    <radialGradient id="core" cx=".5" cy=".62" r=".6">
+      <stop offset="0" stop-color="#7fb4e6"/>
+      <stop offset="1" stop-color="#2e4f7c"/>
+    </radialGradient>
+  </defs>
+  <path d="M0,-46 L42,26 L-42,26Z" fill="url(#core)" stroke="#d7a85a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M0,-30 L28,18 L-28,18Z" fill="none" stroke="#a8d2f5" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"/>
+</svg>

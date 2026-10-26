@@ -1,0 +1,9 @@
+<!-- 左上角圓鈕：聲音設定（喇叭） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="-20 -20 40 40" fill="#3b4354" stroke="#3b4354" stroke-width="0">
+  <path stroke-width="1.48" stroke-linejoin="round"
+        d="M-11.72,-4.34H-7.69L-.79,-9.32V9.32L-7.69,4.34H-11.72Z"/>
+  <path fill="none" stroke-width="2.89" stroke-linecap="round" opacity=".8"
+        d="M4.2,-3.93A5.89,5.89 0 0 1 4.2,3.93"/>
+  <path opacity=".41" fill="none" stroke-width="2.56" stroke-linecap="round"
+        d="M7.9,-7.89A11.3,11.3 0 0 1 7.9,7.89"/>
+</svg>

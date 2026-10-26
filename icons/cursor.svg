@@ -1,0 +1,42 @@
+<!-- 滑鼠游標：白色箭頭加一顆金色的四角星，尖端在左上角。
+     畫在 32×32 的格子上，顯示成 24×24（影片是 2560 寬、舞台是 1920 寬，所以縮成 0.75 倍）。
+     想放大縮小就改 width、height，並把 index.html 裡 cursor 後面的兩個數字（尖端的位置）一起調整 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 32 32">
+  <defs>
+    <!-- 四角星的外形：四個邊都往裡面凹 -->
+    <path id="gem" d="M14,13C22,13 27,13.2 30,11Q27.2,20 30.2,29.6Q20,26.6 9.5,30.8C14.2,27 14,22 14,13Z"/>
+    <clipPath id="in-gem"><use href="#gem"/></clipPath>
+    <radialGradient id="shine" cx="18.2" cy="17.6" r="5.8" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe900"/>
+      <stop offset="1" stop-color="#ffe900" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lower" x1="20" y1="21" x2="29" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fcbe00"/>
+      <stop offset="1" stop-color="#fed400"/>
+    </linearGradient>
+    <linearGradient id="top-edge" x1="14" x2="27" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffd848"/>
+      <stop offset=".7" stop-color="#fffad0"/>
+      <stop offset="1" stop-color="#ffde60"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 外圍一圈很淡的深色邊：在淺色背景上才分得出輪廓 -->
+  <path fill="none" stroke="#2a1810" stroke-opacity=".3" stroke-width="2.2" stroke-linejoin="round"
+        d="M.9,.6Q16,8 31.3,7.8L30,11Q27.2,20 30.2,29.6Q20,26.6 9.5,30.8L8.4,31.2Q8.5,15.8 .9,.6Z"/>
+
+  <!-- 箭頭：整片純白，左下那一面再疊上米色 -->
+  <path fill="#fff" d="M.9,.6Q16,8 31.3,7.8L30,11 20,20 9.5,30.8 8.4,31.2Q8.5,15.8 .9,.6Z"/>
+  <path fill="#f1f1db" d="M.9,.6 14.2,13.2 13,22 9.5,30.8 8.4,31.2Q8.5,15.8 .9,.6Z"/>
+
+  <!-- 四角星：金色的底；右下那一面往角落漸亮，左上那一面有一塊檸檬黃的反光；
+       上緣和左緣各一道淺色的稜，右緣和下緣是深金色 -->
+  <use href="#gem" fill="#fcbe00"/>
+  <g clip-path="url(#in-gem)">
+    <path fill="url(#lower)" d="M30,11 31,31 9.5,30.8Z"/>
+    <circle cx="18.2" cy="17.6" r="5.8" fill="url(#shine)"/>
+    <path fill="#ffdc5c" d="M13,12 16,15V26.6L13,29Z"/>
+    <path fill="url(#top-edge)" d="M13,12H27.5L26.5,15H16Z"/>
+    <path fill="none" stroke="#946508" stroke-width="2.4" d="M30,11Q27.2,20 30.2,29.6Q20,26.6 9.5,30.8"/>
+  </g>
+</svg>

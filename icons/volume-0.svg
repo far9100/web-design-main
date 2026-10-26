@@ -1,0 +1,10 @@
+<!-- 音量圖示：音量 0，沒有音波，旁邊一個紅色的禁止標示。
+     標示沒有底色，會透出後面那一列的顏色；滑鼠移到那一列時襯在後面的白色圓底，是 index.html 另外畫的。
+     比另外兩張圖寬 4px，禁止標示才放得下 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="28" viewBox="0 -14 44 28" fill="#495267" stroke="#495267">
+  <path stroke-width="1.2" stroke-linejoin="round" d="M.6,-6H6.6L17.4,-12.3V12.3L6.6,6H.6Z"/>
+  <g fill="none" stroke="#fb5f43" stroke-width="3.15">
+    <circle cx="30.45" cy="0" r="8.25"/>
+    <path d="M24.62,5.83L36.28,-5.83"/>
+  </g>
+</svg>

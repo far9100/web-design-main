@@ -1,0 +1,16 @@
+<!-- 「可以換下一句」的提示：菱形框裡上下移動的小三角（畫在它最高的位置）。
+     上緣偏橘、邊緣微微柔化，周圍一大圈橘紅色的柔光。圖的正中央是菱形框的中心，和 next-frame.svg 疊在一起用 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="-32 -32 64 64">
+  <defs>
+    <filter id="glow" filterUnits="userSpaceOnUse" x="-32" y="-32" width="64" height="64"><feGaussianBlur stdDeviation="4"/></filter>
+    <filter id="near" filterUnits="userSpaceOnUse" x="-32" y="-32" width="64" height="64"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="soft" filterUnits="userSpaceOnUse" x="-32" y="-32" width="64" height="64"><feGaussianBlur stdDeviation=".35"/></filter>
+    <linearGradient id="fill" gradientUnits="userSpaceOnUse" x1="0" y1=".5" x2="0" y2="1.6">
+      <stop offset="0" stop-color="#ff9600"/>
+      <stop offset="1" stop-color="#ffc406"/>
+    </linearGradient>
+  </defs>
+  <path d="M-7.2,.52H7.2L0,7.86Z" fill="#ff5f00" fill-opacity=".67" filter="url(#glow)"/>
+  <path d="M-7.2,.52H7.2L0,7.86Z" fill="#ff5f00" fill-opacity=".23" filter="url(#near)"/>
+  <path d="M-7.2,.52H7.2L0,7.86Z" fill="url(#fill)" filter="url(#soft)"/>
+</svg>

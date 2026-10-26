@@ -1,0 +1,25 @@
+<!-- 卡背：深藍底、細框、三角結和三顆星（牌堆、對方手牌、翻面的卡都用這張） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="164" height="282" viewBox="0 0 164 282" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="back" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b3f5c"/>
+      <stop offset="1" stop-color="#2c2f47"/>
+    </linearGradient>
+    <path id="loop" d="M0,6 C20,-4 18,-30 0,-48 C-18,-30 -20,-4 0,6Z"/>   <!-- 三角結的一瓣：往上的尖葉 -->
+  </defs>
+  <rect x="1" y="1" width="162" height="280" rx="8" fill="url(#back)" stroke="#7d7b86" stroke-width="2"/>
+  <rect x="7" y="7" width="150" height="268" rx="5" fill="none" stroke="#565a77" stroke-width="2"/>
+  <g transform="translate(70 145)" fill="none" stroke="#c9b993" stroke-width="6" stroke-linejoin="round">
+    <use href="#loop"/>
+    <use href="#loop" transform="rotate(120)"/>
+    <use href="#loop" transform="rotate(240)"/>
+    <circle r="17" stroke-width="5"/>
+    <circle r="5" fill="#c9b993" stroke="none"/>
+  </g>
+  <g fill="#c9b993">
+    <path d="M124,104 C125,111 127,113 134,114 C127,115 125,117 124,124 C123,117 121,115 114,114 C121,113 123,111 124,104Z"/>
+    <path d="M128,134 C129,140 131,142 137,143 C131,144 129,146 128,152 C127,146 125,144 119,143 C125,142 127,140 128,134Z"/>
+    <path d="M122,162 C123,168 125,170 131,171 C125,172 123,174 122,180 C121,174 119,172 113,171 C119,170 121,168 122,162Z"/>
+  </g>
+  <path d="M14,14 l6,6 M150,14 l-6,6 M14,268 l6,-6 M150,268 l-6,-6" stroke="#6a6e8c" stroke-width="2"/>
+</svg>

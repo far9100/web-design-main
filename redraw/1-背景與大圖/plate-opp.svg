@@ -1,0 +1,18 @@
+<!-- VS 畫面對方的名牌：和 plate-own.svg 同一個形狀，換成藍灰色 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="110" viewBox="0 0 420 110">
+  <defs>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#58739a"/>
+      <stop offset=".7" stop-color="#4b6087"/>
+      <stop offset="1" stop-color="#383f55"/>
+    </linearGradient>
+  </defs>
+  <path d="M84,56 H330 L338,97 H84Z" fill="#242a3a" fill-opacity=".5"/>
+  <path d="M100,7 H396 Q408,7 408,19 V28 Q404,47 390,55 H100Z" fill="url(#band)"/>
+  <path d="M100,8.5 H395 Q406,8.5 406.5,19" fill="none" stroke="#a4b7d6" stroke-opacity=".55" stroke-width="1.5"/>
+  <path d="M104,53 H386" stroke="#8fa3c4" stroke-opacity=".8" stroke-width="2"/>
+  <path d="M30,80 C14,88 2,82 3,70 C4,62 12,58 18,62 C12,63 9,68 12,73 C15,78 22,78 28,74Z" fill="#6f87a6"/>
+  <circle cx="70" cy="55" r="53" fill="#617995"/>
+  <circle cx="70" cy="55" r="51" fill="none" stroke="#9db2cf" stroke-width="2" stroke-opacity=".7"/>
+  <circle cx="70" cy="55" r="45.5" fill="#44556f"/>
+</svg>

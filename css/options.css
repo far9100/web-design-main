@@ -1,0 +1,248 @@
+/* ============================================================
+   三、選項（最下面那個固定在對話欄上方，有好幾個時往上疊）
+   ============================================================ */
+.options {
+  position: absolute;
+  left: 1208.5px;
+  bottom: 243.8px;
+  display: flex;
+  flex-direction: column;
+  gap: 11.1px;
+  transition: opacity .23s linear, transform .23s ease-out;   /* 出現：從右邊滑進來並淡入 */
+}
+
+/* 還沒出現（.options--locked）：台詞打完時才出現，在那之前看不到、也不能選 */
+.options--locked {
+  opacity: 0;
+  transform: translateX(15px);
+  pointer-events: none;
+  transition: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  height: 63.4px;
+}
+
+/* 選項有三種樣子（怎麼畫的見下面的 .option__back）：
+     平常    框線停在暗的顏色，底色比較透
+     亮起來  目前選到的（.is-selected，F 鍵提示標在它旁邊），或滑鼠移到的：框線一亮一暗地閃爍，底色比較實
+     變黃    滑鼠按住的，或剛選定的（.is-chosen）：整個變成黃色，接著就換句 */
+.option:not(.is-selected) .key {    /* 沒選到的選項沒有 F 鍵提示… */
+  background: none;
+  box-shadow: none;
+}
+
+.option:not(.is-selected) .key img,
+.option:not(.is-selected):not(:hover) .key::after { visibility: hidden; }   /* …但滑鼠移上去時，旁邊一樣有小三角 */
+
+/* 閃爍：由亮到暗（或由暗到亮）一次 0.5 秒，一個來回 1 秒，像正弦波那樣平順地變化。
+   框線、光暈和 F 鍵旁的小三角都用這一組時間，才會同步。
+   每個選項各閃各的，而且一直在閃，只是沒亮的時候看不到；剛亮起來的那一刻，script 會讓它從最亮的地方開始 */
+.options { --blink: .5s cubic-bezier(.37, 0, .63, 1) infinite alternate-reverse; }
+
+/* F 鍵提示 */
+.key {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 33px;
+  margin-right: 18.1px;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 0 2px rgba(0, 0, 0, .35);
+}
+
+.key__glyph {                       /* F 這個字 */
+  position: absolute;
+  left: 13.5px;
+  top: 6.5px;
+  width: 14px;
+  height: 19px;
+}
+
+.key__scroll {                      /* 滑鼠滾輪的提示：有兩個以上的選項（.options--several）才顯示 */
+  position: absolute;
+  left: -37px;
+  top: -8.5px;
+  width: 30px;
+  height: 48px;
+}
+
+.options:not(.options--several) .key__scroll { display: none; }
+
+.key::after {                       /* 指向選項的小三角（用邊框畫，邊緣帶一點柔光） */
+  content: "";
+  position: absolute;
+  left: calc(100% + 2.3px);
+  top: 50%;
+  border: solid transparent;
+  border-width: 8.7px 0 8.7px 9.4px;
+  border-left-color: #ede4d8;
+  transform: translateY(-50%);
+  filter: blur(.4px) drop-shadow(0 0 2.5px rgba(255, 244, 230, .4));
+  animation: key-nudge var(--blink);
+}
+
+@keyframes key-nudge {              /* 框線最亮的時候，小三角最靠近選項：往右移動的距離 */
+  to { transform: translate(5.9px, -50%); }
+}
+
+/* 選項本體：左端半圓，底色與框線一起往右淡出 */
+.option__pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 560px;
+  height: 100%;
+}
+
+/* 底色、框線和光暈都畫在這一層，整層一起往右淡出。
+   這一層比選項本體往外多出一圈（--halo），外側的光暈才不會被切掉；
+   它不接收滑鼠，免得多出來的那一圈蓋到隔壁的選項。由下往上疊了三樣東西：
+     ::before        底色
+     .option__line   平常的框線（變黃時，黃色也畫在這一格）
+     ::after         亮起來的框線和光暈（平常是透明的） */
+.option__back {
+  --halo: 16px;
+  position: absolute;
+  inset: calc(-1 * var(--halo)) 0 calc(-1 * var(--halo)) calc(-1 * var(--halo));
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(85px + var(--halo)), transparent calc(560px + var(--halo)));
+          mask-image: linear-gradient(to right, #000 calc(85px + var(--halo)), transparent calc(560px + var(--halo)));
+}
+
+.option__back::before,
+.option__back::after {
+  content: "";
+  transition: opacity .1s linear;   /* 暗回去：0.1 秒 */
+}
+
+.option__back::before {             /* 底色：平常有點透，看得到後面的場景 */
+  position: absolute;
+  inset: var(--halo) 0 var(--halo) var(--halo);
+  border-radius: 31.7px 0 0 31.7px;
+  background: var(--pill);
+  opacity: .91;
+}
+
+/* 內縮的細框線：用往內的陰影畫（用 border 的話，2.4px 會被瀏覽器算成 2px） */
+.option__line,
+.option__back::after {
+  position: absolute;
+  inset: calc(var(--halo) + 2.4px) 0 calc(var(--halo) + 2.4px) calc(var(--halo) + 2.4px);
+  border-radius: 29.3px 0 0 29.3px;
+}
+
+.option__line { box-shadow: inset 0 0 0 2.4px var(--pill-line-dim); }
+
+.option__back::after {              /* 這一層一直在閃，要亮起來才看得到 */
+  opacity: 0;
+  animation: line-pulse var(--blink);
+}
+
+@keyframes line-pulse {             /* 由最暗到最亮：框線變亮，內側、外側各多一圈光暈 */
+  from { box-shadow: inset 0 0 0 2.4px var(--pill-line), inset 0 0 11px 2.4px transparent, 0 0 9px transparent; }
+  to { box-shadow: inset 0 0 0 2.4px var(--pill-line-bright), inset 0 0 11px 2.4px var(--pill-glow-in), 0 0 9px var(--pill-glow-out); }
+}
+
+/* 亮起來：底色變實、閃爍的那一層浮現，0.05 秒 */
+.option:hover .option__back::before,
+.option:hover .option__back::after,
+.option.is-selected .option__back::before,
+.option.is-selected .option__back::after {
+  opacity: 1;
+  transition-duration: .05s;
+}
+
+/* 變黃：框線那一格改成往右漸暗的黃色（邊緣帶一點柔邊），整層也淡出得比較慢；閃爍的那一層和小三角都不見。
+   一按下去就是黃的，不用淡入。還不能選（.options--locked）的時候按了沒有反應 */
+.options:not(.options--locked) .option:active .option__back,
+.option.is-chosen .option__back {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(60px + var(--halo)), rgba(0, 0, 0, .905) calc(181px + var(--halo)), transparent calc(567px + var(--halo)));
+          mask-image: linear-gradient(to right, #000 calc(60px + var(--halo)), rgba(0, 0, 0, .905) calc(181px + var(--halo)), transparent calc(567px + var(--halo)));
+}
+
+.options:not(.options--locked) .option:active .option__line,
+.option.is-chosen .option__line {
+  background: linear-gradient(to right, var(--pill-press), var(--pill-press-end));
+  box-shadow: none;
+  filter: blur(.6px);
+  animation: option-press .233s linear forwards;
+}
+
+@keyframes option-press {            /* 黃色一開始最濃，0.17 秒內淡到一半（透出底色），之後維持 */
+  0%   { opacity: 1; }
+  14%  { opacity: .955; }
+  29%  { opacity: .83; }
+  43%  { opacity: .686; }
+  57%  { opacity: .565; }
+  71%, 100% { opacity: .5; }
+}
+
+.options:not(.options--locked) .option:active .option__back::after,
+.option.is-chosen .option__back::after {
+  opacity: 0;
+  transition: none;
+}
+
+.options:not(.options--locked) .option:active .key::after,
+.option.is-chosen .key::after { visibility: hidden; }
+
+/* 選項變黃的同時，它旁邊的 F 鍵提示（連同滾輪圖示）往右滑 21px 並淡掉，原本小三角的位置亮起一團金色的特效
+   （和對話欄「換下一句」提示被點下去時的那一組一樣，只是小一點；見 dialogue.css 的 next-ring、next-flash）。
+   用滑鼠點通常不到 0.1 秒就放開換句了，只看得到開頭；用 F 鍵選才看得到 0.23 秒 */
+.options:not(.options--locked) .option.is-selected:active .key,
+.option.is-selected.is-chosen .key {
+  animation: key-slide .12s cubic-bezier(.215, .61, .355, 1) forwards, key-fade .15s linear forwards;
+}
+
+@keyframes key-slide {
+  to { transform: translateX(21px); }
+}
+
+@keyframes key-fade {
+  to { opacity: 0; }
+}
+
+.option__spark {                    /* 金色特效的中心：選項左邊 13.6px，也就是小三角原本的位置；大小是提示那一組的七成 */
+  position: absolute;
+  z-index: 2;
+  left: -13.6px;
+  top: 50%;
+  transform: scale(.7);
+  isolation: isolate;
+  pointer-events: none;
+}
+
+.options:not(.options--locked) .option.is-selected:active .spark__ring,
+.option.is-selected.is-chosen .spark__ring { animation: next-ring .3333s linear both; }
+
+.options:not(.options--locked) .option.is-selected:active .spark__flash,
+.option.is-selected.is-chosen .spark__flash { animation: next-flash .3333s linear both; }
+
+/* 圖示和文字外圍都有一圈柔邊，顏色和選項底色一樣，所以平常看不出來，
+   要到選項變黃、或文字伸到底色已經淡掉的地方才看得到 */
+.option__icon {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin-left: 12.9px;
+  filter: drop-shadow(0 0 2px rgba(38, 50, 64, .8));
+}
+
+.option__text {
+  position: relative;
+  top: -2px;                        /* 字比泡泡的中線高一點 */
+  z-index: 1;
+  margin-left: 8px;
+  font-size: 28px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  text-shadow: 0 0 2px rgba(38, 50, 64, .6), 0 0 2px rgba(38, 50, 64, .6);
+}
+
+.option__text .comma { letter-spacing: 0; }

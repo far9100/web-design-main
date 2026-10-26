@@ -1,0 +1,4 @@
+<!-- 元素圖示：雷（說明文字裡的彩色圖示、骰子面、角色的元素標籤都用這張；要白色的版本由 css 轉色） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32" fill="#c58aff" stroke="#c58aff">
+  <g fill="none" stroke-width="2.8" stroke-linecap="round"><path d="M-3,-13 A11,11 0 1 0 12,3"/><path d="M3,13 A11,11 0 1 0 -12,-3"/></g><path stroke="none" d="M-4,-4 L4,-4 L4,4 L-4,4Z" transform="rotate(45)"/>
+</svg>

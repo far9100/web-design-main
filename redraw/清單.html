@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>七聖召喚：要重畫的美術</title>
+<style>
+  body { margin: 0; background: #f4f1ea; color: #2c2f36; font: 16px/1.65 "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 32px 16px 80px; }
+  h1 { margin: 0 0 6px; font-size: 30px; }
+  h2 { margin: 52px 0 10px; padding-bottom: 6px; border-bottom: 2px solid #d8cfbd; font-size: 23px; }
+  .lead { margin: 0 0 18px; color: #555; }
+  .howto { padding: 4px 20px; border-radius: 10px; background: #fff; border: 1px solid #e2dccf; }
+  .howto li { margin: 6px 0; }
+  .toc { columns: 2 260px; margin: 12px 0 0; padding-left: 20px; }
+  .item { margin: 16px 0; padding: 16px 18px; border-radius: 10px; background: #fff; border: 1px solid #e2dccf; }
+  .item h3 { margin: 0 0 12px; font-size: 19px; }
+  .item h3 .num { margin-right: 10px; color: #a08a66; }
+  .item h3 small { margin-left: 10px; font-size: 13px; font-weight: normal; color: #888; }
+  .shots { display: flex; flex-wrap: wrap; gap: 22px 36px; }
+  .label { margin-bottom: 6px; font-size: 13px; color: #a08a66; }
+  .row { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  figure { margin: 0; }
+  figure img { display: block; max-width: 100%; height: auto; border-radius: 4px; }
+  .checker { background: repeating-conic-gradient(#8d9299 0 25%, #7d828a 0 50%) 0 0 / 16px 16px; }
+  figcaption { margin-top: 4px; font-size: 13px; color: #777; }
+  dl { display: grid; grid-template-columns: 7em 1fr; gap: 4px 12px; margin: 14px 0 0; }
+  dt { color: #888; }
+  dd { margin: 0; }
+  code { padding: 0 4px; border-radius: 4px; background: #f1ede4; font-size: 14px; }
+  .none { font-size: 14px; color: #999; }
+</style>
+</head>
+<body>
+<main>
+<h1>七聖召喚：要重畫的美術</h1>
+<p class="lead">為了還原七聖召喚的對局，我畫的所有圖都在這個資料夾裡。每一樣都附上「我畫的」和「影片裡的樣子」，可以對照著重畫。</p>
+<section class="howto">
+  <ul>
+    <li><b>一～五是圖檔</b>：每個資料夾裡有 SVG 原檔和 PNG。畫好之後存成同樣的檔名、放回 <code>icons/tcg/</code>（覆蓋原本的檔案），重新整理網頁就會換成你畫的。畫成 PNG 的話跟我說一聲，我把程式改成讀 PNG。</li>
+    <li><b>六是用 CSS 畫的</b>：沒有圖檔可以直接換。畫好之後跟我說要換哪一個，我把那個部分改成用你的圖。</li>
+    <li><b>大小</b>：「我畫的」PNG 是畫面上大小的兩倍（很大的圖是一倍）；SVG 是向量圖，可以輸出成任何大小。說明裡的大小都是 1920×1080 畫面上的 px。建議保留透明背景。</li>
+    <li><b>影片裡的樣子</b>：參考影片同一個地方的截圖，放大過，會有點糊；說明裡的秒數是影片的時間（一～七是對局的影片，八是牌組畫面的影片「原神 2026-10-25 01-00-10.mp4」）。</li>
+    <li><b>不在這裡的</b>：卡圖在 <code>art/</code>（照 card-main 的作法，見 <code>cards.js</code>）、頭像放 <code>images/avatars/</code>（資料夾裡有檔名的說明）。牌桌上飄的小光點、爆炸和骰子炸開時四散的光點是程式畫的，沒有圖。</li>
+    <li>這個資料夾是程式產生的，重新產生時同名的檔案會被蓋掉；你畫的圖請存在別的地方。</li>
+  </ul>
+  <ol class="toc"><li><a href="#g1">背景與大圖</a>（6）</li><li><a href="#g2">卡片上的圖示</a>（9）</li><li><a href="#g3">按鈕與小圖示</a>（11）</li><li><a href="#g4">技能與標籤</a>（2）</li><li><a href="#g5">元素圖示</a>（1）</li><li><a href="#g6">用 CSS 畫的（沒有圖檔）</a>（28）</li><li><a href="#g7">骰子</a>（1）</li><li><a href="#g8">牌組畫面（牌組列表、編輯牌組）</a>（18）</li></ol>
+</section>
+
+<h2 id="g1">一、背景與大圖</h2>
+
+<article class="item" id="board">
+  <h3><span class="num">1-1</span>牌桌<small>board.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="1-背景與大圖/board.png"><img src="1-背景與大圖/board.png" width="520" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="1-背景與大圖/board-影片.jpg"><img src="1-背景與大圖/board-影片.jpg" width="520" alt=""></a><figcaption>影片 33.2 秒：收完手牌、角色牌還沒出現</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>1920×1080（整個畫面）</dd>
+    <dt>用在哪裡</dt><dd>所有對局畫面的底：木框、絨布的菱格、中間的紋章、上下兩個金色花飾、四角的小方牌、左右的菱形飾板。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/board.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>牌堆、名牌、角色牌、按鈕都是另外疊上去的，不在這張圖裡。</dd>
+  </dl>
+</article>
+<article class="item" id="vs-bg">
+  <h3><span class="num">1-2</span>VS 載入畫面的背景<small>vs-bg.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="1-背景與大圖/vs-bg.png"><img src="1-背景與大圖/vs-bg.png" width="520" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="1-背景與大圖/vs-bg-影片.jpg"><img src="1-背景與大圖/vs-bg-影片.jpg" width="520" alt=""></a><figcaption>影片 9.5 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>1920×1080（整個畫面）</dd>
+    <dt>用在哪裡</dt><dd>VS 載入畫面：中間的暖色光、上方的圓形花窗、兩側的大緞帶、下方的舞臺和貓的剪影。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/vs-bg.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>名牌、角色牌、VS 字、下方的提示和元素圖示是另外疊上去的。</dd>
+  </dl>
+</article>
+<article class="item" id="defeat-deco">
+  <h3><span class="num">1-3</span>對局失敗畫面的裝飾<small>defeat-deco.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="1-背景與大圖/defeat-deco.png"><img src="1-背景與大圖/defeat-deco.png" width="520" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="1-背景與大圖/defeat-deco-影片.jpg"><img src="1-背景與大圖/defeat-deco-影片.jpg" width="520" alt=""></a><figcaption>影片 117.0 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>1920×1080（整個畫面；只有下方兩側有東西，其他地方是透明的）</dd>
+    <dt>用在哪裡</dt><dd>對局失敗：左下的浪花和貓、右下的浪和斜放的卡牌，疊在模糊、變暗的牌桌上。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/defeat-deco.svg</code>（覆蓋原本的檔案）</dd>
+    
+  </dl>
+</article>
+<article class="item" id="plate-own">
+  <h3><span class="num">1-4</span>VS 畫面我方的名牌<small>plate-own.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="1-背景與大圖/plate-own.png"><img src="1-背景與大圖/plate-own.png" width="840" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="1-背景與大圖/plate-own-影片.jpg"><img src="1-背景與大圖/plate-own-影片.jpg" width="880" alt=""></a><figcaption>影片 9.5 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>420×110</dd>
+    <dt>用在哪裡</dt><dd>VS 載入畫面左邊的名牌：頭像外面的兩圈框、左下的捲邊、上下兩段色帶（上面放名字、下面放「正在準備牌局…」）。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/plate-own.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>頭像（圓形 78×78，中心在圖的 70, 55）和字是另外疊上去的。</dd>
+  </dl>
+</article>
+<article class="item" id="plate-opp">
+  <h3><span class="num">1-5</span>VS 畫面對方的名牌<small>plate-opp.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="1-背景與大圖/plate-opp.png"><img src="1-背景與大圖/plate-opp.png" width="840" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="1-背景與大圖/plate-opp-影片.jpg"><img src="1-背景與大圖/plate-opp-影片.jpg" width="880" alt=""></a><figcaption>影片 9.5 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>420×110</dd>
+    <dt>用在哪裡</dt><dd>VS 載入畫面右邊的名牌，和我方的同一個形狀，換成藍灰色。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/plate-opp.svg</code>（覆蓋原本的檔案）</dd>
+    
+  </dl>
+</article>
+<article class="item" id="confirm-frame">
+  <h3><span class="num">1-6</span>確認框的裝飾<small>confirm-frame.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="1-背景與大圖/confirm-frame.png"><img src="1-背景與大圖/confirm-frame.png" width="520" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="1-背景與大圖/confirm-frame-影片.jpg"><img src="1-背景與大圖/confirm-frame-影片.jpg" width="520" alt=""></a><figcaption>影片 109.5 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>954×627（比確認框 906×579 四邊各大 24）</dd>
+    <dt>用在哪裡</dt><dd>「放棄對局」確認框：四角的星形飾角、內側的細框和四角的小方塊、標題下和按鈕上的兩條飾線、中間淡淡的紋章。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/confirm-frame.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>確認框的米白底色、字和兩顆按鈕是 CSS 畫的（見六）。</dd>
+  </dl>
+</article>
+<h2 id="g2">二、卡片上的圖示</h2>
+
+<article class="item" id="card-back">
+  <h3><span class="num">2-1</span>卡背<small>card-back.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="2-卡片上的圖示/card-back.png"><img src="2-卡片上的圖示/card-back.png" width="412" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="2-卡片上的圖示/card-back-影片.jpg"><img src="2-卡片上的圖示/card-back-影片.jpg" width="444" alt=""></a><figcaption>影片 97.6 秒：生成的牌翻到背面</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>手牌 164×282、初始手牌 204×351、生成的牌 206×354、上方的對方手牌 165×284（只露出下面一截）、左邊的牌堆 196×172（只露出一部分）</dd>
+    <dt>用在哪裡</dt><dd>所有翻到背面的卡：牌堆、對方的手牌、發牌和替換時翻面的卡、洗進對方牌組的卡。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/card-back.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>同一張圖會被拉伸成上面各種大小（不維持比例），四周的邊框盡量留一點空間。</dd>
+  </dl>
+</article>
+<article class="item" id="hp">
+  <h3><span class="num">2-2</span>生命值<small>hp.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="2-卡片上的圖示/hp.png"><img src="2-卡片上的圖示/hp.png" width="162" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="2-卡片上的圖示/hp-影片.jpg"><img src="2-卡片上的圖示/hp-影片.jpg" width="160" alt=""></a><figcaption>影片 105.5 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>場上的角色牌 60×70、角色詳情的大卡 81×95</dd>
+    <dt>用在哪裡</dt><dd>角色牌左上角的水滴。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/hp.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>數字是另外疊上去的。</dd>
+  </dl>
+</article>
+<article class="item" id="energy">
+  <h3><span class="num">2-3</span>充能格（空的）<small>energy.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="2-卡片上的圖示/energy.png"><img src="2-卡片上的圖示/energy.png" width="64" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="2-卡片上的圖示/energy-影片.jpg"><img src="2-卡片上的圖示/energy-影片.jpg" width="88" alt=""></a><figcaption>影片 105.5 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>場上的角色牌 24×24、角色詳情的大卡 32×32</dd>
+    <dt>用在哪裡</dt><dd>角色牌右邊的菱形，充能上限有幾點就由上往下排幾個。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/energy.svg</code>（覆蓋原本的檔案）</dd>
+    
+  </dl>
+</article>
+<article class="item" id="energy-full">
+  <h3><span class="num">2-4</span>充能格（滿的）<small>energy-full.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="2-卡片上的圖示/energy-full.png"><img src="2-卡片上的圖示/energy-full.png" width="64" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><p class="none">影片裡沒有出現</p></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>和空的充能格一樣</dd>
+    <dt>用在哪裡</dt><dd>角色牌右邊、已經充能的菱形。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/energy-full.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>影片裡角色都沒有充能，看不到這個樣子；這張是我自己想的。</dd>
+  </dl>
+</article>
+<article class="item" id="check">
+  <h3><span class="num">2-5</span>選出戰角色的打勾<small>check.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="2-卡片上的圖示/check.png"><img src="2-卡片上的圖示/check.png" width="200" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="2-卡片上的圖示/check-影片.jpg"><img src="2-卡片上的圖示/check-影片.jpg" width="248" alt=""></a><figcaption>影片 36.5 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>100×100</dd>
+    <dt>用在哪裡</dt><dd>選出戰角色時，選到的那張角色牌中間。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/check.svg</code>（覆蓋原本的檔案）</dd>
+    
+  </dl>
+</article>
+<article class="item" id="replace">
+  <h3><span class="num">2-6</span>替換的叉叉<small>replace.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="2-卡片上的圖示/replace.png"><img src="2-卡片上的圖示/replace.png" width="312" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="2-卡片上的圖示/replace-影片.jpg"><img src="2-卡片上的圖示/replace-影片.jpg" width="344" alt=""></a><figcaption>影片 19.0 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>156×156</dd>
+    <dt>用在哪裡</dt><dd>初始手牌：點一下要替換的卡，卡片中間出現紅色叉叉（外面一圈箭頭）。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/replace.svg</code>（覆蓋原本的檔案）</dd>
+    
+  </dl>
+</article>
+<article class="item" id="unmark">
+  <h3><span class="num">2-7</span>取消替換<small>unmark-core.svg、unmark.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="2-卡片上的圖示/unmark-core.png"><img src="2-卡片上的圖示/unmark-core.png" width="374" alt="" class="checker"></a><figcaption>中間的三角形（不會轉）</figcaption></figure><figure><a href="2-卡片上的圖示/unmark.png"><img src="2-卡片上的圖示/unmark.png" width="374" alt="" class="checker"></a><figcaption>外圍的箭頭（會轉一圈）</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="2-卡片上的圖示/取消替換-影片.jpg"><img src="2-卡片上的圖示/取消替換-影片.jpg" width="420" alt=""></a><figcaption>影片 19.6 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>187×187（兩張疊在一起）</dd>
+    <dt>用在哪裡</dt><dd>初始手牌：再點一次已經標記的卡，叉叉換成中間的三角形，外圍的金色箭頭轉一下，一起消失。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/unmark-core.svg</code><br>存成 <code>icons/tcg/unmark.svg</code>（覆蓋原本的檔案）</dd>
+    
+  </dl>
+</article>
+<article class="item" id="ring">
+  <h3><span class="num">2-8</span>出戰角色的光環<small>ring.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="2-卡片上的圖示/ring.png"><img src="2-卡片上的圖示/ring.png" width="260" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="2-卡片上的圖示/ring-影片.jpg"><img src="2-卡片上的圖示/ring-影片.jpg" width="460" alt=""></a><figcaption>影片 82.8 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>130×130</dd>
+    <dt>用在哪裡</dt><dd>按下「出戰角色」時，選到的角色牌中間轉一圈的金色光環。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/ring.svg</code>（覆蓋原本的檔案）</dd>
+    
+  </dl>
+</article>
+<article class="item" id="legend">
+  <h3><span class="num">2-9</span>秘傳卡的寶石<small>legend.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="2-卡片上的圖示/legend.png"><img src="2-卡片上的圖示/legend.png" width="108" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="2-卡片上的圖示/legend-影片.jpg"><img src="2-卡片上的圖示/legend-影片.jpg" width="166" alt=""></a><figcaption>影片 13.4 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>初始手牌 54×80、手牌 43×64、卡牌說明 26×39</dd>
+    <dt>用在哪裡</dt><dd>秘傳卡（另一側的霜月）左上角費用的下面，和卡牌說明裡費用的旁邊。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/legend.svg</code>（覆蓋原本的檔案）</dd>
+    
+  </dl>
+</article>
+<h2 id="g3">三、按鈕與小圖示</h2>
+
+<article class="item" id="card">
+  <h3><span class="num">3-1</span>對話選項的卡牌圖示<small>card.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="3-按鈕與小圖示/card.png"><img src="3-按鈕與小圖示/card.png" width="80" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="3-按鈕與小圖示/card-影片.jpg"><img src="3-按鈕與小圖示/card-影片.jpg" width="122" alt=""></a><figcaption>影片 1.0 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>40×40</dd>
+    <dt>用在哪裡</dt><dd>和恰斯卡對話時，「開始「七聖召喚」的對局吧。」選項裡的圖示。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/card.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>這張放在 icons/ 資料夾，不是 icons/tcg/。</dd>
+  </dl>
+</article>
+<article class="item" id="clock">
+  <h3><span class="num">3-2</span>牌局紀錄鈕的圖示<small>clock.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="3-按鈕與小圖示/clock.png"><img src="3-按鈕與小圖示/clock.png" width="76" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="3-按鈕與小圖示/clock-影片.jpg"><img src="3-按鈕與小圖示/clock-影片.jpg" width="128" alt=""></a><figcaption>影片 105.5 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>38×38（在 52×52 的圓鈕裡）</dd>
+    <dt>用在哪裡</dt><dd>右上角的時鐘鈕，點了打開牌局紀錄。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/clock.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>米白的圓底和金邊是 CSS 畫的（見六的「圓鈕」）。</dd>
+  </dl>
+</article>
+<article class="item" id="gear">
+  <h3><span class="num">3-3</span>選單鈕的圖示<small>gear.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="3-按鈕與小圖示/gear.png"><img src="3-按鈕與小圖示/gear.png" width="80" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="3-按鈕與小圖示/gear-影片.jpg"><img src="3-按鈕與小圖示/gear-影片.jpg" width="152" alt=""></a><figcaption>影片 105.5 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>40×40（在 64×64 的圓鈕裡）</dd>
+    <dt>用在哪裡</dt><dd>右上角的齒輪鈕，點了打開選單。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/gear.svg</code>（覆蓋原本的檔案）</dd>
+    
+  </dl>
+</article>
+<article class="item" id="close">
+  <h3><span class="num">3-4</span>關閉鈕的圖示<small>close.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="3-按鈕與小圖示/close.png"><img src="3-按鈕與小圖示/close.png" width="68" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="3-按鈕與小圖示/close-影片.jpg"><img src="3-按鈕與小圖示/close-影片.jpg" width="136" alt=""></a><figcaption>影片 80.2 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>34×34（在 52×52 的圓鈕裡）</dd>
+    <dt>用在哪裡</dt><dd>牌局紀錄右上角的關閉鈕。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/close.svg</code>（覆蓋原本的檔案）</dd>
+    
+  </dl>
+</article>
+<article class="item" id="turn-cards">
+  <h3><span class="num">3-5</span>回合開始的卡牌圖示<small>turn-cards.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="3-按鈕與小圖示/turn-cards.png"><img src="3-按鈕與小圖示/turn-cards.png" width="152" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="3-按鈕與小圖示/turn-cards-影片.jpg"><img src="3-按鈕與小圖示/turn-cards-影片.jpg" width="208" alt=""></a><figcaption>影片 83.8 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>76×76</dd>
+    <dt>用在哪裡</dt><dd>回合開始時「我方先攻／回合 1」上方的兩張白色卡牌。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/turn-cards.svg</code>（覆蓋原本的檔案）</dd>
+    
+  </dl>
+</article>
+<article class="item" id="star4">
+  <h3><span class="num">3-6</span>四角星<small>star4.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="3-按鈕與小圖示/star4.png"><img src="3-按鈕與小圖示/star4.png" width="64" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="3-按鈕與小圖示/star4-影片.jpg"><img src="3-按鈕與小圖示/star4-影片.jpg" width="100" alt=""></a><figcaption>影片 13.4 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>「我方先手」標籤 30×30、對局失敗的提示列 22×22、回合鈕下面 22×22、回合開始的金線上 18×18、「我方行動」橫條上 32×32</dd>
+    <dt>用在哪裡</dt><dd>好幾個地方共用的小星星。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/star4.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>對局失敗的提示列、「我方行動」橫條上的星星，程式會把它轉成灰白色。</dd>
+  </dl>
+</article>
+<article class="item" id="gem">
+  <h3><span class="num">3-7</span>名牌旁的水晶<small>gem.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="3-按鈕與小圖示/gem.png"><img src="3-按鈕與小圖示/gem.png" width="112" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="3-按鈕與小圖示/gem-影片.jpg"><img src="3-按鈕與小圖示/gem-影片.jpg" width="144" alt=""></a><figcaption>影片 105.5 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>56×56</dd>
+    <dt>用在哪裡</dt><dd>牌桌左上、左下雙方名牌右邊的紫色水晶。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/gem.svg</code>（覆蓋原本的檔案）</dd>
+    
+  </dl>
+</article>
+<article class="item" id="hourglass">
+  <h3><span class="num">3-8</span>回合鈕<small>hourglass.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="3-按鈕與小圖示/hourglass.png"><img src="3-按鈕與小圖示/hourglass.png" width="220" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="3-按鈕與小圖示/hourglass-影片.jpg"><img src="3-按鈕與小圖示/hourglass-影片.jpg" width="284" alt=""></a><figcaption>影片 105.5 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>110×110</dd>
+    <dt>用在哪裡</dt><dd>左邊中間的沙漏鈕（宣布回合結束）。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/hourglass.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>下面那顆金色小星星是四角星（star4.svg）。</dd>
+  </dl>
+</article>
+<article class="item" id="deploy">
+  <h3><span class="num">3-9</span>出戰角色鈕的圖示<small>deploy.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="3-按鈕與小圖示/deploy.png"><img src="3-按鈕與小圖示/deploy.png" width="128" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="3-按鈕與小圖示/deploy-影片.jpg"><img src="3-按鈕與小圖示/deploy-影片.jpg" width="224" alt=""></a><figcaption>影片 78.0 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>64×64（在 92×92 的橘色圓鈕裡）</dd>
+    <dt>用在哪裡</dt><dd>選出戰角色時，右下角橘色圓鈕裡的人形。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/deploy.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>橘色圓鈕和上面的「出戰角色」標籤是 CSS 畫的（見六）。</dd>
+  </dl>
+</article>
+<article class="item" id="quit">
+  <h3><span class="num">3-10</span>叉叉（退出、取消）<small>quit.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="3-按鈕與小圖示/quit.png"><img src="3-按鈕與小圖示/quit.png" width="52" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="3-按鈕與小圖示/quit-影片.jpg"><img src="3-按鈕與小圖示/quit-影片.jpg" width="116" alt=""></a><figcaption>影片 117.0 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>對局失敗的按鈕 26×26、確認框的「取消」22×22</dd>
+    <dt>用在哪裡</dt><dd>「退出挑戰」和確認框「取消」按鈕左邊的藍色叉叉。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/quit.svg</code>（覆蓋原本的檔案）</dd>
+    
+  </dl>
+</article>
+<article class="item" id="retry">
+  <h3><span class="num">3-11</span>再次挑戰的箭頭<small>retry.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="3-按鈕與小圖示/retry.png"><img src="3-按鈕與小圖示/retry.png" width="52" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="3-按鈕與小圖示/retry-影片.jpg"><img src="3-按鈕與小圖示/retry-影片.jpg" width="116" alt=""></a><figcaption>影片 117.0 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>26×26</dd>
+    <dt>用在哪裡</dt><dd>「再次挑戰」按鈕左邊的黃色迴轉箭頭。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/retry.svg</code>（覆蓋原本的檔案）</dd>
+    
+  </dl>
+</article>
+<h2 id="g4">四、技能與標籤</h2>
+
+<article class="item" id="skills">
+  <h3><span class="num">4-1</span>技能圖示<small>sk-normal.svg、sk-skill.svg、sk-burst.svg、sk-passive.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="4-技能與標籤/sk-normal.png"><img src="4-技能與標籤/sk-normal.png" width="120" alt="" class="checker"></a><figcaption>普通攻擊</figcaption></figure><figure><a href="4-技能與標籤/sk-skill.png"><img src="4-技能與標籤/sk-skill.png" width="120" alt="" class="checker"></a><figcaption>元素戰技</figcaption></figure><figure><a href="4-技能與標籤/sk-burst.png"><img src="4-技能與標籤/sk-burst.png" width="120" alt="" class="checker"></a><figcaption>元素爆發</figcaption></figure><figure><a href="4-技能與標籤/sk-passive.png"><img src="4-技能與標籤/sk-passive.png" width="120" alt="" class="checker"></a><figcaption>被動技能</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="4-技能與標籤/技能圖示-影片-1.jpg"><img src="4-技能與標籤/技能圖示-影片-1.jpg" width="176" alt=""></a><figcaption>影片 46.0 秒：角色詳情的技能列</figcaption></figure><figure><a href="4-技能與標籤/技能圖示-影片-2.jpg"><img src="4-技能與標籤/技能圖示-影片-2.jpg" width="520" alt=""></a><figcaption>影片 107.0 秒：技能鈕（菈烏瑪）</figcaption></figure><figure><a href="4-技能與標籤/技能圖示-影片-3.jpg"><img src="4-技能與標籤/技能圖示-影片-3.jpg" width="152" alt=""></a><figcaption>影片 94.8 秒：被動技能橫幅的徽章</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>右下角的技能鈕 60×60、角色詳情的技能列 40×40、被動技能橫幅右端的徽章 40×40</dd>
+    <dt>用在哪裡</dt><dd>右下角的三顆技能鈕、角色詳情的技能列、被動技能橫幅的徽章。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/sk-normal.svg</code><br>存成 <code>icons/tcg/sk-skill.svg</code><br>存成 <code>icons/tcg/sk-burst.svg</code><br>存成 <code>icons/tcg/sk-passive.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>影片裡每個角色的技能圖示都不一樣；我只畫了四種，依技能的種類共用。</dd>
+  </dl>
+</article>
+<article class="item" id="tags">
+  <h3><span class="num">4-2</span>標籤圖示<small>tag-weapon.svg、tag-faction.svg、tag-card.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="4-技能與標籤/tag-weapon.png"><img src="4-技能與標籤/tag-weapon.png" width="52" alt="" class="checker"></a><figcaption>武器</figcaption></figure><figure><a href="4-技能與標籤/tag-faction.png"><img src="4-技能與標籤/tag-faction.png" width="52" alt="" class="checker"></a><figcaption>陣營</figcaption></figure><figure><a href="4-技能與標籤/tag-card.png"><img src="4-技能與標籤/tag-card.png" width="52" alt="" class="checker"></a><figcaption>行動牌的類別</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="4-技能與標籤/標籤圖示-影片-1.jpg"><img src="4-技能與標籤/標籤圖示-影片-1.jpg" width="672" alt=""></a><figcaption>影片 46.0 秒：角色詳情</figcaption></figure><figure><a href="4-技能與標籤/標籤圖示-影片-2.jpg"><img src="4-技能與標籤/標籤圖示-影片-2.jpg" width="664" alt=""></a><figcaption>影片 15.8 秒：卡牌說明</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>26×26</dd>
+    <dt>用在哪裡</dt><dd>角色詳情名字下面那排（元素、武器、陣營），和卡牌說明名字下面那排（秘傳、元素共鳴…）。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/tag-weapon.svg</code><br>存成 <code>icons/tcg/tag-faction.svg</code><br>存成 <code>icons/tcg/tag-card.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>影片裡每種武器、每個陣營、每種類別的圖示都不一樣；我只各畫了一個通用的。元素用的是五的元素圖示。</dd>
+  </dl>
+</article>
+<h2 id="g5">五、元素圖示</h2>
+
+<article class="item" id="elements">
+  <h3><span class="num">5-1</span>元素圖示<small>el-cryo.svg、el-hydro.svg、el-pyro.svg、el-electro.svg、el-anemo.svg、el-geo.svg、el-dendro.svg、el-omni.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="5-元素圖示/el-cryo.png"><img src="5-元素圖示/el-cryo.png" width="88" alt="" class="checker"></a><figcaption>冰</figcaption></figure><figure><a href="5-元素圖示/el-hydro.png"><img src="5-元素圖示/el-hydro.png" width="88" alt="" class="checker"></a><figcaption>水</figcaption></figure><figure><a href="5-元素圖示/el-pyro.png"><img src="5-元素圖示/el-pyro.png" width="88" alt="" class="checker"></a><figcaption>火</figcaption></figure><figure><a href="5-元素圖示/el-electro.png"><img src="5-元素圖示/el-electro.png" width="88" alt="" class="checker"></a><figcaption>雷</figcaption></figure><figure><a href="5-元素圖示/el-anemo.png"><img src="5-元素圖示/el-anemo.png" width="88" alt="" class="checker"></a><figcaption>風</figcaption></figure><figure><a href="5-元素圖示/el-geo.png"><img src="5-元素圖示/el-geo.png" width="88" alt="" class="checker"></a><figcaption>岩</figcaption></figure><figure><a href="5-元素圖示/el-dendro.png"><img src="5-元素圖示/el-dendro.png" width="88" alt="" class="checker"></a><figcaption>草</figcaption></figure><figure><a href="5-元素圖示/el-omni.png"><img src="5-元素圖示/el-omni.png" width="88" alt="" class="checker"></a><figcaption>萬能</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="5-元素圖示/元素圖示-影片-1.jpg"><img src="5-元素圖示/元素圖示-影片-1.jpg" width="760" alt=""></a><figcaption>影片 9.5 秒：VS 載入畫面最下面那排</figcaption></figure><figure><a href="5-元素圖示/元素圖示-影片-2.jpg"><img src="5-元素圖示/元素圖示-影片-2.jpg" width="100" alt=""></a><figcaption>影片 105.5 秒：骰子欄</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>VS 載入畫面 40×40、說明文字裡約 23×23</dd>
+    <dt>用在哪裡</dt><dd>VS 載入畫面最下面那排、說明文字裡的元素字和小骰子、角色詳情的元素標籤。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/el-cryo.svg</code><br>存成 <code>icons/tcg/el-hydro.svg</code><br>存成 <code>icons/tcg/el-pyro.svg</code><br>存成 <code>icons/tcg/el-electro.svg</code><br>存成 <code>icons/tcg/el-anemo.svg</code><br>存成 <code>icons/tcg/el-geo.svg</code><br>存成 <code>icons/tcg/el-dendro.svg</code><br>存成 <code>icons/tcg/el-omni.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>用在說明文字裡的小骰子上時，程式會把圖轉成白色（只留形狀），所以形狀比顏色重要。</dd>
+  </dl>
+</article>
+<h2 id="g6">六、用 CSS 畫的（沒有圖檔）</h2>
+
+<article class="item" id="cost">
+  <h3><span class="num">6-1</span>費用徽章</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/01-費用徽章.png"><img src="6-用CSS畫的/01-費用徽章.png" width="730" alt="" class="checker"></a><figcaption>由左到右：任意元素、水、草、風、同色、充能</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/01-費用徽章-影片-1.jpg"><img src="6-用CSS畫的/01-費用徽章-影片-1.jpg" width="1000" alt=""></a><figcaption>影片 105.5 秒：手牌上的費用</figcaption></figure><figure><a href="6-用CSS畫的/01-費用徽章-影片-2.jpg"><img src="6-用CSS畫的/01-費用徽章-影片-2.jpg" width="520" alt=""></a><figcaption>影片 107.0 秒：技能鈕下面的費用</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>手牌上 46×51、技能鈕下面 33×37、卡牌說明裡 32×35、角色詳情的技能列裡 28×30</dd>
+    <dt>用在哪裡</dt><dd>卡片左上角、技能鈕下面、說明面板裡的費用。白色是任意元素、彩色是指定元素、灰色是同色、橘色八角形是充能。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>數字是另外疊上去的。</dd>
+  </dl>
+</article>
+<article class="item" id="die-icon">
+  <h3><span class="num">6-2</span>說明文字裡的小骰子</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/02-說明文字裡的小骰子.png"><img src="6-用CSS畫的/02-說明文字裡的小骰子.png" width="752" alt="" class="checker"></a><figcaption>冰、水、火、雷、風、岩、草、萬能</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><p class="none">影片裡沒有出現</p></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>和字一樣高（約 23×24）</dd>
+    <dt>用在哪裡</dt><dd>說明文字裡的元素骰（例如【水元素骰】）。右邊骰子欄的骰子改成直接用骰面的圖（七）。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>中間的圖示是五的元素圖示（轉成白色）。</dd>
+  </dl>
+</article>
+<article class="item" id="card-frame">
+  <h3><span class="num">6-3</span>卡片的框</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/03-卡片的框-1.png"><img src="6-用CSS畫的/03-卡片的框-1.png" width="408" alt="" class="checker"></a><figcaption>行動牌</figcaption></figure><figure><a href="6-用CSS畫的/03-卡片的框-2.png"><img src="6-用CSS畫的/03-卡片的框-2.png" width="408" alt="" class="checker"></a><figcaption>角色牌</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/03-卡片的框-影片-1.jpg"><img src="6-用CSS畫的/03-卡片的框-影片-1.jpg" width="472" alt=""></a><figcaption>影片 13.4 秒：初始手牌的行動牌</figcaption></figure><figure><a href="6-用CSS畫的/03-卡片的框-影片-2.jpg"><img src="6-用CSS畫的/03-卡片的框-影片-2.jpg" width="408" alt=""></a><figcaption>影片 105.5 秒：場上的角色牌</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>角色牌：場上 164×282、角色詳情 222×382；行動牌：手牌 164×282、初始手牌 204×351</dd>
+    <dt>用在哪裡</dt><dd>角色牌的金框（四角有飾角）、行動牌的米白框。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>中間的色塊是放卡圖的地方（卡圖你之後提供），這裡要重畫的是外框。</dd>
+  </dl>
+</article>
+<article class="item" id="pill">
+  <h3><span class="num">6-4</span>膠囊鈕</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/04-膠囊鈕-1.png"><img src="6-用CSS畫的/04-膠囊鈕-1.png" width="712" alt="" class="checker"></a><figcaption>確定</figcaption></figure><figure><a href="6-用CSS畫的/04-膠囊鈕-2.png"><img src="6-用CSS畫的/04-膠囊鈕-2.png" width="1000" alt="" class="checker"></a><figcaption>退出挑戰／再次挑戰</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/04-膠囊鈕-影片-1.jpg"><img src="6-用CSS畫的/04-膠囊鈕-影片-1.jpg" width="712" alt=""></a><figcaption>影片 13.4 秒：確定</figcaption></figure><figure><a href="6-用CSS畫的/04-膠囊鈕-影片-2.jpg"><img src="6-用CSS畫的/04-膠囊鈕-影片-2.jpg" width="1000" alt=""></a><figcaption>影片 117.0 秒：退出挑戰／再次挑戰</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>確定 344×74、退出挑戰／再次挑戰 424×76</dd>
+    <dt>用在哪裡</dt><dd>初始手牌、重擲骰子的「確定」，對局失敗的「退出挑戰」「再次挑戰」。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>左邊圓圈裡的叉叉、箭頭是 quit.svg、retry.svg。</dd>
+  </dl>
+</article>
+<article class="item" id="round">
+  <h3><span class="num">6-5</span>圓鈕</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/05-圓鈕-1.png"><img src="6-用CSS畫的/05-圓鈕-1.png" width="328" alt="" class="checker"></a><figcaption>平常（牌局紀錄、選單）</figcaption></figure><figure><a href="6-用CSS畫的/05-圓鈕-2.png"><img src="6-用CSS畫的/05-圓鈕-2.png" width="222" alt="" class="checker"></a><figcaption>選單開著時的齒輪鈕</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/05-圓鈕-影片-1.jpg"><img src="6-用CSS畫的/05-圓鈕-影片-1.jpg" width="328" alt=""></a><figcaption>影片 105.5 秒：平常</figcaption></figure><figure><a href="6-用CSS畫的/05-圓鈕-影片-2.jpg"><img src="6-用CSS畫的/05-圓鈕-影片-2.jpg" width="222" alt=""></a><figcaption>影片 108.0 秒：選單開著</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>52×52（時鐘、眼睛、關閉）、64×64（齒輪）</dd>
+    <dt>用在哪裡</dt><dd>右上角的圓鈕：米白的底、外圈的金邊；選單開著時齒輪鈕會亮起來，左下多一顆金色小菱形。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>圓鈕裡的圖示是三的 clock.svg、gear.svg、close.svg。</dd>
+  </dl>
+</article>
+<article class="item" id="first-tag">
+  <h3><span class="num">6-6</span>「我方先手」標籤</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/06-「我方先手」標籤.png"><img src="6-用CSS畫的/06-「我方先手」標籤.png" width="348" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/06-「我方先手」標籤-影片.jpg"><img src="6-用CSS畫的/06-「我方先手」標籤-影片.jpg" width="348" alt=""></a><figcaption>影片 13.4 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>約 150×38</dd>
+    <dt>用在哪裡</dt><dd>初始手牌、選出戰角色、重擲骰子時右上角的標籤。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>星星是 star4.svg。</dd>
+  </dl>
+</article>
+<article class="item" id="plate">
+  <h3><span class="num">6-7</span>名牌（牌桌上）</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/07-名牌（牌桌上）-1.png"><img src="6-用CSS畫的/07-名牌（牌桌上）-1.png" width="832" alt="" class="checker"></a><figcaption>我方</figcaption></figure><figure><a href="6-用CSS畫的/07-名牌（牌桌上）-2.png"><img src="6-用CSS畫的/07-名牌（牌桌上）-2.png" width="832" alt="" class="checker"></a><figcaption>對方</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/07-名牌（牌桌上）-影片-1.jpg"><img src="6-用CSS畫的/07-名牌（牌桌上）-影片-1.jpg" width="832" alt=""></a><figcaption>影片 105.5 秒：我方</figcaption></figure><figure><a href="6-用CSS畫的/07-名牌（牌桌上）-影片-2.jpg"><img src="6-用CSS畫的/07-名牌（牌桌上）-影片-2.jpg" width="832" alt=""></a><figcaption>影片 105.5 秒：對方</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>400×92（頭像 80×80）</dd>
+    <dt>用在哪裡</dt><dd>牌桌左上（對方）、左下（我方）的名牌：頭像的框、往右淡出的色帶。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>頭像現在是名字的第一個字（頭像圖你之後提供）；右邊的水晶是 gem.svg。</dd>
+  </dl>
+</article>
+<article class="item" id="deck">
+  <h3><span class="num">6-8</span>牌堆</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/08-牌堆.png"><img src="6-用CSS畫的/08-牌堆.png" width="380" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/08-牌堆-影片.jpg"><img src="6-用CSS畫的/08-牌堆-影片.jpg" width="380" alt=""></a><figcaption>影片 105.5 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>196×172（左邊被畫面切掉一截）</dd>
+    <dt>用在哪裡</dt><dd>牌桌左邊雙方的牌堆。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>最上面那張是卡背（card-back.svg），疊在下面露出邊的兩張是 CSS 畫的。</dd>
+  </dl>
+</article>
+<article class="item" id="counts">
+  <h3><span class="num">6-9</span>骰子數</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/09-骰子數.png"><img src="6-用CSS畫的/09-骰子數.png" width="368" alt="" class="checker"></a><figcaption>對方、我方、骰子欄上面</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/09-骰子數-影片-1.jpg"><img src="6-用CSS畫的/09-骰子數-影片-1.jpg" width="114" alt=""></a><figcaption>影片 105.5 秒：左邊的骰子數</figcaption></figure><figure><a href="6-用CSS畫的/09-骰子數-影片-2.jpg"><img src="6-用CSS畫的/09-骰子數-影片-2.jpg" width="132" alt=""></a><figcaption>影片 105.5 秒：骰子欄上面的數字</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>雙方的六角形 37×41、骰子欄上面的圓 46×46</dd>
+    <dt>用在哪裡</dt><dd>左邊雙方剩下的骰子數（對方藍灰、我方橘色），和右邊骰子欄最上面的數字。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>數字是另外疊上去的。</dd>
+  </dl>
+</article>
+<article class="item" id="skill-btn">
+  <h3><span class="num">6-10</span>技能鈕</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/10-技能鈕-1.png"><img src="6-用CSS畫的/10-技能鈕-1.png" width="520" alt="" class="checker"></a><figcaption>輪到我方（亮）</figcaption></figure><figure><a href="6-用CSS畫的/10-技能鈕-2.png"><img src="6-用CSS畫的/10-技能鈕-2.png" width="520" alt="" class="checker"></a><figcaption>還沒輪到我方（暗）</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/10-技能鈕-影片-1.jpg"><img src="6-用CSS畫的/10-技能鈕-影片-1.jpg" width="520" alt=""></a><figcaption>影片 107.0 秒：輪到我方</figcaption></figure><figure><a href="6-用CSS畫的/10-技能鈕-影片-2.jpg"><img src="6-用CSS畫的/10-技能鈕-影片-2.jpg" width="520" alt=""></a><figcaption>影片 105.5 秒：還沒輪到我方</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>圓盤 90×90（三顆一排 316×150）</dd>
+    <dt>用在哪裡</dt><dd>右下角的三顆技能鈕：古銅色的圓盤；輪到我方時變亮，充能不夠的元素爆發維持暗的。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>圓盤裡的圖示是四的技能圖示，下面的是費用徽章。</dd>
+  </dl>
+</article>
+<article class="item" id="deploy-btn">
+  <h3><span class="num">6-11</span>出戰角色鈕</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/11-出戰角色鈕-1.png"><img src="6-用CSS畫的/11-出戰角色鈕-1.png" width="360" alt="" class="checker"></a><figcaption>平常</figcaption></figure><figure><a href="6-用CSS畫的/11-出戰角色鈕-2.png"><img src="6-用CSS畫的/11-出戰角色鈕-2.png" width="360" alt="" class="checker"></a><figcaption>按下去</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/11-出戰角色鈕-影片-1.jpg"><img src="6-用CSS畫的/11-出戰角色鈕-影片-1.jpg" width="360" alt=""></a><figcaption>影片 78.0 秒：平常</figcaption></figure><figure><a href="6-用CSS畫的/11-出戰角色鈕-影片-2.jpg"><img src="6-用CSS畫的/11-出戰角色鈕-影片-2.jpg" width="360" alt=""></a><figcaption>影片 82.6 秒：按下去</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>160×160（標籤 160×50、圓鈕 92×92）</dd>
+    <dt>用在哪裡</dt><dd>選出戰角色時右下角的按鈕：上面米白的「出戰角色」標籤、下面橘色的圓鈕；按下去變亮黃色、標籤消失。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>人形圖示是 deploy.svg。</dd>
+  </dl>
+</article>
+<article class="item" id="banner">
+  <h3><span class="num">6-12</span>被動技能橫幅</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/12-被動技能橫幅-1.png"><img src="6-用CSS畫的/12-被動技能橫幅-1.png" width="1000" alt="" class="checker"></a><figcaption>我方</figcaption></figure><figure><a href="6-用CSS畫的/12-被動技能橫幅-2.png"><img src="6-用CSS畫的/12-被動技能橫幅-2.png" width="1000" alt="" class="checker"></a><figcaption>對方</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/12-被動技能橫幅-影片-1.jpg"><img src="6-用CSS畫的/12-被動技能橫幅-影片-1.jpg" width="1000" alt=""></a><figcaption>影片 94.8 秒：我方</figcaption></figure><figure><a href="6-用CSS畫的/12-被動技能橫幅-影片-2.jpg"><img src="6-用CSS畫的/12-被動技能橫幅-影片-2.jpg" width="1000" alt=""></a><figcaption>影片 97.6 秒：對方</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>我方 520×123、對方 557×123</dd>
+    <dt>用在哪裡</dt><dd>被動技能發動時，名牌旁邊的橫幅：頭像、技能名、「被動技能」、右端的技能徽章；出現時整條亮一下。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>頭像現在是名字的第一個字；徽章裡的圖示是 sk-passive.svg。</dd>
+  </dl>
+</article>
+<article class="item" id="bars">
+  <h3><span class="num">6-13</span>階段橫條</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/13-階段橫條.png"><img src="6-用CSS畫的/13-階段橫條.png" width="1000" alt="" class="checker"></a><figcaption>深色、淡金色</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/13-階段橫條-影片-1.jpg"><img src="6-用CSS畫的/13-階段橫條-影片-1.jpg" width="1000" alt=""></a><figcaption>影片 85.2 秒：擲骰階段</figcaption></figure><figure><a href="6-用CSS畫的/13-階段橫條-影片-2.jpg"><img src="6-用CSS畫的/13-階段橫條-影片-2.jpg" width="1000" alt=""></a><figcaption>影片 105.8 秒：我方行動</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>1720×46</dd>
+    <dt>用在哪裡</dt><dd>畫面中間的橫條：深色的（請選擇初始出戰角色、擲骰階段、行動階段）、淡金色的（我方行動，上面有一顆星）。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    
+  </dl>
+</article>
+<article class="item" id="turn">
+  <h3><span class="num">6-14</span>回合開始</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/14-回合開始.png"><img src="6-用CSS畫的/14-回合開始.png" width="520" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/14-回合開始-影片.jpg"><img src="6-用CSS畫的/14-回合開始-影片.jpg" width="520" alt=""></a><figcaption>影片 83.8 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>整個畫面（中間的光約 840×240）</dd>
+    <dt>用在哪裡</dt><dd>回合開始：整個畫面變暗，「我方先攻」後面一團橘色的光，下面一條金線。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>上面的卡牌圖示是 turn-cards.svg。</dd>
+  </dl>
+</article>
+<article class="item" id="tooltip">
+  <h3><span class="num">6-15</span>卡牌說明</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/15-卡牌說明-1.png"><img src="6-用CSS畫的/15-卡牌說明-1.png" width="520" alt="" class="checker"></a><figcaption>元素共鳴：癒療之水</figcaption></figure><figure><a href="6-用CSS畫的/15-卡牌說明-2.png"><img src="6-用CSS畫的/15-卡牌說明-2.png" width="520" alt="" class="checker"></a><figcaption>另一側的霜月</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/15-卡牌說明-影片-1.jpg"><img src="6-用CSS畫的/15-卡牌說明-影片-1.jpg" width="520" alt=""></a><figcaption>影片 15.8 秒：元素共鳴：癒療之水</figcaption></figure><figure><a href="6-用CSS畫的/15-卡牌說明-影片-2.jpg"><img src="6-用CSS畫的/15-卡牌說明-影片-2.jpg" width="520" alt=""></a><figcaption>影片 18.4 秒：另一側的霜月</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>寬 352（高度看內容）</dd>
+    <dt>用在哪裡</dt><dd>滑鼠移到行動牌上時，左上角出現的說明面板。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    
+  </dl>
+</article>
+<article class="item" id="detail">
+  <h3><span class="num">6-16</span>角色詳情和規則解釋</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/16-角色詳情和規則解釋.png"><img src="6-用CSS畫的/16-角色詳情和規則解釋.png" width="520" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/16-角色詳情和規則解釋-影片.jpg"><img src="6-用CSS畫的/16-角色詳情和規則解釋-影片.jpg" width="520" alt=""></a><figcaption>影片 46.0 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>技能面板寬 356、規則解釋寬 356（高度看內容）</dd>
+    <dt>用在哪裡</dt><dd>點角色牌時左邊的大卡和技能面板（技能列可以展開），點說明裡的底線字時旁邊的規則解釋。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    
+  </dl>
+</article>
+<article class="item" id="menu">
+  <h3><span class="num">6-17</span>右上角的選單</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/17-右上角的選單.png"><img src="6-用CSS畫的/17-右上角的選單.png" width="520" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/17-右上角的選單-影片.jpg"><img src="6-用CSS畫的/17-右上角的選單-影片.jpg" width="520" alt=""></a><figcaption>影片 108.0 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>425×285（按鈕 383×48）</dd>
+    <dt>用在哪裡</dt><dd>點齒輪鈕打開的選單。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    
+  </dl>
+</article>
+<article class="item" id="log">
+  <h3><span class="num">6-18</span>牌局紀錄</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/18-牌局紀錄.png"><img src="6-用CSS畫的/18-牌局紀錄.png" width="520" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/18-牌局紀錄-影片.jpg"><img src="6-用CSS畫的/18-牌局紀錄-影片.jpg" width="520" alt=""></a><figcaption>影片 80.2 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>615×1080（右邊一整條）</dd>
+    <dt>用在哪裡</dt><dd>點時鐘鈕打開的牌局紀錄。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>關閉鈕的圖示是 close.svg。</dd>
+  </dl>
+</article>
+<article class="item" id="confirm">
+  <h3><span class="num">6-19</span>確認框</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/19-確認框.png"><img src="6-用CSS畫的/19-確認框.png" width="520" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/19-確認框-影片.jpg"><img src="6-用CSS畫的/19-確認框-影片.jpg" width="520" alt=""></a><figcaption>影片 109.5 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>906×579（按鈕 368×62）</dd>
+    <dt>用在哪裡</dt><dd>「放棄對局」確認框：米白的底、標題和文字、取消和確認兩顆按鈕。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>飾角、飾線和中間的紋章是 confirm-frame.svg。</dd>
+  </dl>
+</article>
+<article class="item" id="defeat-text">
+  <h3><span class="num">6-20</span>對局失敗的字和提示列</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/20-對局失敗的字和提示列.png"><img src="6-用CSS畫的/20-對局失敗的字和提示列.png" width="1000" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/20-對局失敗的字和提示列-影片.jpg"><img src="6-用CSS畫的/20-對局失敗的字和提示列-影片.jpg" width="1000" alt=""></a><figcaption>影片 117.0 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>提示列 910×45</dd>
+    <dt>用在哪裡</dt><dd>對局失敗的標題、兩條提示、倒數的字。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>下方的浪花是 defeat-deco.svg，按鈕是膠囊鈕。</dd>
+  </dl>
+</article>
+<article class="item" id="fx-flare">
+  <h3><span class="num">6-21</span>特效：被動技能的光</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/21-特效：被動技能的光-1.png"><img src="6-用CSS畫的/21-特效：被動技能的光-1.png" width="520" alt="" class="checker"></a><figcaption>金色光環</figcaption></figure><figure><a href="6-用CSS畫的/21-特效：被動技能的光-2.png"><img src="6-用CSS畫的/21-特效：被動技能的光-2.png" width="520" alt="" class="checker"></a><figcaption>光團</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/21-特效：被動技能的光-影片.jpg"><img src="6-用CSS畫的/21-特效：被動技能的光-影片.jpg" width="520" alt=""></a><figcaption>影片 94.8 秒：哥倫比婭的被動技能</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>光環 484×484、光團 396×396</dd>
+    <dt>用在哪裡</dt><dd>被動技能發動時，角色牌上一圈旋轉的金色光環和一團白金色的光。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    
+  </dl>
+</article>
+<article class="item" id="fx-dice">
+  <h3><span class="num">6-22</span>特效：骰子炸開</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/22-特效：骰子炸開-1.png"><img src="6-用CSS畫的/22-特效：骰子炸開-1.png" width="440" alt="" class="checker"></a><figcaption>金色光環</figcaption></figure><figure><a href="6-用CSS畫的/22-特效：骰子炸開-2.png"><img src="6-用CSS畫的/22-特效：骰子炸開-2.png" width="440" alt="" class="checker"></a><figcaption>光團</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/22-特效：骰子炸開-影片.jpg"><img src="6-用CSS畫的/22-特效：骰子炸開-影片.jpg" width="480" alt=""></a><figcaption>影片 90.6 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>220×220</dd>
+    <dt>用在哪裡</dt><dd>重擲時，選到的骰子炸成一圈金色光環。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>四散的金色光點是程式畫的（沒有圖）。</dd>
+  </dl>
+</article>
+<article class="item" id="fx-burst">
+  <h3><span class="num">6-23</span>特效：對局失敗的爆炸</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/23-特效：對局失敗的爆炸-1.png"><img src="6-用CSS畫的/23-特效：對局失敗的爆炸-1.png" width="520" alt="" class="checker"></a><figcaption>爆炸前的橘光</figcaption></figure><figure><a href="6-用CSS畫的/23-特效：對局失敗的爆炸-2.png"><img src="6-用CSS畫的/23-特效：對局失敗的爆炸-2.png" width="520" alt="" class="checker"></a><figcaption>爆炸</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/23-特效：對局失敗的爆炸-影片-1.jpg"><img src="6-用CSS畫的/23-特效：對局失敗的爆炸-影片-1.jpg" width="520" alt=""></a><figcaption>影片 111.4 秒：爆炸前的橘光</figcaption></figure><figure><a href="6-用CSS畫的/23-特效：對局失敗的爆炸-影片-2.jpg"><img src="6-用CSS畫的/23-特效：對局失敗的爆炸-影片-2.jpg" width="520" alt=""></a><figcaption>影片 111.6 秒：爆炸</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>整個左半邊</dd>
+    <dt>用在哪裡</dt><dd>按下確認放棄後：我方名牌上先亮起一團橘光、往右拉出一道光，接著炸開，金色光芒往右上散開。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>灑滿左半邊的橘色光點是程式畫的（沒有圖）。</dd>
+  </dl>
+</article>
+<article class="item" id="fx-streak">
+  <h3><span class="num">6-24</span>特效：掃過的金光</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/24-特效：掃過的金光.png"><img src="6-用CSS畫的/24-特效：掃過的金光.png" width="520" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/24-特效：掃過的金光-影片.jpg"><img src="6-用CSS畫的/24-特效：掃過的金光-影片.jpg" width="520" alt=""></a><figcaption>影片 111.0 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>380×1700（斜放）</dd>
+    <dt>用在哪裡</dt><dd>按下確認放棄後，從左下往右上掃過畫面的金光。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    
+  </dl>
+</article>
+<article class="item" id="fx-beam">
+  <h3><span class="num">6-25</span>特效：光束</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/25-特效：光束.png"><img src="6-用CSS畫的/25-特效：光束.png" width="280" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/25-特效：光束-影片.jpg"><img src="6-用CSS畫的/25-特效：光束-影片.jpg" width="480" alt=""></a><figcaption>影片 102.6 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>40×300</dd>
+    <dt>用在哪裡</dt><dd>打出卡牌時，出戰狀態區落下的一道直光。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    
+  </dl>
+</article>
+<article class="item" id="fx-click">
+  <h3><span class="num">6-26</span>特效：點擊的光圈</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/26-特效：點擊的光圈.png"><img src="6-用CSS畫的/26-特效：點擊的光圈.png" width="280" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/26-特效：點擊的光圈-影片.jpg"><img src="6-用CSS畫的/26-特效：點擊的光圈-影片.jpg" width="360" alt=""></a><figcaption>影片 28.8 秒：按「確定」的時候</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>96×96</dd>
+    <dt>用在哪裡</dt><dd>每次點擊時，滑鼠的位置出現一圈淡青色的光環。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    
+  </dl>
+</article>
+<article class="item" id="fx-spot">
+  <h3><span class="num">6-27</span>特效：擲骰的聚光燈</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/27-特效：擲骰的聚光燈.png"><img src="6-用CSS畫的/27-特效：擲骰的聚光燈.png" width="520" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/27-特效：擲骰的聚光燈-影片.jpg"><img src="6-用CSS畫的/27-特效：擲骰的聚光燈-影片.jpg" width="520" alt=""></a><figcaption>影片 87.6 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>800×740</dd>
+    <dt>用在哪裡</dt><dd>擲骰時，牌桌中間打下來的白光。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    
+  </dl>
+</article>
+<article class="item" id="fx-felt">
+  <h3><span class="num">6-28</span>特效：絨布邊緣的光</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="6-用CSS畫的/28-特效：絨布邊緣的光.png"><img src="6-用CSS畫的/28-特效：絨布邊緣的光.png" width="520" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="6-用CSS畫的/28-特效：絨布邊緣的光-影片.jpg"><img src="6-用CSS畫的/28-特效：絨布邊緣的光-影片.jpg" width="520" alt=""></a><figcaption>影片 105.8 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>1776×904</dd>
+    <dt>用在哪裡</dt><dd>輪到我方時，絨布的邊緣亮一圈。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    
+  </dl>
+</article>
+<h2 id="g7">七、骰子</h2>
+
+<article class="item" id="dice">
+  <h3><span class="num">7-1</span>骰子的六個面<small>1.svg、2.svg、3.svg、4.svg、5.svg、6.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="7-骰子/1.png"><img src="7-骰子/1.png" width="240" alt="" class="checker"></a><figcaption>1 點</figcaption></figure><figure><a href="7-骰子/2.png"><img src="7-骰子/2.png" width="240" alt="" class="checker"></a><figcaption>2 點</figcaption></figure><figure><a href="7-骰子/3.png"><img src="7-骰子/3.png" width="240" alt="" class="checker"></a><figcaption>3 點</figcaption></figure><figure><a href="7-骰子/4.png"><img src="7-骰子/4.png" width="240" alt="" class="checker"></a><figcaption>4 點</figcaption></figure><figure><a href="7-骰子/5.png"><img src="7-骰子/5.png" width="240" alt="" class="checker"></a><figcaption>5 點</figcaption></figure><figure><a href="7-骰子/6.png"><img src="7-骰子/6.png" width="240" alt="" class="checker"></a><figcaption>6 點</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="7-骰子/骰子的六個面-影片-1.jpg"><img src="7-骰子/骰子的六個面-影片-1.jpg" width="520" alt=""></a><figcaption>影片 88.4 秒：重擲骰子（影片是八面體）</figcaption></figure><figure><a href="7-骰子/骰子的六個面-影片-2.jpg"><img src="7-骰子/骰子的六個面-影片-2.jpg" width="520" alt=""></a><figcaption>影片 90.0 秒：選起來要重擲</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>擲骰時邊長 100、重擲骰子的格子裡 120、右上那一列 92、骰子欄 38</dd>
+    <dt>用在哪裡</dt><dd>正方體骰子的六個面（1～6 點）：擲骰、重擲骰子、右邊的骰子欄都用同一張。選起來要重擲的骰子外圍有金光（程式加的）。</dd>
+    <dt>換掉的方法</dt><dd>放到 <code>images/dice/</code>，檔名 <code>1.png</code>～<code>6.png</code>（也可以是 jpg、webp、svg），重新整理網頁就會用；預設的圖不用刪。</dd>
+    <dt>備註</dt><dd>圖會被裁成圓角（四角各切掉邊長的 10%）；圖的上方就是那一面的上方（格子裡的骰子會照圖的方向轉正）。</dd>
+  </dl>
+</article>
+<h2 id="g8">八、牌組畫面（牌組列表、編輯牌組）</h2>
+
+<article class="item" id="dk-bg">
+  <h3><span class="num">8-1</span>牌組畫面的背景<small>deck-bg.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/deck-bg.png"><img src="8-牌組畫面/deck-bg.png" width="520" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/deck-bg-影片.jpg"><img src="8-牌組畫面/deck-bg-影片.jpg" width="520" alt=""></a><figcaption>牌組影片 12.01 秒：牌組列表</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>1920×1080（整個畫面）</dd>
+    <dt>用在哪裡</dt><dd>牌組列表、編輯牌組的背景：模糊的桌面（卷軸、書、盒子、籌碼、羽毛筆）。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/deck-bg.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>整張圖最後會糊掉，只要顏色和大塊的明暗對就好；牌組列表時大部分被牌組擋住。</dd>
+  </dl>
+</article>
+<article class="item" id="dk-editor">
+  <h3><span class="num">8-2</span>編輯牌組的框<small>deck-editor.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/deck-editor.png"><img src="8-牌組畫面/deck-editor.png" width="520" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/deck-editor-影片.jpg"><img src="8-牌組畫面/deck-editor-影片.jpg" width="520" alt=""></a><figcaption>牌組影片 34.59 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>1920×1080（最上面 0–103、最下面 985 以下透明）</dd>
+    <dt>用在哪裡</dt><dd>編輯牌組：左右的柱子、上下的邊、深藍的底、四角的角飾、左右的綠葉飾板、中間的分隔線和金色小飾件、下半部放卡牌的凹槽。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/deck-editor.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>頭像、卡牌、按鈕、字是另外疊上去的。</dd>
+  </dl>
+</article>
+<article class="item" id="dk-box">
+  <h3><span class="num">8-3</span>牌組盒<small>deck-box.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/deck-box.png"><img src="8-牌組畫面/deck-box.png" width="520" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/deck-box-影片.jpg"><img src="8-牌組畫面/deck-box-影片.jpg" width="520" alt=""></a><figcaption>牌組影片 12.01 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>400×640（深藍底板 344×556、米色板子 283 寬）</dd>
+    <dt>用在哪裡</dt><dd>牌組列表的每一個牌組：深藍的底板、米色的板子（下緣盾牌形）、板子上的紋飾、下面放名稱的地方和綠色小菱形、左邊的扣環。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/deck-box.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>三張角色牌、小卡背、牌桌小圖、名稱是另外疊上去的；滑鼠移上去或選到時外面一圈金邊是程式加的。</dd>
+  </dl>
+</article>
+<article class="item" id="dk-cardback">
+  <h3><span class="num">8-4</span>牌組畫面的卡背<small>deck-cardback.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/deck-cardback.png"><img src="8-牌組畫面/deck-cardback.png" width="420" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/deck-cardback-影片-1.jpg"><img src="8-牌組畫面/deck-cardback-影片-1.jpg" width="520" alt=""></a><figcaption>牌組影片 8.17 秒：沒有角色的牌組</figcaption></figure><figure><a href="8-牌組畫面/deck-cardback-影片-2.jpg"><img src="8-牌組畫面/deck-cardback-影片-2.jpg" width="280" alt=""></a><figcaption>牌組影片 12.01 秒：牌組盒右下的小卡背</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>牌組盒右下的小卡背 85×144、沒有角色的位置 225×386</dd>
+    <dt>用在哪裡</dt><dd>牌組盒右下的小卡背、牌組裡缺角色的位置（例如最右邊那組空的牌組）。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/deck-cardback.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>對局的卡背是 card-back.svg（二）；影片的牌組畫面裡三顆星在三角結的上方，所以另外畫了一張。</dd>
+  </dl>
+</article>
+<article class="item" id="dk-mat">
+  <h3><span class="num">8-5</span>牌桌小圖的框<small>deck-mat-frame.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/deck-mat-frame.png"><img src="8-牌組畫面/deck-mat-frame.png" width="428" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/deck-mat-frame-影片.jpg"><img src="8-牌組畫面/deck-mat-frame-影片.jpg" width="280" alt=""></a><figcaption>牌組影片 12.01 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>107×68</dd>
+    <dt>用在哪裡</dt><dd>牌組盒右下的牌桌小圖：金棕色的框。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/deck-mat-frame.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>框裡面是牌桌的圖（images/boards/，wiki 下載的）。</dd>
+  </dl>
+</article>
+<article class="item" id="dk-badge">
+  <h3><span class="num">8-6</span>出戰中的標記<small>deck-badge.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/deck-badge.png"><img src="8-牌組畫面/deck-badge.png" width="134" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/deck-badge-影片.jpg"><img src="8-牌組畫面/deck-badge-影片.jpg" width="200" alt=""></a><figcaption>牌組影片 12.01 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>67×86</dd>
+    <dt>用在哪裡</dt><dd>出戰中的牌組：牌組盒左上角的盾牌和交叉雙劍。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/deck-badge.svg</code>（覆蓋原本的檔案）</dd>
+    
+  </dl>
+</article>
+<article class="item" id="dk-arrow">
+  <h3><span class="num">8-7</span>排序的箭頭<small>deck-arrow.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/deck-arrow.png"><img src="8-牌組畫面/deck-arrow.png" width="72" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/deck-arrow-影片.jpg"><img src="8-牌組畫面/deck-arrow-影片.jpg" width="120" alt=""></a><figcaption>牌組影片 21.27 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>36×57</dd>
+    <dt>用在哪裡</dt><dd>滑鼠停在牌組上一陣子、或長按排序時，牌組兩側的箭頭（右邊的是同一張左右翻轉）。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/deck-arrow.svg</code>（覆蓋原本的檔案）</dd>
+    
+  </dl>
+</article>
+<article class="item" id="dk-icons">
+  <h3><span class="num">8-8</span>牌組畫面的小圖示<small>deck-title.svg、deck-new.svg、deck-help.svg、deck-close.svg、deck-close-grey.svg、deck-more.svg、deck-look.svg、deck-mouse.svg、deck-gear.svg、deck-filter.svg、deck-rename.svg、deck-hint-up.svg、deck-slot-empty.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/deck-title.png"><img src="8-牌組畫面/deck-title.png" width="136" alt="" class="checker"></a><figcaption>左上角</figcaption></figure><figure><a href="8-牌組畫面/deck-new.png"><img src="8-牌組畫面/deck-new.png" width="160" alt="" class="checker"></a><figcaption>新增牌組</figcaption></figure><figure><a href="8-牌組畫面/deck-help.png"><img src="8-牌組畫面/deck-help.png" width="160" alt="" class="checker"></a><figcaption>說明</figcaption></figure><figure><a href="8-牌組畫面/deck-close.png"><img src="8-牌組畫面/deck-close.png" width="160" alt="" class="checker"></a><figcaption>關閉</figcaption></figure><figure><a href="8-牌組畫面/deck-close-grey.png"><img src="8-牌組畫面/deck-close-grey.png" width="160" alt="" class="checker"></a><figcaption>確認框的關閉</figcaption></figure><figure><a href="8-牌組畫面/deck-more.png"><img src="8-牌組畫面/deck-more.png" width="160" alt="" class="checker"></a><figcaption>更多</figcaption></figure><figure><a href="8-牌組畫面/deck-look.png"><img src="8-牌組畫面/deck-look.png" width="160" alt="" class="checker"></a><figcaption>更改牌組外觀</figcaption></figure><figure><a href="8-牌組畫面/deck-mouse.png"><img src="8-牌組畫面/deck-mouse.png" width="112" alt="" class="checker"></a><figcaption>長按牌組排序</figcaption></figure><figure><a href="8-牌組畫面/deck-gear.png"><img src="8-牌組畫面/deck-gear.png" width="104" alt="" class="checker"></a><figcaption>編輯牌組</figcaption></figure><figure><a href="8-牌組畫面/deck-filter.png"><img src="8-牌組畫面/deck-filter.png" width="104" alt="" class="checker"></a><figcaption>篩選</figcaption></figure><figure><a href="8-牌組畫面/deck-rename.png"><img src="8-牌組畫面/deck-rename.png" width="88" alt="" class="checker"></a><figcaption>改名</figcaption></figure><figure><a href="8-牌組畫面/deck-hint-up.png"><img src="8-牌組畫面/deck-hint-up.png" width="160" alt="" class="checker"></a><figcaption>向上拖動</figcaption></figure><figure><a href="8-牌組畫面/deck-slot-empty.png"><img src="8-牌組畫面/deck-slot-empty.png" width="220" alt="" class="checker"></a><figcaption>沒有角色的頭像</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/牌組畫面的小圖示-影片-1.jpg"><img src="8-牌組畫面/牌組畫面的小圖示-影片-1.jpg" width="480" alt=""></a><figcaption>牌組影片 12.01 秒：左上角</figcaption></figure><figure><a href="8-牌組畫面/牌組畫面的小圖示-影片-2.jpg"><img src="8-牌組畫面/牌組畫面的小圖示-影片-2.jpg" width="480" alt=""></a><figcaption>牌組影片 12.01 秒：牌組列表右上</figcaption></figure><figure><a href="8-牌組畫面/牌組畫面的小圖示-影片-3.jpg"><img src="8-牌組畫面/牌組畫面的小圖示-影片-3.jpg" width="320" alt=""></a><figcaption>牌組影片 34.59 秒：編輯牌組右上</figcaption></figure><figure><a href="8-牌組畫面/牌組畫面的小圖示-影片-4.jpg"><img src="8-牌組畫面/牌組畫面的小圖示-影片-4.jpg" width="420" alt=""></a><figcaption>牌組影片 34.59 秒：更改牌組外觀</figcaption></figure><figure><a href="8-牌組畫面/牌組畫面的小圖示-影片-5.jpg"><img src="8-牌組畫面/牌組畫面的小圖示-影片-5.jpg" width="460" alt=""></a><figcaption>牌組影片 12.01 秒：長按牌組排序</figcaption></figure><figure><a href="8-牌組畫面/牌組畫面的小圖示-影片-6.jpg"><img src="8-牌組畫面/牌組畫面的小圖示-影片-6.jpg" width="320" alt=""></a><figcaption>牌組影片 34.59 秒：改名</figcaption></figure><figure><a href="8-牌組畫面/牌組畫面的小圖示-影片-7.jpg"><img src="8-牌組畫面/牌組畫面的小圖示-影片-7.jpg" width="120" alt=""></a><figcaption>牌組影片 44.68 秒：確認框的關閉</figcaption></figure><figure><a href="8-牌組畫面/牌組畫面的小圖示-影片-8.jpg"><img src="8-牌組畫面/牌組畫面的小圖示-影片-8.jpg" width="380" alt=""></a><figcaption>牌組影片 35.55 秒：沒有角色的頭像</figcaption></figure><figure><a href="8-牌組畫面/牌組畫面的小圖示-影片-9.jpg"><img src="8-牌組畫面/牌組畫面的小圖示-影片-9.jpg" width="160" alt=""></a><figcaption>牌組影片 38.02 秒：向上拖動</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>圓鈕裡的圖示 48×48（關閉 64×64）、左上角 34×44、其他見各圖下面的說明</dd>
+    <dt>用在哪裡</dt><dd>左上角的卡片圖示、右上角圓鈕裡的圖示、長按排序前面的滑鼠、膠囊鈕前面的圖示、改名的鉛筆、拖動時的綠色箭頭、沒有角色的頭像。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/deck-title.svg</code><br>存成 <code>icons/tcg/deck-new.svg</code><br>存成 <code>icons/tcg/deck-help.svg</code><br>存成 <code>icons/tcg/deck-close.svg</code><br>存成 <code>icons/tcg/deck-close-grey.svg</code><br>存成 <code>icons/tcg/deck-more.svg</code><br>存成 <code>icons/tcg/deck-look.svg</code><br>存成 <code>icons/tcg/deck-mouse.svg</code><br>存成 <code>icons/tcg/deck-gear.svg</code><br>存成 <code>icons/tcg/deck-filter.svg</code><br>存成 <code>icons/tcg/deck-rename.svg</code><br>存成 <code>icons/tcg/deck-hint-up.svg</code><br>存成 <code>icons/tcg/deck-slot-empty.svg</code>（覆蓋原本的檔案）</dd>
+    <dt>備註</dt><dd>圓鈕的米白底和金邊、膠囊鈕是 CSS 畫的（見下面）。</dd>
+  </dl>
+</article>
+<article class="item" id="dk-tabs">
+  <h3><span class="num">8-9</span>編輯牌組的分頁圖示<small>tab-chars-on.svg、tab-chars-off.svg、tab-actions-on.svg、tab-actions-off.svg</small></h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/tab-chars-on.png"><img src="8-牌組畫面/tab-chars-on.png" width="152" alt="" class="checker"></a><figcaption>角色牌（選到）</figcaption></figure><figure><a href="8-牌組畫面/tab-chars-off.png"><img src="8-牌組畫面/tab-chars-off.png" width="152" alt="" class="checker"></a><figcaption>角色牌（沒選到）</figcaption></figure><figure><a href="8-牌組畫面/tab-actions-on.png"><img src="8-牌組畫面/tab-actions-on.png" width="152" alt="" class="checker"></a><figcaption>行動牌（選到）</figcaption></figure><figure><a href="8-牌組畫面/tab-actions-off.png"><img src="8-牌組畫面/tab-actions-off.png" width="152" alt="" class="checker"></a><figcaption>行動牌（沒選到）</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/編輯牌組的分頁圖示-影片-1.jpg"><img src="8-牌組畫面/編輯牌組的分頁圖示-影片-1.jpg" width="400" alt=""></a><figcaption>牌組影片 34.59 秒：角色牌分頁</figcaption></figure><figure><a href="8-牌組畫面/編輯牌組的分頁圖示-影片-2.jpg"><img src="8-牌組畫面/編輯牌組的分頁圖示-影片-2.jpg" width="400" alt=""></a><figcaption>牌組影片 41.90 秒：行動牌分頁</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>38×52（右上角的張數前面 24×33）</dd>
+    <dt>用在哪裡</dt><dd>編輯牌組上方的兩個分頁；沒選到的那張也用在右上角的「角色牌 3/3」「行動牌 30/30」前面。</dd>
+    <dt>換掉的方法</dt><dd>存成 <code>icons/tcg/tab-chars-on.svg</code><br>存成 <code>icons/tcg/tab-chars-off.svg</code><br>存成 <code>icons/tcg/tab-actions-on.svg</code><br>存成 <code>icons/tcg/tab-actions-off.svg</code>（覆蓋原本的檔案）</dd>
+    
+  </dl>
+</article>
+<article class="item" id="dk-round">
+  <h3><span class="num">8-10</span>牌組畫面的圓鈕</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/10-牌組畫面的圓鈕-1.png"><img src="8-牌組畫面/10-牌組畫面的圓鈕-1.png" width="470" alt="" class="checker"></a><figcaption>牌組列表右上</figcaption></figure><figure><a href="8-牌組畫面/10-牌組畫面的圓鈕-2.png"><img src="8-牌組畫面/10-牌組畫面的圓鈕-2.png" width="318" alt="" class="checker"></a><figcaption>編輯牌組右上</figcaption></figure><figure><a href="8-牌組畫面/10-牌組畫面的圓鈕-3.png"><img src="8-牌組畫面/10-牌組畫面的圓鈕-3.png" width="124" alt="" class="checker"></a><figcaption>更改牌組外觀</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/10-牌組畫面的圓鈕-影片-1.jpg"><img src="8-牌組畫面/10-牌組畫面的圓鈕-影片-1.jpg" width="480" alt=""></a><figcaption>牌組影片 12.01 秒：牌組列表</figcaption></figure><figure><a href="8-牌組畫面/10-牌組畫面的圓鈕-影片-2.jpg"><img src="8-牌組畫面/10-牌組畫面的圓鈕-影片-2.jpg" width="320" alt=""></a><figcaption>牌組影片 34.59 秒：編輯牌組</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>48×48（關閉 64×64、更改牌組外觀 45×45）</dd>
+    <dt>用在哪裡</dt><dd>右上角的圓鈕：米白的底、外圈的金棕色邊。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>裡面的圖示是上面的小圖示。</dd>
+  </dl>
+</article>
+<article class="item" id="dk-pills">
+  <h3><span class="num">8-11</span>牌組畫面的膠囊鈕</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/11-牌組畫面的膠囊鈕-1.png"><img src="8-牌組畫面/11-牌組畫面的膠囊鈕-1.png" width="1000" alt="" class="checker"></a><figcaption>編輯牌組、選擇</figcaption></figure><figure><a href="8-牌組畫面/11-牌組畫面的膠囊鈕-2.png"><img src="8-牌組畫面/11-牌組畫面的膠囊鈕-2.png" width="458" alt="" class="checker"></a><figcaption>篩選</figcaption></figure><figure><a href="8-牌組畫面/11-牌組畫面的膠囊鈕-3.png"><img src="8-牌組畫面/11-牌組畫面的膠囊鈕-3.png" width="642" alt="" class="checker"></a><figcaption>保存</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/11-牌組畫面的膠囊鈕-影片-1.jpg"><img src="8-牌組畫面/11-牌組畫面的膠囊鈕-影片-1.jpg" width="1000" alt=""></a><figcaption>牌組影片 12.01 秒：編輯牌組、選擇</figcaption></figure><figure><a href="8-牌組畫面/11-牌組畫面的膠囊鈕-影片-2.jpg"><img src="8-牌組畫面/11-牌組畫面的膠囊鈕-影片-2.jpg" width="760" alt=""></a><figcaption>牌組影片 33.32 秒：按下去</figcaption></figure><figure><a href="8-牌組畫面/11-牌組畫面的膠囊鈕-影片-3.jpg"><img src="8-牌組畫面/11-牌組畫面的膠囊鈕-影片-3.jpg" width="500" alt=""></a><figcaption>牌組影片 34.59 秒：篩選</figcaption></figure><figure><a href="8-牌組畫面/11-牌組畫面的膠囊鈕-影片-4.jpg"><img src="8-牌組畫面/11-牌組畫面的膠囊鈕-影片-4.jpg" width="680" alt=""></a><figcaption>牌組影片 34.59 秒：保存</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>編輯牌組／選擇 352×80、篩選 217×55、保存 305×58</dd>
+    <dt>用在哪裡</dt><dd>牌組列表下方的「編輯牌組」「選擇」，編輯牌組下方的「篩選」「保存」（左下角有 F 鍵）；按下去變淡黃色。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>形狀和對局的膠囊鈕一樣（六）；前面的圖示是上面的小圖示。</dd>
+  </dl>
+</article>
+<article class="item" id="dk-deck">
+  <h3><span class="num">8-12</span>牌組盒疊好的樣子</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/12-牌組盒疊好的樣子-1.png"><img src="8-牌組畫面/12-牌組盒疊好的樣子-1.png" width="520" alt="" class="checker"></a><figcaption>平放</figcaption></figure><figure><a href="8-牌組畫面/12-牌組盒疊好的樣子-2.png"><img src="8-牌組畫面/12-牌組盒疊好的樣子-2.png" width="520" alt="" class="checker"></a><figcaption>抬起（選到）</figcaption></figure><figure><a href="8-牌組畫面/12-牌組盒疊好的樣子-3.png"><img src="8-牌組畫面/12-牌組盒疊好的樣子-3.png" width="520" alt="" class="checker"></a><figcaption>不能出戰</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/12-牌組盒疊好的樣子-影片-1.jpg"><img src="8-牌組畫面/12-牌組盒疊好的樣子-影片-1.jpg" width="520" alt=""></a><figcaption>牌組影片 12.01 秒：平放</figcaption></figure><figure><a href="8-牌組畫面/12-牌組盒疊好的樣子-影片-2.jpg"><img src="8-牌組畫面/12-牌組盒疊好的樣子-影片-2.jpg" width="520" alt=""></a><figcaption>牌組影片 12.01 秒：抬起（選到）</figcaption></figure><figure><a href="8-牌組畫面/12-牌組盒疊好的樣子-影片-3.jpg"><img src="8-牌組畫面/12-牌組盒疊好的樣子-影片-3.jpg" width="520" alt=""></a><figcaption>牌組影片 8.17 秒：不能出戰</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>約 400×700</dd>
+    <dt>用在哪裡</dt><dd>牌組盒疊上三張角色牌、小卡背、牌桌小圖、名稱：平放、抬起（滑鼠移上去或選到，外面一圈金邊）、不能出戰（橫過去的深色帶）。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>卡圖是 art/ 的卡（卡框照 card-main）；這裡要重畫的是牌組盒上 CSS 加的部分：金邊、深色帶。</dd>
+  </dl>
+</article>
+<article class="item" id="dk-slot">
+  <h3><span class="num">8-13</span>編輯牌組的頭像</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/13-編輯牌組的頭像-1.png"><img src="8-牌組畫面/13-編輯牌組的頭像-1.png" width="1000" alt="" class="checker"></a></figure><figure><a href="8-牌組畫面/13-編輯牌組的頭像-2.png"><img src="8-牌組畫面/13-編輯牌組的頭像-2.png" width="1000" alt="" class="checker"></a><figcaption>空的位置</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/13-編輯牌組的頭像-影片-1.jpg"><img src="8-牌組畫面/13-編輯牌組的頭像-影片-1.jpg" width="1000" alt=""></a><figcaption>牌組影片 34.59 秒</figcaption></figure><figure><a href="8-牌組畫面/13-編輯牌組的頭像-影片-2.jpg"><img src="8-牌組畫面/13-編輯牌組的頭像-影片-2.jpg" width="1000" alt=""></a><figcaption>牌組影片 35.55 秒：空的位置</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>直徑 180（框 9px；左上的減號 43×43）</dd>
+    <dt>用在哪裡</dt><dd>編輯牌組上方的三個頭像：金棕色的框（金框以上的卡是亮金色）、左上角紅色的減號；空的位置是深色的圓和兩張卡的圖示。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>頭像是從卡圖裁出臉的那一塊（位置在 card-index.js）。</dd>
+  </dl>
+</article>
+<article class="item" id="dk-picked">
+  <h3><span class="num">8-14</span>已選</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/14-已選.png"><img src="8-牌組畫面/14-已選.png" width="340" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/14-已選-影片.jpg"><img src="8-牌組畫面/14-已選-影片.jpg" width="400" alt=""></a><figcaption>牌組影片 34.59 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>161×276</dd>
+    <dt>用在哪裡</dt><dd>編輯牌組下面那一排：已經在牌組裡的角色牌變暗，下面一條米色的「已選」。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    
+  </dl>
+</article>
+<article class="item" id="dk-hint">
+  <h3><span class="num">8-15</span>向上拖動卡牌以加入牌組</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/15-向上拖動卡牌以加入牌組.png"><img src="8-牌組畫面/15-向上拖動卡牌以加入牌組.png" width="1000" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/15-向上拖動卡牌以加入牌組-影片.jpg"><img src="8-牌組畫面/15-向上拖動卡牌以加入牌組-影片.jpg" width="1000" alt=""></a><figcaption>牌組影片 38.02 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>860×50</dd>
+    <dt>用在哪裡</dt><dd>拖動角色牌時畫面中間的提示：深色的長條、兩端的小星芒、上面的綠色箭頭。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>綠色箭頭是 deck-hint-up.svg。</dd>
+  </dl>
+</article>
+<article class="item" id="dk-top">
+  <h3><span class="num">8-16</span>編輯牌組上方的分頁和張數</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/16-編輯牌組上方的分頁和張數-1.png"><img src="8-牌組畫面/16-編輯牌組上方的分頁和張數-1.png" width="903" alt="" class="checker"></a><figcaption>角色牌分頁</figcaption></figure><figure><a href="8-牌組畫面/16-編輯牌組上方的分頁和張數-2.png"><img src="8-牌組畫面/16-編輯牌組上方的分頁和張數-2.png" width="903" alt="" class="checker"></a><figcaption>行動牌分頁（有失效的牌）</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/16-編輯牌組上方的分頁和張數-影片-1.jpg"><img src="8-牌組畫面/16-編輯牌組上方的分頁和張數-影片-1.jpg" width="920" alt=""></a><figcaption>牌組影片 34.59 秒：角色牌分頁</figcaption></figure><figure><a href="8-牌組畫面/16-編輯牌組上方的分頁和張數-影片-2.jpg"><img src="8-牌組畫面/16-編輯牌組上方的分頁和張數-影片-2.jpg" width="640" alt=""></a><figcaption>牌組影片 41.90 秒：行動牌分頁</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>Q、E 鍵 34×28、分頁的圓 64×64、底線 96×4</dd>
+    <dt>用在哪裡</dt><dd>編輯牌組最上面：Q、E 鍵、選到的分頁的米白圓底和金色底線、行動牌有失效的牌時右上角的黃色驚嘆號、右上角的張數。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    
+  </dl>
+</article>
+<article class="item" id="dk-acts">
+  <h3><span class="num">8-17</span>行動牌分頁</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/17-行動牌分頁-1.png"><img src="8-牌組畫面/17-行動牌分頁-1.png" width="985" alt="" class="checker"></a><figcaption>牌組裡的行動牌</figcaption></figure><figure><a href="8-牌組畫面/17-行動牌分頁-2.png"><img src="8-牌組畫面/17-行動牌分頁-2.png" width="520" alt="" class="checker"></a><figcaption>下面的行動牌</figcaption></figure><figure><a href="8-牌組畫面/17-行動牌分頁-3.png"><img src="8-牌組畫面/17-行動牌分頁-3.png" width="536" alt="" class="checker"></a><figcaption>右上</figcaption></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/17-行動牌分頁-影片-1.jpg"><img src="8-牌組畫面/17-行動牌分頁-影片-1.jpg" width="520" alt=""></a><figcaption>牌組影片 41.31 秒：牌組裡的行動牌</figcaption></figure><figure><a href="8-牌組畫面/17-行動牌分頁-影片-2.jpg"><img src="8-牌組畫面/17-行動牌分頁-影片-2.jpg" width="520" alt=""></a><figcaption>牌組影片 41.31 秒：下面的行動牌</figcaption></figure><figure><a href="8-牌組畫面/17-行動牌分頁-影片-3.jpg"><img src="8-牌組畫面/17-行動牌分頁-影片-3.jpg" width="600" alt=""></a><figcaption>牌組影片 41.31 秒：右上</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>上面的牌 107×183、下面的牌 161×276</dd>
+    <dt>用在哪裡</dt><dd>牌組裡的行動牌（右下角的張數、失效時橫過去的米色帶）、下面的行動牌（下方還能放幾張的小盾牌）、右上的「包含無法出戰的卡牌」。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>行動牌之後會從玩法裡拿掉，卡面是帶名字的色塊。</dd>
+  </dl>
+</article>
+<article class="item" id="dk-confirm">
+  <h3><span class="num">8-18</span>牌組未達出戰要求</h3>
+  <div class="shots">
+    <div><div class="label">我畫的</div><div class="row"><figure><a href="8-牌組畫面/18-牌組未達出戰要求.png"><img src="8-牌組畫面/18-牌組未達出戰要求.png" width="520" alt="" class="checker"></a></figure></div></div>
+    <div><div class="label">影片裡的樣子</div><div class="row"><figure><a href="8-牌組畫面/18-牌組未達出戰要求-影片.jpg"><img src="8-牌組畫面/18-牌組未達出戰要求-影片.jpg" width="520" alt=""></a><figcaption>牌組影片 44.68 秒</figcaption></figure></div></div>
+  </div>
+  <dl>
+    <dt>畫面上的大小</dt><dd>906×579（和放棄對局的確認框一樣）</dd>
+    <dt>用在哪裡</dt><dd>編輯牌組按關閉或保存，而牌組不能出戰時出現的確認框：右上角的關閉、橘色的原因、放棄修改／保存修改。</dd>
+    <dt>換掉的方法</dt><dd>沒有圖檔；畫好之後跟我說，我把這個部分改成用你的圖。</dd>
+    <dt>備註</dt><dd>米白的底、按鈕和放棄對局的確認框共用（六的確認框），飾角是 confirm-frame.svg。</dd>
+  </dl>
+</article>
+</main>
+</body>
+</html>

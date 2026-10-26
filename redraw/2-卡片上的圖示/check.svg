@@ -1,0 +1,18 @@
+<!-- 選出戰角色時，選到的角色牌中間的金色打勾 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="-50 -50 100 100">
+  <defs>
+    <radialGradient id="disc" cx=".5" cy=".4" r=".6">
+      <stop offset="0" stop-color="#ffe36a"/>
+      <stop offset=".7" stop-color="#f4b51b"/>
+      <stop offset="1" stop-color="#d28d0b"/>
+    </radialGradient>
+    <radialGradient id="glow">
+      <stop offset=".55" stop-color="#ffd84a" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffd84a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle r="50" fill="url(#glow)"/>
+  <circle r="34" fill="url(#disc)" stroke="#fff2b0" stroke-width="3"/>
+  <circle r="28" fill="none" stroke="#fff6cf" stroke-width="1.5" opacity=".7"/>
+  <path d="M-15,1 L-4,12 L17,-11" fill="none" stroke="#fffbe8" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

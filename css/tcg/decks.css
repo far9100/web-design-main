@@ -1,0 +1,762 @@
+/* ============================================================
+   七聖召喚：牌組列表、編輯牌組（內容由 js/tcg/decks.js 依 tcg-decks.js 做）
+   座標都是 1920×1080 舞台上的 px，量的是參考影片「原神 2026-10-25 01-00-10.mp4」：
+   影片 2304×1440，遊戲畫面在 y 72–1368，舞台座標 = (影片座標 − (0, 72)) ÷ 1.2（reference/deck-crop.py）。
+   括號裡的秒數是影片的時間
+   ============================================================ */
+
+/* 牌組抬起的程度（0 = 平放、1 = 抬起）、放大倍率、排序時跟著滑鼠的位移：登記成數字才能用 transition 做動畫 */
+@property --lift { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --grow { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --drag { syntax: "<number>"; inherits: false; initial-value: 0; }
+
+.decks {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+
+.stage[data-view="decks"] .decks { display: block; }
+
+/* 兩個畫面（牌組列表、編輯牌組）：淡入淡出由 decks.js 做，換畫面時中間只看得到後面的場景 */
+.deck-screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.deck-screen.is-on { visibility: visible; }
+
+.deck-screen::before {              /* 背景：模糊的桌面 */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../../icons/tcg/deck-bg.svg") center / 100% 100%;
+}
+
+/* 右下角的 UID 在牌組畫面低一點、往左一點（影片 12.0、34.6） */
+.stage[data-view="decks"] .uid { right: 62px; top: 1052px; }
+
+/* ------------------------------------------------------------
+   左上角的圖示和標題、右上角的圓鈕（兩個畫面共用）
+   ------------------------------------------------------------ */
+.deck-title {
+  position: absolute;
+  z-index: 3;
+  left: 60px;
+  top: 25px;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  font-size: 24px;
+  color: #dcc89c;
+  white-space: nowrap;
+}
+
+.deck-title > img { width: 34px; height: 44px; margin-right: 49px; }
+.deck-title h2 { font-size: inherit; }
+
+/* 米白的圓底、外面一圈金棕色的邊；left、top 是圓心 */
+.deck-round {
+  position: absolute;
+  z-index: 3;
+  width: 48px;
+  height: 48px;
+  margin: -24px 0 0 -24px;
+  border-radius: 50%;
+  background: #ece6d9;
+  box-shadow: inset 0 0 0 1.5px #5f4a35, inset 0 0 0 6px #a98a5f, inset 0 0 0 7.5px #e3d5b8, 0 1px 4px rgba(0, 0, 0, .4);
+  transition: transform .1s linear;
+}
+
+.deck-round img { width: 100%; height: 100%; padding: 6px; box-sizing: border-box; }
+.deck-round:hover { transform: scale(1.08); transition-duration: .05s; }
+.deck-round:active { transform: scale(.95); }
+
+.deck-round--big {                  /* 關閉 */
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  box-shadow: inset 0 0 0 2px #5f4a35, inset 0 0 0 8px #a98a5f, inset 0 0 0 9.5px #e3d5b8, 0 1px 4px rgba(0, 0, 0, .4);
+}
+
+.deck-round--big img { padding: 13.5px; }   /* 叉叉寬 33（影片 12.01 秒） */
+
+.deck-round--small {                /* 更改牌組外觀 */
+  width: 45px;
+  height: 45px;
+  margin: -22.5px 0 0 -22.5px;
+}
+
+.deck-round--new { left: 1680px; top: 47px; }
+.deck-round--help { left: 1756px; top: 47px; }
+.deck-round--more { left: 1756px; top: 48px; }
+.deck-round--close { left: 1843px; top: 48px; }
+.deck-round--look { left: 1756px; top: 203px; }
+
+/* 下方的膠囊鈕：形狀沿用 css/tcg/screens.css 的 .pill，換大小和位置 */
+.pill--deck { top: 980px; width: 352px; height: 80px; z-index: 3; }
+.pill--deck::before { clip-path: polygon(24px 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 24px 100%, 0 50%); }
+.pill--deck::after { inset: 9px 23px; border-radius: 31px; }
+.pill--deck .pill__icon { width: 42px; height: 42px; margin-left: 33px; background: #262626; }
+.pill--deck .pill__text { margin-right: 40px; font-size: 28px; }
+.pill--edit { left: 604px; }
+.pill--choose { left: 988px; }
+
+/* 按下去：米白變淡黃、圖示的黑底變金棕、字變棕色（33.3） */
+.pill--deck:active .pill__icon,
+.pill--save:active .pill__icon { background: #c4aa72; }
+.pill--deck:active .pill__text,
+.pill--save:active .pill__text,
+.pill--filter:active .pill__text { color: #8b7347; }
+.pill.is-dim { filter: saturate(.4) brightness(.8); transform: none; }   /* 「選擇」：選到的牌組不能出戰 */
+
+/* ------------------------------------------------------------
+   牌組列表
+   ------------------------------------------------------------ */
+.deck-list__hint {                  /* 左下角：長按牌組排序 */
+  position: absolute;
+  z-index: 3;
+  left: 57px;
+  top: 1000px;
+  display: flex;
+  align-items: center;
+  font-size: 22px;
+  color: #fff;
+  text-shadow: 0 0 3px rgba(0, 0, 0, .55);
+  white-space: nowrap;
+}
+
+.deck-list__hint img { width: 27px; height: 40px; margin-right: 23px; }
+
+/* 牌組那一列：可以左右拖動（.deck-list__row 整列跟著移動） */
+.deck-list__track {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  touch-action: none;
+}
+
+.deck-list__row {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  will-change: transform;
+}
+
+/* 一個牌組：left 是牌組盒的中心（--cx，第一組 245.3、每組相隔 465.6），top 530 是中心的高度。
+   滑鼠移上去或選到的那一組會抬起來（--lift 0 → 1）、放大 1.04 倍，外面一圈金邊：抬起 0.25 秒、放下 0.17 秒（8.65–9.40）。
+   按住的時候縮小一點、抬起的程度回到七成（18.36–18.63） */
+.dbox {
+  position: absolute;
+  left: calc(var(--cx) * 1px);
+  top: 530px;
+  width: 0;
+  height: 0;
+  transform: translateX(calc(var(--drag) * 1px)) scale(var(--grow));
+  transition: --lift .17s linear, --grow .17s linear, left .3s cubic-bezier(.3, 0, .2, 1), --drag .25s cubic-bezier(.3, 0, .2, 1);
+}
+
+.dbox.is-hover,
+.dbox.is-selected,
+.dbox.is-sorting {
+  --lift: 1;
+  --grow: 1.04;
+  transition: --lift .25s cubic-bezier(.2, .9, .3, 1.12), --grow .25s cubic-bezier(.2, .9, .3, 1.12),
+              left .3s cubic-bezier(.3, 0, .2, 1), --drag .25s cubic-bezier(.3, 0, .2, 1);
+}
+
+.dbox.is-held {
+  --lift: .72;
+  --grow: .98;
+  transition: --lift .1s ease-out, --grow .1s ease-out, left .3s cubic-bezier(.3, 0, .2, 1), --drag .25s cubic-bezier(.3, 0, .2, 1);
+}
+
+.dbox.is-sorting { z-index: 2; transition-property: --lift, --grow; }   /* 排序中跟著滑鼠走，不要動畫 */
+
+.dbox__box {
+  position: absolute;
+  left: -200px;
+  top: -290px;
+  width: 400px;
+  height: 640px;
+  transition: filter .15s;
+}
+
+.dbox.is-hover .dbox__box,
+.dbox.is-selected .dbox__box,
+.dbox.is-sorting .dbox__box {
+  filter: drop-shadow(1.5px 0 0 #f2c77c) drop-shadow(-1.5px 0 0 #f2c77c) drop-shadow(0 1.5px 0 #f2c77c) drop-shadow(0 -1.5px 0 #f2c77c)
+          drop-shadow(0 0 14px rgba(255, 236, 185, .75));
+}
+
+/* 三張角色牌、小卡背、牌桌小圖：平放（x0, y0, r0）和抬起（x1, y1, r1）兩個位置之間照 --lift 移動；
+   位置是中心點相對牌組盒中心的 px（抬起時整組再放大 1.04 倍） */
+.dbox__card,
+.dbox__back,
+.dbox__mat {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform:
+    translate(calc((var(--x0) + (var(--x1) - var(--x0)) * var(--lift)) * 1px), calc((var(--y0) + (var(--y1) - var(--y0)) * var(--lift)) * 1px))
+    translate(-50%, -50%)
+    rotate(calc((var(--r0) + (var(--r1) - var(--r0)) * var(--lift)) * 1deg));
+}
+
+.dbox__card--0 { --x0: 61.8; --y0: 15.9; --r0: 6.36; --x1: 79.8; --y1: 27.5; --r1: 6.9; }      /* 最前面 */
+.dbox__card--1 { --x0: -1.8; --y0: 2.7; --r0: -4.47; --x1: -76.2; --y1: 1.1; --r1: -7.89; }
+.dbox__card--2 { --x0: -60.7; --y0: 1.6; --r0: -9.97; --x1: -6.7; --y1: -112.5; --r1: 5.81; }  /* 最後面：抬起時升到上面 */
+
+.dbox__back {                       /* 牌組的卡背（和對局的卡背同一張 card-back.svg） */
+  width: 85px;
+  height: 144px;
+  --x0: 131; --y0: 156; --r0: 12.8; --x1: 156.6; --y1: 161.8; --r1: 16.4;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .45));
+}
+
+.dbox__mat {                        /* 牌組用的牌桌 */
+  width: 107px;
+  height: 68px;
+  border-radius: 8px;
+  background: #6aa4a0 center / 170% no-repeat;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .45);
+  --x0: 52.6; --y0: 182; --r0: 6.7; --x1: 76.3; --y1: 181.5; --r1: 9.7;
+}
+
+.dbox__mat img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+
+.dbox__name {
+  position: absolute;
+  left: -150px;
+  top: 245px;
+  width: 300px;
+  font-size: 28px;
+  text-align: center;
+  color: #fff;
+  white-space: nowrap;
+  text-shadow: 0 0 2px rgba(70, 48, 24, .95), 0 0 6px rgba(70, 48, 24, .6);
+  pointer-events: none;
+}
+
+.dbox__badge {                      /* 出戰中：左上角的交叉雙劍 */
+  position: absolute;
+  left: -164.5px;
+  top: -276px;
+  width: 67px;
+  height: 86px;
+  display: none;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .4));
+}
+
+.dbox.is-active .dbox__badge { display: block; }
+
+.dbox__warn {                       /* 不能出戰的牌組：橫過牌組盒的深色帶（8.2 最右邊那組） */
+  position: absolute;
+  left: -182px;
+  top: 121px;
+  width: 364px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(90deg, rgba(43, 51, 70, .55), rgba(43, 51, 70, .92) 10%, rgba(43, 51, 70, .92) 90%, rgba(43, 51, 70, .55));
+  box-shadow: inset 0 1px 0 rgba(150, 162, 190, .4), inset 0 -1px 0 rgba(150, 162, 190, .4);
+  font-size: 26px;
+  color: #fff;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.dbox__warn::before,
+.deck-warn::before {                /* 黃色圓圈裡的驚嘆號 */
+  content: "!";
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: #f5c61c;
+  font: 700 23px/30px Georgia, "Times New Roman", serif;
+  font-variant-numeric: lining-nums;
+  text-align: center;
+  color: #2a2a2a;
+  text-shadow: none;
+}
+
+/* 兩側的箭頭：滑鼠停在牌組上一陣子、或長按排序時出現（19.4、21.1、23.3…） */
+.dbox__arrow {
+  position: absolute;
+  top: -18.9px;
+  width: 36px;
+  height: 57px;
+  opacity: 0;
+  transition: opacity .1s;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, .45));
+}
+
+.dbox__arrow--l { left: -233.4px; }
+.dbox__arrow--r { left: 195.5px; transform: scaleX(-1); }
+.dbox.is-dwell .dbox__arrow,
+.dbox.is-sorting .dbox__arrow { opacity: 1; }
+
+/* ------------------------------------------------------------
+   編輯牌組：框（deck-editor.svg）、上方的分頁和張數
+   ------------------------------------------------------------ */
+.deck-edit__frame { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+
+.deck-edit__name { outline: none; caret-color: #dcc89c; }
+.deck-edit__name[contenteditable="true"] { padding: 0 4px; margin: 0 -4px; border-radius: 4px; background: rgba(255, 255, 255, .12); }
+
+.deck-edit__rename {
+  width: 22px;
+  height: 22px;
+  margin-left: 12px;
+  transition: transform .1s linear;
+}
+
+.deck-edit__rename:hover { transform: scale(1.12); }
+.deck-edit__rename img { width: 100%; height: 100%; }
+
+.deck-key {                         /* 分頁兩邊的 Q、E 鍵 */
+  position: absolute;
+  z-index: 3;
+  top: 34px;
+  width: 34px;
+  height: 28px;
+  border-radius: 5px;
+  background: #f1eee8;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  font: 700 20px/28px Georgia, "Times New Roman", serif;
+  font-variant-numeric: lining-nums;
+  text-align: center;
+  color: #2b2828;
+}
+
+.deck-key--q { left: 818px; }
+.deck-key--e { left: 1068px; }
+
+/* 分頁：選到的是米白的圓底＋深色的卡片圖示，下面一條金色的線；沒選到的只有淺灰的卡片（34.6、41.9）。切換是立刻換（41.28） */
+.deck-tab {
+  position: absolute;
+  z-index: 3;
+  top: 16px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  transition: background-color .1s;
+}
+
+.deck-tab--chars { left: 880px; }
+.deck-tab--actions { left: 976px; }
+.deck-tab img { position: absolute; left: 13px; top: 6px; width: 38px; height: 52px; }
+.deck-tab .on,
+.deck-tab.is-on .off { display: none; }
+.deck-tab.is-on .on { display: block; }
+.deck-tab.is-on { background: #ece5d8; }
+.deck-tab:not(.is-on):hover { background: rgba(236, 229, 216, .2); }
+
+.deck-tab__warn {                   /* 行動牌分頁右上角：牌組裡有失效的牌 */
+  position: absolute;
+  left: 52px;
+  top: -6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #f2c230;
+  font: 700 15px/20px Georgia, "Times New Roman", serif;
+  font-variant-numeric: lining-nums;
+  text-align: center;
+  color: #2a2a2a;
+  display: none;
+}
+
+.deck-edit.has-void .deck-tab__warn { display: block; }
+
+.deck-tabs__line {
+  position: absolute;
+  z-index: 3;
+  left: 864px;
+  top: 92px;
+  width: 96px;
+  height: 4px;
+  background: #dcc596;
+}
+
+.deck-edit[data-tab="actions"] .deck-tabs__line { left: 960px; }
+
+.deck-count {                       /* 右上角：角色牌 3/3、行動牌 30/30 */
+  position: absolute;
+  z-index: 3;
+  top: 31px;
+  display: flex;
+  align-items: center;
+  font-size: 30px;
+  color: #ece5d8;
+  white-space: nowrap;
+}
+
+.deck-count img { width: 24px; height: 33px; }
+.deck-count--chars { left: 1437px; }
+.deck-count--chars img { margin-right: 24px; }
+.deck-count--actions { left: 1577px; }
+.deck-count--actions img { margin-right: 21px; }
+
+.deck-look {                        /* 角色牌分頁右上：更改牌組外觀 */
+  position: absolute;
+  z-index: 3;
+  right: 196px;
+  top: 192px;
+  font-size: 21px;
+  line-height: 22px;
+  color: #e9e3d7;
+  white-space: nowrap;
+}
+
+.deck-warn {                        /* 行動牌分頁右上：包含無法出戰的卡牌（41.3） */
+  position: absolute;
+  z-index: 3;
+  right: 108px;
+  top: 138px;
+  display: flex;
+  align-items: center;
+  font-size: 24px;
+  color: #e8e2d6;
+  white-space: nowrap;
+}
+
+.deck-edit:not(.has-void) .deck-warn { display: none; }
+
+/* 分頁的內容：角色牌是三個頭像＋下面的角色牌，行動牌是上面的牌組＋下面的行動牌 */
+.deck-edit[data-tab="chars"] .deck-acts,
+.deck-edit[data-tab="chars"] .deck-warn,
+.deck-edit[data-tab="actions"] .deck-slots,
+.deck-edit[data-tab="actions"] .deck-look,
+.deck-edit[data-tab="actions"] .deck-round--look { display: none; }
+
+/* ------------------------------------------------------------
+   編輯牌組：三個頭像（圓心 704 / 960 / 1216、274，直徑 180，框 9px）
+   ------------------------------------------------------------ */
+.deck-slot {
+  position: absolute;
+  z-index: 1;
+  top: 184px;
+  width: 180px;
+  height: 180px;
+  margin-left: -90px;
+}
+
+.deck-slot:nth-child(1) { left: 704px; }
+.deck-slot:nth-child(2) { left: 960px; }
+.deck-slot:nth-child(3) { left: 1216px; }
+
+.deck-slot__well { position: absolute; inset: 0; border-radius: 50%; background: #262c3a; }
+
+.deck-slot__empty {
+  position: absolute;
+  left: 35px;
+  top: 35px;
+  width: 110px;
+  height: 110px;
+  transition: opacity .15s;
+}
+
+.deck-slot__face {                  /* 頭像：卡圖裁出臉的那一塊（位置在 card-index.js 的 face） */
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background-repeat: no-repeat;
+  opacity: 0;
+}
+
+.deck-slot.is-filled .deck-slot__face { opacity: 1; }
+.deck-slot.is-filled .deck-slot__empty { opacity: 0; }
+
+.deck-slot__ring {                  /* 框：上淺下深的金棕色；金框以上的卡是亮金色（34.6 申鶴） */
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(#b5a185, #846e4c);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 8.5px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 8.5px));
+}
+
+.deck-slot.is-gold .deck-slot__ring { background: linear-gradient(#fbe46c, #b6944f); }
+
+.deck-slot__glow {                  /* 加入角色時亮一下的光（38.1–38.4） */
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: 0;
+  box-shadow: 0 0 22px 8px rgba(255, 226, 120, .85), inset 0 0 18px 6px rgba(255, 240, 180, .8);
+  pointer-events: none;
+}
+
+.deck-slot__minus {                 /* 左上角紅色的減號：移出牌組 */
+  position: absolute;
+  left: .5px;
+  top: 3.5px;
+  width: 43px;
+  height: 43px;
+  border-radius: 10px;
+  background: #f24d43;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .4);
+  display: none;
+  transition: transform .1s linear;
+}
+
+.deck-slot__minus::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 17.5px;
+  width: 25px;
+  height: 8px;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.deck-slot.is-filled .deck-slot__minus { display: block; }
+.deck-slot__minus:hover { transform: scale(1.08); filter: brightness(1.08); }
+.deck-slot__minus:active { transform: scale(.94); }
+
+/* ------------------------------------------------------------
+   編輯牌組：下面一排可以加進牌組的卡（左右拖動；角色牌往上拖到頭像加入牌組）
+   卡寬 161、每張相隔 187.4，第一張的中心在 x=211（34.6）
+   ------------------------------------------------------------ */
+.deck-pool {
+  position: absolute;
+  z-index: 1;
+  left: 78px;
+  top: 540px;
+  width: 1764px;
+  height: 330px;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.deck-edit[data-tab="actions"] .deck-pool { height: 360px; }   /* 卡片下面多一排張數 */
+
+.deck-pool__row,
+.deck-acts__row {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  will-change: transform;
+}
+
+.deck-pool .card { left: calc(var(--i) * 187.4px + 52.5px); top: 26px; transition: opacity .1s; }
+
+.deck-pool__picked {                /* 已經在牌組裡的角色：變暗，下面一條「已選」（38.1） */
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border-radius: 5.238% / 3.056%;
+  background: rgba(12, 16, 24, .42);
+  display: none;
+}
+
+.deck-pool__picked span {
+  position: absolute;
+  left: 1.5%;
+  right: 1.5%;
+  bottom: 1%;
+  height: 18.6%;
+  display: grid;
+  place-items: center;
+  border-radius: 0 0 4.5% 4.5% / 0 0 14% 14%;
+  background: linear-gradient(#b9a27b, #a28b66);
+  font-size: 2.25em;
+  color: #fff;
+  text-shadow: 0 0 2px rgba(60, 45, 25, .6);
+}
+
+.card.is-picked .deck-pool__picked { display: block; }
+.card.is-picked .card__hp { filter: brightness(.62); }
+.card.is-lifted { opacity: .4; }    /* 正在被拖走的那一張 */
+
+.deck-pool__left {                  /* 行動牌下面：還能放幾張進牌組 */
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: calc(100% + 16px);
+  width: 33px;
+  height: 30px;
+  margin-left: -16.5px;
+  clip-path: polygon(0 0, 100% 0, 100% 62%, 50% 100%, 0 62%);
+  background: linear-gradient(#c8b38a, #9c845c);
+  font: 700 19px/26px Georgia, "Times New Roman", serif;
+  font-variant-numeric: lining-nums;
+  text-align: center;
+  color: #2f2a24;
+}
+
+/* 行動牌分頁上面：牌組裡的行動牌（卡寬 107、每張相隔 122，41.3） */
+.deck-acts {
+  position: absolute;
+  z-index: 1;
+  left: 78px;
+  top: 135px;
+  width: 1764px;
+  height: 300px;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.deck-acts .card { left: calc(var(--i) * 122px + 32px); top: 62px; }
+
+.deck-acts__count {                 /* 右下角的張數 */
+  position: absolute;
+  z-index: 3;
+  right: 3%;
+  bottom: 2%;
+  width: 27px;
+  height: 27px;
+  border-radius: 5px;
+  background: linear-gradient(#e6d8b8, #cdb98f);
+  box-shadow: inset 0 0 0 1.5px #8d7650;
+  font: 700 19px/27px Georgia, "Times New Roman", serif;
+  font-variant-numeric: lining-nums;
+  text-align: center;
+  color: #3a332b;
+}
+
+.deck-acts__void {                  /* 失效：橫過卡片中間的米色帶 */
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  top: 38%;
+  height: 14%;
+  display: grid;
+  place-items: center;
+  background: rgba(240, 231, 212, .93);
+  font-size: 3em;
+  color: #e2533f;
+}
+
+.deck-acts__void::before,
+.deck-acts__void::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 2.2em;
+  height: 2.2em;
+  margin-top: -1.1em;
+  background: #c8ad7c;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+.deck-acts__void::before { left: 4%; }
+.deck-acts__void::after { right: 4%; }
+
+/* ------------------------------------------------------------
+   拖動卡牌：跟著滑鼠的那張、中間的提示、加入時的光點
+   ------------------------------------------------------------ */
+.deck-drag { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+.deck-ghost { filter: drop-shadow(0 0 5px rgba(255, 222, 140, .85)) drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); }
+
+.deck-hint {                        /* 向上拖動卡牌以加入牌組（37.9–38.1） */
+  position: absolute;
+  z-index: 2;
+  left: 530px;
+  top: 425px;
+  width: 860px;
+  height: 50px;
+  opacity: 0;
+  transition: opacity .12s;
+  pointer-events: none;
+}
+
+.deck-hint.is-on { opacity: 1; }
+
+.deck-hint__band {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 25px;
+  background: rgba(48, 56, 72, .96);
+  box-shadow: inset 0 0 0 1.5px #5a6479, 0 0 0 1px rgba(20, 24, 32, .6);
+  font-size: 22px;
+  color: #cbc7bf;
+}
+
+.deck-hint__band::before,
+.deck-hint__band::after {
+  content: "";
+  position: absolute;
+  top: 19px;
+  width: 12px;
+  height: 12px;
+  background: #7d8597;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+.deck-hint__band::before { left: 14px; }
+.deck-hint__band::after { right: 14px; }
+.deck-hint img { position: absolute; left: 410px; top: -17px; width: 40px; height: 28px; }
+
+.deck-spark {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  background: #fff1a6;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   編輯牌組下方的膠囊鈕：篩選、保存（F）
+   ------------------------------------------------------------ */
+.pill--filter { left: 45px; top: 997px; width: 217px; height: 55px; z-index: 3; }
+.pill--filter::before { clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%); }
+.pill--filter::after { inset: 6px 14px; border-radius: 22px; }
+.pill--filter .pill__icon { width: 26px; height: 30px; margin-left: 15px; border-radius: 0; background: none; }
+.pill--filter .pill__icon img { width: 26px; height: 30px; }
+.pill--filter .pill__text { margin-right: 22px; font-size: 24px; }
+
+.pill--save { left: 1565px; top: 995px; width: 305px; height: 58px; z-index: 3; }
+.pill--save::before { clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%); }
+.pill--save::after { inset: 6px 14px; border-radius: 23px; }
+.pill--save .pill__icon { width: 40px; height: 40px; margin-left: 12px; background: #262626; }
+.pill--save .pill__text { margin-right: 17px; font-size: 26px; }
+
+.pill__key {                        /* 保存鈕左下角的 F 鍵 */
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 48px;
+  width: 20px;
+  height: 20px;
+  border-radius: 3px;
+  background: #2c2c2c;
+  font: 700 14px/20px Georgia, "Times New Roman", serif;
+  font-variant-numeric: lining-nums;
+  text-align: center;
+  color: #fff;
+}
+
+/* ------------------------------------------------------------
+   牌組未達出戰要求：樣子沿用 css/tcg/panels.css 的 .confirm（44.5）
+   ------------------------------------------------------------ */
+.deck-confirm { visibility: hidden; }
+.deck-confirm.is-on { visibility: visible; }
+.deck-confirm .confirm__text { top: 229px; line-height: 35px; }
+.deck-confirm__why { display: block; color: #f39200; }
+
+.deck-confirm__close {
+  position: absolute;
+  left: 821px;
+  top: 29px;
+  width: 40px;
+  height: 40px;
+  transition: transform .1s linear;
+}
+
+.deck-confirm__close:hover { transform: scale(1.1); }
+.deck-confirm__close img { width: 100%; height: 100%; }

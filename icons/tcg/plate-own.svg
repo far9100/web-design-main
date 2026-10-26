@@ -1,0 +1,22 @@
+<!-- VS 畫面我方的名牌（金棕色）：頭像外面的兩圈框、左下捲起來的飾邊、右邊上下兩段色帶（上面放名字、下面放狀態）。
+     頭像的中心在 (70, 55)，頭像本身由網頁疊上去 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="110" viewBox="0 0 420 110">
+  <defs>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#957247"/>
+      <stop offset=".7" stop-color="#83633b"/>
+      <stop offset="1" stop-color="#5f4428"/>
+    </linearGradient>
+  </defs>
+  <!-- 下面那段：狀態 -->
+  <path d="M84,56 H330 L338,97 H84Z" fill="#3c2c1e" fill-opacity=".5"/>
+  <!-- 上面那段：名字，右端是往上收的尖角 -->
+  <path d="M100,7 H396 Q408,7 408,19 V28 Q404,47 390,55 H100Z" fill="url(#band)"/>
+  <path d="M100,8.5 H395 Q406,8.5 406.5,19" fill="none" stroke="#c9a978" stroke-opacity=".55" stroke-width="1.5"/>
+  <path d="M104,53 H386" stroke="#b49364" stroke-opacity=".8" stroke-width="2"/>
+  <!-- 左下的捲邊、頭像的框 -->
+  <path d="M30,80 C14,88 2,82 3,70 C4,62 12,58 18,62 C12,63 9,68 12,73 C15,78 22,78 28,74Z" fill="#a1886a"/>
+  <circle cx="70" cy="55" r="53" fill="#967b5d"/>
+  <circle cx="70" cy="55" r="51" fill="none" stroke="#c4a87f" stroke-width="2" stroke-opacity=".7"/>
+  <circle cx="70" cy="55" r="45.5" fill="#715740"/>
+<g fill="none" stroke="#e4c78e" stroke-width=".7" opacity=".65"><path d="M120 12H375Q392 12 395 20 M123 18H365 M115 60Q135 49 146 59T184 63"/><circle cx="70" cy="55" r="48"/></g></svg>

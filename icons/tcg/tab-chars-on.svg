@@ -1,0 +1,8 @@
+<!-- 編輯牌組上方的分頁「角色牌」（選到時）：深藍灰的卡片（上下各凸出一顆小菱形）、米白的人像。
+     沒選到的是 tab-chars-off.svg；右上角的「角色牌 3/3」也用 off 那張 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="38" height="52" viewBox="0 0 38 52">
+  <path d="M19,0.5 L23,4.5 H33 Q36.5,4.5 36.5,8 V44 Q36.5,47.5 33,47.5 H23 L19,51.5 L15,47.5 H5 Q1.5,47.5 1.5,44 V8 Q1.5,4.5 5,4.5 H15Z" fill="#4b5a78"/>
+  <rect x="5" y="8" width="28" height="36" rx="2.5" fill="none" stroke="#8494b3" stroke-width="1.4"/>
+  <circle cx="19" cy="21" r="6.6" fill="#ece5d8"/>
+  <path d="M8.5,40.5 C8.5,32.8 13,29.4 19,29.4 C25,29.4 29.5,32.8 29.5,40.5Z" fill="#ece5d8"/>
+</svg>

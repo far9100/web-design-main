@@ -1,0 +1,651 @@
+/* ============================================================
+   七聖召喚：整層的設定、牌桌，以及牌桌上固定位置的東西
+   （對方手牌、右上角、名牌、牌堆、回合鈕、骰子欄、場上的角色、手牌、右下角的按鈕）
+   座標都是 1920×1080 舞台上的 px，量法和對話介面一樣：
+   影片裡遊戲畫面在 (96,54)–(1824,1026)，舞台座標 = (影片座標 − (96,54)) ÷ 0.9
+   ============================================================ */
+.tcg {
+  --num-font: "Georgia", "Times New Roman", "Noto Serif TC", serif;   /* 卡片上的數字（用的地方都加 lining-nums：影片的數字是等高的） */
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .3s linear, visibility 0s .3s;
+}
+
+.stage[data-view="tcg"] .tcg {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity .3s linear;
+}
+
+/* 每一樣東西都是 .part：phases.js 依目前的畫面替不需要的加上 .is-off，淡出並藏起來 */
+.part { transition: opacity .3s linear, visibility 0s 0s; }
+
+.part.is-off {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .3s linear, visibility 0s .3s;
+}
+
+.part.is-cut { transition: none; }   /* 要立刻消失、立刻出現時（換場的黑畫面之後）加上這個 */
+
+/* ------------------------------------------------------------
+   牌桌：底圖，和初始手牌、重擲骰子時蓋在上面讓整張變暗的一層
+   ------------------------------------------------------------ */
+/* 牌桌圖來自 HoYoLAB wiki（reference/fetch-card-boxes.py 下載，images/boards/ 裡有 7 個牌桌，換檔名就能換）。
+   wiki 的圖是整張桌子，對局時鏡頭拉近：放大 1.5 倍、置中，木框的菱形和四角的方塊才會對上影片 */
+.board {
+  position: absolute;
+  inset: 0;
+  background: url("../../images/boards/蒙德.png") center / 2880px 1620px;
+}
+
+.board__dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 22, 24, .58);
+}
+
+/* 輪到我方：絨布邊緣亮一圈再淡掉（形狀和 board.svg 的絨布一樣：四角圓弧的長方形） */
+.board__glow {
+  position: absolute;
+  left: 72px;
+  top: 88px;
+  width: 1776px;
+  height: 904px;
+  border-radius: 110px;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow: inset 0 0 26px 10px rgba(225, 255, 248, .75), inset 0 0 90px 30px rgba(190, 245, 235, .35);
+}
+
+.board__glow.is-on { animation: felt-glow .9s ease-out; }
+
+@keyframes felt-glow {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.blackout {                         /* 換場時的黑畫面 */
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  background: #000;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   上方：對方的手牌：完整大小的卡背互相疊著，每張錯開 88px，只露出下面一截
+   ------------------------------------------------------------ */
+.opp-hand {
+  position: absolute;
+  left: 1150px;
+  top: -220px;
+  width: 520px;
+  height: 282px;
+}
+
+.opp-hand .card {
+  top: 0;
+  left: calc(var(--i) * 88px);
+}
+
+/* ------------------------------------------------------------
+   右上角：「我方先手」標籤和圓鈕（靠右排成一列）
+   ------------------------------------------------------------ */
+.tcg-corner {
+  position: absolute;
+  right: 21px;
+  top: 15px;
+  height: 64px;                     /* 每一樣都以 y=47 為中心對齊（和影片一樣） */
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.tcg-corner .round { margin: 0; }
+
+/* 藏起來的不佔位置：影片裡藏起來的鈕會讓出位置，剩下的往右靠（初始手牌時眼睛鈕在最右邊）；出現時淡入 */
+.tcg-corner > .part.is-off { display: none; }
+.tcg-corner > .part { animation: corner-in .3s linear; }
+
+@keyframes corner-in {
+  from { opacity: 0; }
+}
+
+.first-tag {                        /* 深咖啡色的半透明膠囊（影片 13.4 秒：x 1655–1815、y 28–67，離眼睛鈕 29），左端淡淡亮一點 */
+  display: flex;
+  align-items: center;
+  height: 39px;
+  margin-right: -3px;
+  padding: 0 27px 0 7px;
+  border-radius: 20px;
+  background: linear-gradient(to right, rgba(120, 110, 108, .45), rgba(64, 46, 30, .85) 22px);
+  font-size: 22px;
+  color: #e6e1da;
+  white-space: nowrap;
+}
+
+.first-tag img {
+  width: 30px;
+  height: 30px;
+  margin-right: 8px;
+}
+
+/* 圓鈕：由外往內是深色的細邊、金棕色的圈、亮米色的細圈、稍暗的米色細圈、米白的底（影片 105.5 秒量的）。
+   眼睛、時鐘直徑 56，選單的齒輪鈕直徑 64 */
+.tcg-round {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  background: #e8e0d4;
+  box-shadow: inset 0 0 0 1px #6a5847, inset 0 0 0 5.5px #977b5e, inset 0 0 0 8px #efdaba, inset 0 0 0 9.5px #dacdb6, 0 2px 6px rgba(0, 0, 0, .35);
+}
+
+.tcg-round--big {
+  width: 64px;
+  height: 64px;
+  background: #ece4d9;
+  box-shadow: inset 0 0 0 1px #6a5847, inset 0 0 0 5px #987c5d, inset 0 0 0 7.5px #eed8b8, inset 0 0 0 10px #dacfb6, 0 2px 6px rgba(0, 0, 0, .35);
+}
+
+.tcg-round img { position: relative; z-index: 1; box-sizing: border-box; padding: 8px; }   /* 寬高含內距，圖示才會在圓的正中間（圖示 40×40，一單位 1px） */
+.tcg-round--big img { padding: 12px; }
+
+/* 按下去：一圈淡色的光往外擴散，圖示閃白一下（js/tcg/fx.js 的 ripple） */
+.tcg-round::after,
+.game-log__close::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.is-rippling::after { animation: ripple .45s ease-out; }
+.is-rippling img { animation: icon-flash .3s ease-out; }
+
+@keyframes ripple {
+  0% { opacity: .9; transform: scale(.85); box-shadow: 0 0 0 2px rgba(220, 245, 240, .9), 0 0 14px rgba(200, 240, 235, .8); background: rgba(220, 245, 240, .25); }
+  100% { opacity: 0; transform: scale(1.75); box-shadow: 0 0 0 2px rgba(220, 245, 240, 0), 0 0 14px rgba(200, 240, 235, 0); background: rgba(220, 245, 240, 0); }
+}
+
+@keyframes icon-flash {
+  0% { filter: brightness(1); }
+  30% { filter: brightness(0) invert(1) drop-shadow(0 0 6px #fff); }
+  100% { filter: brightness(1); }
+}
+
+/* ------------------------------------------------------------
+   左側：雙方的名牌（頭像、名字、狀態，旁邊一顆水晶）
+   ------------------------------------------------------------ */
+.plate {
+  position: absolute;
+  left: 53px;
+  display: flex;
+  align-items: center;
+  width: 400px;
+  height: 92px;
+}
+
+.plate--opp { top: 14px; }
+.plate--own { top: 970px; }
+
+.plate::before {                    /* 名牌的底：往右淡出的色帶 */
+  content: "";
+  position: absolute;
+  left: 34px;
+  top: 18px;
+  width: 290px;
+  height: 58px;
+  clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%);
+  background: linear-gradient(to right, var(--plate-a), var(--plate-b) 70%, transparent);
+}
+
+.plate--opp { --plate-a: #6f8db7; --plate-b: rgba(64, 83, 115, .85); --ring: #a9c1e3; }
+.plate--own { --plate-a: #e7b26d; --plate-b: rgba(190, 132, 64, .8); --ring: #f2d39a; }
+
+.plate__avatar {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 40%, #f4efe6, #b9b2a6);
+  box-shadow: 0 0 0 5px var(--ring), 0 0 0 8px rgba(40, 34, 28, .6), 0 3px 8px rgba(0, 0, 0, .5);
+}
+
+.plate__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.plate__avatar span {               /* 沒有頭像圖時：名字的第一個字 */
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-size: 40px;
+  color: #6b6458;
+}
+
+.plate__avatar img + span { display: none; }
+
+.plate__text {
+  position: relative;
+  z-index: 1;
+  margin-left: 14px;
+}
+
+.plate__name {
+  font-size: 27px;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .45);
+}
+
+.plate__status {
+  margin-top: 11px;
+  font-size: 19px;
+  color: rgba(255, 255, 255, .78);
+}
+
+.plate__gem {
+  position: absolute;
+  left: 314px;
+  top: 18px;
+  width: 56px;
+  height: 56px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .45));
+}
+
+/* ------------------------------------------------------------
+   左側：雙方的牌堆（左邊被畫面切掉一截）、剩下的張數、中間的回合鈕
+   ------------------------------------------------------------ */
+.deck {
+  position: absolute;
+  left: -14px;
+  width: 196px;
+  height: 172px;
+}
+
+.deck--opp { top: 194px; }
+.deck--own { top: 708px; }
+
+.deck::before,
+.deck::after {                      /* 疊在下面的兩張：只露出右邊和上面的米色邊 */
+  content: "";
+  position: absolute;
+  inset: 0 4px 0 -100px;
+  border-radius: 8px;
+  background: #34303f;
+  box-shadow: inset 0 0 0 3px #a49383, 0 0 0 1px #6e6158;
+}
+
+.deck::before { transform: translate(13px, 0) rotate(1.5deg); }
+.deck::after { transform: translate(8px, -10px); }
+
+.deck__top {                        /* 量位置用的框（發牌、收牌從這裡飛進飛出），卡背畫在 ::before */
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.deck__top::before {                /* 最上面那張：卡背轉 90°（上方朝右，星星在三角結的右邊），左邊被畫面切掉；
+                                       轉完是 297×180（位置照影片 105.5 秒量的） */
+  content: "";
+  position: absolute;
+  left: -44.5px;
+  top: -60.5px;
+  width: 180px;
+  height: 297px;
+  background: url("../../icons/tcg/card-back.svg") center / 100% 100%;
+  transform: rotate(90deg);
+  filter: drop-shadow(-4px 0 6px rgba(0, 0, 0, .4));
+}
+
+.dice-count {                       /* 雙方剩下的骰子數：對方藍灰色、我方橘色的六角形 */
+  position: absolute;
+  left: 62px;
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 41px;
+  font-family: var(--num-font);
+  font-variant-numeric: lining-nums;
+  font-size: 26px;
+  color: #fff;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--hex, #64738f);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, .45);
+}
+
+.dice-count--opp { top: 400px; --hex: linear-gradient(#8191ad, #56637e); }
+.dice-count--own { top: 637px; --hex: linear-gradient(#e2984a, #a35d1c); }
+
+.turn-btn {                         /* 中心 (80, 541)，外框的尖角到半徑 66（影片 105–108 秒） */
+  position: absolute;
+  left: 10px;
+  top: 471px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: url("../../icons/tcg/hourglass.svg") center / 100% 100%;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .45));
+  transition: transform .1s linear, filter .1s;
+}
+
+.turn-btn:hover { transform: scale(1.06); filter: drop-shadow(0 0 10px rgba(255, 216, 120, .7)); transition-duration: .05s; }
+.turn-btn:active { transform: scale(.96); }
+
+.turn-btn::after {                  /* 輪到我方：外框下緣發光的弧和往下的尖角（turn-glow.svg，是 y 20–90 那一段） */
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 90px;
+  width: 140px;
+  height: 70px;
+  background: url("../../icons/tcg/turn-glow.svg") center / 100% 100%;
+  opacity: 0;
+  transition: opacity .3s;
+}
+
+.tcg.is-my-turn .turn-btn::after { opacity: 1; }
+
+/* ------------------------------------------------------------
+   右側：骰子數（金框圓）和骰子欄
+   ------------------------------------------------------------ */
+.dice-rail {
+  position: absolute;
+  left: 1848px;
+  top: 111px;
+  width: 38px;
+}
+
+.dice-rail__count {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 0 0 22px -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #7a5a3c 55%, #5a4130);
+  box-shadow: 0 0 0 3px #e9c77d, 0 0 0 5px #6b5038, 0 0 10px rgba(255, 210, 120, .5);
+  font-family: var(--num-font);
+  font-variant-numeric: lining-nums;
+  font-size: 28px;
+  color: #fff;
+}
+
+.dice-rail__list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 骰子欄的小骰子：直接貼骰面的圖（images/dice/，和 3D 骰子同一張） */
+.rail-die {
+  width: 38px;
+  height: 38px;
+  border-radius: 18%;
+  background: #e6d9bc center / cover no-repeat;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, .45), inset 0 0 3px rgba(70, 50, 20, .4);
+}
+
+/* 用掉骰子、得到骰子時：數字圈亮一下；用掉的骰子變白消失，得到的骰子白光 → 金框 → 實心 */
+.dice-rail__count.is-glow { animation: count-glow .5s ease-out; }
+
+@keyframes count-glow {
+  0% { box-shadow: 0 0 0 3px #e9c77d, 0 0 0 5px #6b5038, 0 0 10px rgba(255, 210, 120, .5); background: radial-gradient(circle, #7a5a3c 55%, #5a4130); }
+  25% { box-shadow: 0 0 0 4px #fff3c4, 0 0 0 7px #ffe08a, 0 0 26px 10px rgba(255, 230, 150, .9); background: radial-gradient(circle, #fff6d8 30%, #f2cf74); }
+}
+
+.rail-die.is-spent { animation: die-spent .35s ease-in forwards; }
+
+@keyframes die-spent {
+  0% { filter: none; }
+  40% { filter: brightness(0) invert(1) drop-shadow(0 0 8px #fff); opacity: 1; }
+  100% { filter: brightness(0) invert(1) drop-shadow(0 0 8px #fff); opacity: 0; transform: scale(1.3); }
+}
+
+.rail-die.is-new { animation: die-new .9s ease-out backwards; }
+
+@keyframes die-new {
+  0% { filter: brightness(0) invert(1) drop-shadow(0 0 10px #fff); opacity: 0; transform: scale(1.3); }
+  30% { filter: brightness(0) invert(1) drop-shadow(0 0 8px #fff3c4); opacity: 1; transform: none; }
+  60% { filter: sepia(1) saturate(3) brightness(1.2) drop-shadow(0 0 6px #ffd36a); }
+  100% { filter: none; }
+}
+
+/* ------------------------------------------------------------
+   場上的角色牌：三張一排，出戰角色往中線靠 40px
+   ------------------------------------------------------------ */
+.field {
+  position: absolute;
+  left: 0;
+  width: 1920px;
+  height: 282px;
+}
+
+.field--opp { top: 165px; }
+.field--own { top: 632px; }
+
+.field .card {
+  top: 0;
+  transition: transform .25s cubic-bezier(.3, 0, .2, 1), filter .2s;
+}
+
+.field .card:nth-child(1) { left: 668px; }
+.field .card:nth-child(2) { left: 878px; }
+.field .card:nth-child(3) { left: 1088px; }
+
+.field--opp .card.is-active { transform: translateY(40px); }
+.field--own .card.is-active { transform: translateY(-40px); }
+
+/* 選得到的角色牌（選出戰角色時）：外圍一圈淡金光，滑鼠移上去更亮 */
+.field.is-pickable .card { filter: drop-shadow(0 0 5px rgba(255, 232, 160, .75)); }
+.field.is-pickable .card:hover,
+.field .card.is-focus { filter: drop-shadow(0 0 10px rgba(255, 236, 170, 1)); }
+
+.field .card.is-glow::after {        /* 被動技能發動時，角色牌外圍的光 */
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 14px;
+  box-shadow: 0 0 22px 8px rgba(255, 236, 160, .9), inset 0 0 18px rgba(255, 245, 200, .8);
+  animation: card-glow .9s ease-out forwards;
+}
+
+@keyframes card-glow {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* 我方的出戰狀態區：打出的卡縮小後放在這裡 */
+.status-zone {
+  position: absolute;
+  left: 258px;
+  top: 598px;
+  display: flex;
+  gap: 10px;
+}
+
+.status-zone .card {                /* 出戰狀態是比較矮的方形牌，不顯示費用 */
+  position: relative;
+  --w: 124;
+  height: 144px;
+}
+
+.status-zone .card__cost { display: none; }
+
+/* ------------------------------------------------------------
+   手牌：疊在畫面最下面，只露出上面一截；滑鼠移到哪張，那張就往上浮
+   ------------------------------------------------------------ */
+.hand {
+  position: absolute;
+  left: 0;
+  top: 968px;
+  width: 1920px;
+  height: 282px;
+}
+
+.hand .card {
+  top: 0;
+  z-index: var(--i);                /* 右邊的疊在左邊的上面 */
+  transition: transform .18s cubic-bezier(.3, 0, .2, 1), left .3s cubic-bezier(.3, 0, .2, 1);
+}
+
+.hand .card:hover { transform: translateY(-150px); z-index: 20; }
+
+/* 輪到我方：打得出的手牌外圍一圈金框（現在沒有規則，全部都算打得出） */
+.tcg.is-my-turn .hand .card .card__face::after {
+  box-shadow: inset 0 0 0 .3em #f6d98e, inset 0 0 0 .45em rgba(120, 80, 20, .35), 0 0 .9em .2em rgba(255, 214, 120, .85);
+}
+
+/* ------------------------------------------------------------
+   右下角：三顆技能鈕（下面是費用）、選出戰角色時的「出戰角色」鈕
+   ------------------------------------------------------------ */
+.skills {
+  position: absolute;
+  left: 1556px;
+  top: 905px;
+  display: flex;
+  gap: 4px;
+}
+
+.skill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 104px;
+}
+
+/* 古銅色的圓盤：外圈淺色的邊、裡面一圈壓下去的凹槽。
+   平常（還沒輪到我方）是暗的；輪到我方時（.tcg.is-my-turn）變亮、圖示變白，
+   元素爆發充能不夠（.is-locked）時維持暗的 */
+.skill__disc {
+  --rim: #7e6f5c;
+  --face: #7c5e44;
+  position: relative;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--face), #fff 12%), var(--face) 62%, color-mix(in srgb, var(--face), #000 18%) 64%, color-mix(in srgb, var(--face), #fff 6%) 68%, var(--face));
+  box-shadow: 0 0 0 3px var(--rim), 0 0 0 6px #4e3a2d, 0 4px 8px rgba(0, 0, 0, .45), inset 0 2px 6px rgba(255, 230, 200, .2);
+  transition: transform .1s linear, box-shadow .1s, background-color .2s;
+}
+
+.skill__disc img {
+  position: absolute;
+  inset: 15px;
+  width: 60px;
+  height: 60px;
+  filter: sepia(.6) brightness(.9);
+  opacity: .55;
+  transition: opacity .2s, filter .2s;
+}
+
+.tcg.is-my-turn .skill:not(.is-locked) .skill__disc { --rim: #ad815e; --face: #a06641; }
+.tcg.is-my-turn .skill:not(.is-locked) .skill__disc img { filter: brightness(1.35) drop-shadow(0 0 2px rgba(255, 245, 220, .6)); opacity: 1; }
+.tcg.is-my-turn .skill.is-locked .skill__disc { --rim: #6c594b; --face: #7d5f43; }
+
+.tcg.is-my-turn .skill:not(.is-locked):hover .skill__disc { transform: scale(1.06); box-shadow: 0 0 0 4px #f0d49a, 0 0 0 7px #5c4334, 0 0 16px rgba(255, 220, 150, .7), inset 0 0 12px rgba(50, 30, 15, .6); transition-duration: .05s; }
+.tcg.is-my-turn .skill:not(.is-locked):active .skill__disc { transform: scale(.95); }
+
+.skill__cost {
+  display: flex;
+  gap: 4px;
+  margin-top: 12px;
+  font-size: 11.5px;
+}
+
+.deploy-btn {                       /* 出戰角色 */
+  position: absolute;
+  left: 1740px;
+  top: 846px;
+  width: 160px;
+  height: 160px;
+}
+
+.deploy-btn__label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 160px;
+  height: 50px;
+  border-radius: 25px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(#f4efe4, #e2d9c6);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .5), 0 3px 6px rgba(0, 0, 0, .35);
+  font-size: 23px;
+  color: #3b4354;
+}
+
+.deploy-btn__disc {
+  position: absolute;
+  left: 34px;
+  top: 64px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #ffb35a, #e9771f 70%, #c45a12);
+  box-shadow: 0 0 0 5px #f6c27a, 0 0 0 8px #6b4a2e, 0 0 18px rgba(255, 160, 60, .55);
+  transition: transform .1s linear;
+}
+
+.deploy-btn__disc img { width: 100%; height: 100%; padding: 14px; }
+.deploy-btn:hover .deploy-btn__disc { transform: scale(1.06); transition-duration: .05s; }
+.deploy-btn:active .deploy-btn__disc { transform: scale(.95); }
+.deploy-btn[aria-disabled="true"] .deploy-btn__disc { transform: none; }   /* 還沒選角色：外觀不變，只是按了沒反應 */
+
+/* 按下出戰角色：上面的標籤消失，圓鈕變成亮黃色 */
+.deploy-btn__label { transition: opacity .12s; }
+.deploy-btn.is-pressed .deploy-btn__label { opacity: 0; }
+.deploy-btn.is-pressed .deploy-btn__disc {
+  background: radial-gradient(circle at 50% 40%, #fffbe0, #ffe27a 55%, #f4b93a);
+  box-shadow: 0 0 0 5px #fff1b8, 0 0 0 8px #8a6a3a, 0 0 26px 8px rgba(255, 225, 120, .8);
+}
+
+/* 右下角的 UID（對話和對局都有） */
+.uid {
+  position: absolute;
+  z-index: 50;
+  right: 39px;
+  top: 1047px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 23px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 0 3px rgba(0, 0, 0, .6);
+  pointer-events: none;
+}
+
+/* 對話時右上角的牌組名稱（劇本裡寫了「牌組：」才出現，同時藏起右上角的圓鈕） */
+.deck-name {
+  position: absolute;
+  right: 72px;
+  top: 37px;
+  font-size: 23px;
+  color: #fff;
+  text-shadow: 0 0 2px rgba(0, 0, 0, .6), 0 0 4px rgba(0, 0, 0, .4);
+  white-space: nowrap;
+}
+
+.deck-name:empty { display: none; }
+.hud:has(.deck-name:not(:empty)) .corner { display: none; }
+
+/* 選單開著時（.tcg.is-menu）齒輪鈕和平常一樣（影片 108.2–108.4）。
+   108.0 那一格亮起來的青色光圈是點擊的光圈（fx.js 的 ripple），右下的黃色星星是遊戲的滑鼠游標，都不是選單的樣子 */

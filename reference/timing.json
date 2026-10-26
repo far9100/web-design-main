@@ -1,0 +1,144 @@
+[
+ {
+  "until": "typeof S !== 'undefined' && document.querySelector('.reroll') && document.querySelector('.option')",
+  "timeout": 20000
+ },
+ {
+  "eval": "window.__log = []; window.__zero = performance.now(); window.__seg = '-'; window.__mark = (name) => window.__log.push(window.__seg + ' ' + ((performance.now() - window.__zero) / 1000).toFixed(2) + ' ' + name); window.__at = (seg) => { window.__seg = seg; window.__zero = performance.now(); window.__mark('點擊'); }; const watch = ['showVs', 'dealOpening', 'dealOppHand', 'replaceCards', 'cardsToHand', 'pickActive', 'startRound', 'rollDice', 'chooseReroll', 'flyIntoGrid', 'enterAction', 'generateCards', 'drawCard', 'playCard', 'startMyTurn', 'streak', 'burst']; for (const name of watch) { const f = window[name]; window[name] = function (...args) { window.__mark(name); return f.apply(this, args); }; } const once = (name, label) => { const f = window[name]; let first = true; window[name] = function (...args) { if (first) { first = false; window.__mark(label); setTimeout(() => { first = true; }, 1500); } return f.apply(this, args); }; }; once('swirl', 'swirl'); const sp = window.setPhase; window.setPhase = function (p) { window.__mark('setPhase ' + p); return sp.apply(this, arguments); }; const pb = window.phaseBar; window.phaseBar = function (t) { window.__mark('phaseBar ' + t); return pb.apply(this, arguments); }; const sb = window.showBanner; window.showBanner = function (side, id, skill) { window.__mark('banner ' + skill); return sb.apply(this, arguments); }; const bo = window.blackout; window.blackout = function () { window.__mark('blackout'); return bo.apply(this, arguments); }; new MutationObserver(() => window.__mark('reroll step ' + document.querySelector('.reroll').dataset.step)).observe(document.querySelector('.reroll'), { attributes: true, attributeFilter: ['data-step'] }); new MutationObserver(() => { if (document.querySelector('.defeat').classList.contains('is-full')) window.__mark('defeat full'); }).observe(document.querySelector('.defeat'), { attributes: true, attributeFilter: ['class'] }); 'ok'"
+ },
+ {
+  "until": "document.querySelector('.option') && !document.querySelector('.options').classList.contains('options--locked')",
+  "timeout": 20000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "eval": "window.__at('A 選項（影片 6.05）')"
+ },
+ {
+  "click": ".option[data-index='0']"
+ },
+ {
+  "until": "S.phase === 'mulligan' && !document.querySelector('.mulligan').classList.contains('is-dealing')",
+  "timeout": 30000
+ },
+ {
+  "wait": 600
+ },
+ {
+  "click": ".mulligan__cards .card[data-slot='1']"
+ },
+ {
+  "wait": 150
+ },
+ {
+  "click": ".mulligan__cards .card[data-slot='3']"
+ },
+ {
+  "wait": 150
+ },
+ {
+  "click": ".mulligan__cards .card[data-slot='4']"
+ },
+ {
+  "wait": 400
+ },
+ {
+  "eval": "window.__at('B 確定（影片 28.7）')"
+ },
+ {
+  "click": ".mulligan .pill"
+ },
+ {
+  "until": "S.phase === 'pick'",
+  "timeout": 20000
+ },
+ {
+  "wait": 1000
+ },
+ {
+  "click": ".field--own .card:nth-child(3)"
+ },
+ {
+  "wait": 800
+ },
+ {
+  "eval": "window.__at('C 出戰角色（影片 82.5）')"
+ },
+ {
+  "click": ".deploy-btn"
+ },
+ {
+  "until": "document.querySelector('.reroll').dataset.step === 'choose'",
+  "timeout": 20000
+ },
+ {
+  "wait": 500
+ },
+ {
+  "click": ".reroll__dice .die3d[data-index='4']"
+ },
+ {
+  "wait": 100
+ },
+ {
+  "click": ".reroll__dice .die3d[data-index='5']"
+ },
+ {
+  "wait": 100
+ },
+ {
+  "click": ".reroll__dice .die3d[data-index='6']"
+ },
+ {
+  "wait": 100
+ },
+ {
+  "click": ".reroll__dice .die3d[data-index='7']"
+ },
+ {
+  "wait": 300
+ },
+ {
+  "eval": "window.__at('D 重擲的確定（影片 90.3）')"
+ },
+ {
+  "click": ".reroll .pill"
+ },
+ {
+  "until": "document.querySelector('.tcg').classList.contains('is-my-turn')",
+  "timeout": 40000
+ },
+ {
+  "wait": 1500
+ },
+ {
+  "click": "[data-act=menu]"
+ },
+ {
+  "wait": 400
+ },
+ {
+  "click": "[data-act=surrender]"
+ },
+ {
+  "wait": 500
+ },
+ {
+  "eval": "window.__at('E 確認放棄（影片 110.7）')"
+ },
+ {
+  "click": "[data-act=yes]"
+ },
+ {
+  "until": "document.querySelector('.defeat').classList.contains('is-full')",
+  "timeout": 20000
+ },
+ {
+  "wait": 300
+ },
+ {
+  "eval": "window.__log.join(' | ')"
+ }
+]

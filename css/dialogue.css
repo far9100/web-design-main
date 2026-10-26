@@ -1,0 +1,361 @@
+/* ============================================================
+   二、對話欄
+   ============================================================ */
+/* 暗帶：上緣柔邊，中央最深，往左右兩側漸淡 */
+.dialogue__shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 841.25px;
+  bottom: 0;
+  background: linear-gradient(to bottom, rgba(24, 25, 27, 0), rgba(24, 25, 27, .6) 8px);
+  -webkit-mask-image: linear-gradient(to right, transparent 80px, #000 870px, #000 1050px, transparent 1840px);
+          mask-image: linear-gradient(to right, transparent 80px, #000 870px, #000 1050px, transparent 1840px);
+}
+
+/* 換人說話時，名字、台詞、分隔線和提示先一起消失（.is-out），空一下再換成新的淡入；
+   同一個人接著說就只換台詞，不淡出 */
+.dialogue__note,
+.dialogue__name,
+.dialogue__body,
+.dialogue__next { transition: opacity .1s linear; }
+
+.dialogue.is-out .dialogue__note,
+.dialogue.is-out .dialogue__name,
+.dialogue.is-out .dialogue__body,
+.dialogue.is-out .dialogue__next {
+  opacity: 0;
+  transition-duration: .05s;
+}
+
+/* 台詞一個字一個字出現：整句一開始就排好位置，還沒輪到的字是透明的（.ch），輪到了才浮現（.is-on）。
+   出字的速度在 timing.js 的 type */
+.ch { opacity: 0; }
+.ch.is-on { opacity: 1; transition: opacity .06s linear; }
+
+/* 文字外框：和遊戲一樣，把字往四個斜角各墊一份半透明的 --rim 顏色 */
+.dialogue__name,
+.dialogue__text {
+  text-shadow:
+     1.5px  1.5px .5px var(--rim), -1.5px  1.5px .5px var(--rim),
+     1.5px -1.5px .5px var(--rim), -1.5px -1.5px .5px var(--rim);
+}
+
+.dialogue__name {
+  --rim: rgba(64, 35, 0, .4);
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: 854px;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 33.5px;
+  color: var(--gold);
+}
+
+/* 台詞這一列整個置中；.dialogue__fit 的寬度跟著文字走，太長會自動換行、往下長 */
+.dialogue__body {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: 904.75px;
+  text-align: center;
+  font-size: 31px;
+  line-height: 43px;
+}
+
+.dialogue__fit {
+  position: relative;
+  display: inline-block;
+  vertical-align: top;
+  min-width: 260px;
+  max-width: 1400px;
+}
+
+.dialogue__text {
+  --rim: rgba(18, 14, 13, .3);
+  color: var(--text);
+}
+
+/* 分隔線：左右各比台詞寬約 24.6px；兩端的菱形大小固定，中間的線跟著伸縮 */
+.dialogue__divider {
+  position: absolute;
+  left: -24.525px;
+  top: -9.65px;
+  width: calc(100% + 49.25px);
+  height: 10px;
+  fill: rgba(230, 181, 0, .52);
+}
+
+.dialogue__divider line {
+  stroke: rgba(230, 181, 0, .52);
+  stroke-width: 2.3px;
+}
+
+/* 「點一下換下一句」的提示：菱形框不動，小三角上下移動。
+   幾張圖疊在同一個中心：菱形框、小三角，和點下去才看得到的光圈、亮菱形。
+   這一格本身沒有大小，只標出中心的位置 */
+.dialogue__next {
+  position: absolute;
+  left: 960px;
+  top: 1044px;
+  visibility: hidden;               /* 還沒出現時只是看不到，小三角照樣在動，所以每次出現時它的位置不一定相同 */
+  isolation: isolate;               /* 下面那兩張「把光疊加上去」的圖，只和這個提示自己的幾張圖疊加 */
+}
+
+/* 出現（.is-on）：0.136 秒淡入，同時從上面 12.6px 的地方滑下來（0.33 秒，越接近越慢） */
+.dialogue__next.is-on {
+  visibility: visible;
+  animation: next-fade .136s linear, next-drop .33s cubic-bezier(.215, .61, .355, 1);
+}
+
+@keyframes next-fade {
+  from { opacity: 0; }
+}
+
+@keyframes next-drop {
+  from { transform: translateY(-12.6px); }
+}
+
+.dialogue__frame,
+.dialogue__tip,
+.dialogue__lit,
+.spark__ring,
+.spark__flash {
+  position: absolute;
+  left: -32px;
+  top: -32px;
+  width: 64px;
+  height: 64px;
+}
+
+/* 光圈（.spark__ring）和亮菱形（.spark__flash）：點下去才看得到的金色特效，選項旁的 F 鍵提示（options.css）也用同一組 */
+.spark__ring {
+  left: -40px;
+  top: -40px;
+  width: 80px;
+  height: 80px;
+}
+
+.spark__flash {
+  left: -48px;
+  top: -48px;
+  width: 96px;
+  height: 96px;
+}
+
+.spark__ring,
+.spark__flash,
+.dialogue__lit { opacity: 0; }      /* 這三張平常看不到 */
+
+/* 光圈，和讓框亮起來的那一張（同一張框的圖再疊一次），都是「光」：
+   疊在別的圖上是把亮度加上去（越疊越亮、越黃），不是蓋過去 */
+.spark__ring,
+.dialogue__lit { mix-blend-mode: plus-lighter; }
+
+.dialogue__lit { transform: scale(.97); }   /* 比框小一點點：光疊加上去之後，亮的範圍才不會比遊戲的寬 */
+
+/* 小三角：上緣從菱形中心下面 0.52px 移到 6.47px 再回來，像正弦波那樣平順；一個來回的秒數在 timing.js 的 bounce.next */
+.dialogue__tip { animation: next-bob calc(var(--next-bounce, 1s) / 2) cubic-bezier(.37, 0, .63, 1) infinite alternate; }
+
+@keyframes next-bob {                /* 往下移動的距離 */
+  to { transform: translateY(5.95px); }
+}
+
+/* 點下去換句的那一瞬間（.is-burst）：金色的特效，全長 0.333 秒。
+   下面每一組都是照遊戲逐格量出來的，每 5% 是一格（1/60 秒）。
+     光圈    從菱形框裡面一路擴散到框外，一開始亮得發黃，到了外面慢慢淡掉
+     亮菱形  一片比框大一倍的金色菱形，邊縮小邊變實，縮到和框一樣大時最亮，再淡掉
+     框      整圈亮起來（同一張框的圖再疊一次），最後和亮菱形一起淡掉
+     小三角  從頭到尾都亮得發黃，照樣上下移動，最後一起淡掉
+   換人說話時，整個提示會跟著名字、台詞一起消失，這個特效只看得到開頭 */
+.dialogue__next.is-burst .spark__ring { animation: next-ring .3333s linear both; }
+.dialogue__next.is-burst .spark__flash { animation: next-flash .3333s linear both; }
+.dialogue__next.is-burst .dialogue__lit { animation: next-lit .3333s linear both; }
+.dialogue__next.is-burst .dialogue__frame { animation: next-out .3333s linear both; }
+
+.dialogue__next.is-burst .dialogue__tip {
+  animation: next-bob calc(var(--next-bounce, 1s) / 2) cubic-bezier(.37, 0, .63, 1) infinite alternate,
+             next-tip .3333s linear both;
+}
+
+@keyframes next-ring {
+  0%   { transform: scale(.315);  opacity: 1;    filter: brightness(1.15); }
+  5%   { transform: scale(.3525);                filter: brightness(1.25); }
+  10%  { transform: scale(.4125); }
+  15%  { transform: scale(.535); }
+  20%  { transform: scale(.655); }
+  25%  { transform: scale(.78); }
+  30%  { transform: scale(.885);                 filter: brightness(1.25); }
+  35%  { transform: scale(1.035); opacity: 1;    filter: brightness(1); }
+  40%  { transform: scale(1.15);  opacity: .79; }
+  45%  { transform: scale(1.23);  opacity: .65; }
+  50%  { transform: scale(1.26);  opacity: .56; }
+  55%  {                          opacity: .48; }
+  60%  {                          opacity: .39; }
+  65%  {                          opacity: .31; }
+  70%  {                          opacity: .25; }
+  75%  {                          opacity: .18; }
+  80%  {                          opacity: .12; }
+  85%  {                          opacity: .06; }
+  90%  {                          opacity: .02; }
+  95%  {                          opacity: 0; }
+  100% { transform: scale(1.26);  opacity: 0;    filter: brightness(1); }
+}
+
+@keyframes next-flash {
+  0%   { transform: scale(.97);   opacity: 0;    filter: blur(1.2px) brightness(1); }
+  5%   { transform: scale(.95);   opacity: .03; }
+  10%  { transform: scale(.92);   opacity: .13; }
+  15%  { transform: scale(.907);  opacity: .265; }
+  20%  { transform: scale(.835);  opacity: .46;  filter: blur(1.2px) brightness(1); }
+  25%  { transform: scale(.757);  opacity: .65; }
+  30%  { transform: scale(.68);   opacity: .8; }
+  35%  { transform: scale(.565);  opacity: 1;    filter: blur(.5px) brightness(1); }
+  40%  { transform: scale(.525);                 filter: blur(.25px) brightness(1.1); }
+  45%  { transform: scale(.5);                   filter: blur(0) brightness(1.27); }
+  50%  { transform: scale(.494); }
+  55%  { transform: scale(.49);                  filter: blur(0) brightness(1.27); }
+  60%  { transform: scale(.487);                 filter: blur(0) brightness(1.1); }
+  65%  { transform: scale(.485);  opacity: 1;    filter: blur(0) brightness(1); }
+  70%  {                          opacity: .8; }
+  75%  {                          opacity: .664; }
+  80%  {                          opacity: .43; }
+  85%  {                          opacity: .29; }
+  90%  {                          opacity: .12; }
+  95%  {                          opacity: .04; }
+  100% { transform: scale(.485);  opacity: 0;    filter: blur(0) brightness(1); }
+}
+
+@keyframes next-lit {
+  0%   { opacity: 0;   filter: brightness(1); }
+  5%   { opacity: .1; }
+  10%  { opacity: .35; }
+  15%  { opacity: .85; filter: brightness(1.2); }
+  20%, 40% { opacity: 1; }
+  45%, 60% { opacity: .7; }
+  65%  { opacity: 1;   filter: brightness(1.2); }
+  70%  { opacity: .5;  filter: brightness(1); }
+  75%, 100% { opacity: 0; }
+}
+
+@keyframes next-out {
+  0%, 75% { opacity: 1; }
+  80%  { opacity: .47; }
+  85%  { opacity: .17; }
+  90%  { opacity: .1; }
+  95%, 100% { opacity: 0; }
+}
+
+@keyframes next-tip {
+  0%   { opacity: 1;   filter: brightness(1); }
+  5%   {               filter: brightness(1.3); }
+  15%, 60% {           filter: brightness(1.7); }
+  65%  { opacity: 1;   filter: brightness(1.3); }
+  70%  { opacity: .8; }
+  75%  { opacity: .66; filter: brightness(1.12); }
+  80%  { opacity: .43; }
+  85%  { opacity: .29; }
+  90%  { opacity: .12; }
+  95%  { opacity: .04; }
+  100% { opacity: 0;   filter: brightness(1.1); }
+}
+
+/* ------------------------------------------------------------
+   羊皮紙樣式（dialogue.js 寫了「樣式：羊皮紙」之後的台詞，.stage 會帶 data-box="scroll"）
+   底框和名字橫幅是 images/scroll.png 一整張圖；文字改成靠左、深褐色、沒有外框。
+   名字後面有括號的小字時（.has-note），橫幅上方多一塊木牌 images/scroll-tab.png。
+   ------------------------------------------------------------ */
+.dialogue__scroll,
+.dialogue__tab,
+.dialogue__note,
+.dialogue__arrow { display: none; }
+
+.stage[data-box="scroll"] .dialogue__shade,
+.stage[data-box="scroll"] .dialogue__divider,
+.stage[data-box="scroll"] .dialogue__frame,
+.stage[data-box="scroll"] .dialogue__tip,
+.stage[data-box="scroll"] .dialogue__lit,
+.stage[data-box="scroll"] .dialogue__next .spark__ring,
+.stage[data-box="scroll"] .dialogue__next .spark__flash { display: none; }
+
+.stage[data-box="scroll"] .dialogue__scroll {
+  display: block;
+  position: absolute;
+  left: 238px;
+  top: 785px;
+  width: 1444px;
+  height: 265px;
+}
+
+.stage[data-box="scroll"] .has-note .dialogue__tab {
+  display: block;
+  position: absolute;
+  left: 294px;
+  top: 751px;
+  width: 229px;
+  height: 44px;
+}
+
+.stage[data-box="scroll"] .has-note .dialogue__note {      /* 木牌上的小字 */
+  display: block;
+  position: absolute;
+  left: 350px;
+  top: 760.5px;
+  font-size: 21.5px;
+  white-space: nowrap;
+  color: #e9e9e9;
+  text-shadow: 0 0 2px rgba(60, 38, 20, .8), 0 1px 1px rgba(60, 38, 20, .6);
+}
+
+.stage[data-box="scroll"] .dialogue__name {
+  left: 350.9px;
+  width: auto;
+  top: 804.35px;
+  text-align: left;
+  color: #675138;
+  text-shadow: none;
+}
+
+.stage[data-box="scroll"] .dialogue__body {
+  left: 350.5px;
+  width: 1240px;
+  top: 875.65px;
+  text-align: left;
+  font-size: 30px;
+  line-height: 36.75px;
+  text-spacing-trim: space-all;     /* 相鄰的全形標點（例如「。）」）不要自動擠在一起 */
+}
+
+.stage[data-box="scroll"] .dialogue__fit {
+  display: block;
+  min-width: 0;
+  max-width: none;
+}
+
+.stage[data-box="scroll"] .dialogue__text {
+  color: #605138;
+  text-shadow: none;
+}
+
+.stage[data-box="scroll"] .dialogue__next {                /* 提示改成底框右下角的褐色箭頭 */
+  left: 1617px;
+  top: 980px;
+  width: 36px;
+  height: 34px;
+}
+
+.stage[data-box="scroll"] .dialogue__next.is-on { animation: next-fade .1s linear; }   /* 只淡入，不滑下來 */
+
+.stage[data-box="scroll"] .dialogue__arrow {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: arrow-bob calc(var(--arrow-bounce, 1.4s) / 2) ease-in-out infinite alternate;   /* 速度在 timing.js 的 bounce.arrow */
+}
+
+@keyframes arrow-bob {               /* 箭頭小幅上下移動：往下移動的距離 */
+  to { transform: translateY(2.5px); }
+}
+
+.stage[data-box="scroll"] .options { bottom: 268.05px; }   /* 選項跟著這種對話欄的高度往上移 */

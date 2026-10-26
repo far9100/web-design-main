@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>桌上劇團</title>
+
+<!-- 字型：本機有 Noto Sans SC 粗體就直接用，沒有才從 Google Fonts 載入 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@700&display=swap">
+
+<!-- 樣式：照畫面上的區塊分成幾個檔案，順序不要調換（設定互相衝突時，後面的檔案會蓋過前面的） -->
+<link rel="stylesheet" href="css/base.css">      <!-- 設定（背景圖、色票）、舞台、畫面狀態 -->
+<link rel="stylesheet" href="css/dialogue.css">  <!-- 二、對話欄（含「換下一句」的提示、羊皮紙樣式） -->
+<link rel="stylesheet" href="css/options.css">   <!-- 三、選項 -->
+<link rel="stylesheet" href="css/menu.css">      <!-- 四、左上角選單、右上角圓鈕 -->
+<link rel="stylesheet" href="css/panels.css">    <!-- 五～七、面板：對話回顧、設定 -->
+<link rel="stylesheet" href="css/tcg/board.css">     <!-- 七聖召喚：牌桌和牌桌上固定位置的東西 -->
+<link rel="stylesheet" href="css/tcg/card.css">      <!-- 七聖召喚：卡片、徽章、骰子小圖示 -->
+<link rel="stylesheet" href="css/tcg/screens.css">   <!-- 七聖召喚：VS、初始手牌、擲骰、對局失敗 -->
+<link rel="stylesheet" href="css/tcg/panels.css">    <!-- 七聖召喚：說明面板、選單、確認框、橫幅 -->
+<link rel="stylesheet" href="css/tcg/fx.css">        <!-- 七聖召喚：3D 骰子、飛行、光效 -->
+<link rel="stylesheet" href="css/tcg/decks.css">     <!-- 七聖召喚：牌組列表、編輯牌組 -->
+<link rel="stylesheet" href="css/tcg/battle.css">    <!-- 七聖召喚：照規則打的對局（狀態、召喚物、跳字…） -->
+
+<script src="js/stage.js"></script>              <!-- 舞台縮放：要在畫面出現之前執行，所以放在這裡 -->
+<link rel="stylesheet" href="css/tcg/refinements.css">
+<link rel="stylesheet" href="css/tcg/full-match.css"> <!-- 七聖召喚：操作確認、支付面板、預覽、勝利頁、擊倒紅印（完整對局補齊） -->
+</head>
+
+<body>
+<main class="stage" data-view="hud">
+
+  <!-- 一、背景圖 -->
+  <div class="scene"></div>
+
+  <!-- 平常的介面：隱藏介面或開啟面板時，這一整層會淡出 -->
+  <div class="hud">
+
+    <!-- 二、對話欄：名字、台詞由 js/flow.js 依 dialogue.js 的內容填入 -->
+    <section class="dialogue" aria-label="對話" aria-live="polite">
+      <div class="dialogue__shade"></div>
+      <img class="dialogue__tab" src="images/scroll-tab.png" alt="">       <!-- 以下三項只有羊皮紙樣式會顯示 -->
+      <img class="dialogue__scroll" src="images/scroll.png" alt="">
+      <p class="dialogue__note"></p>
+      <p class="dialogue__name"></p>
+      <div class="dialogue__body">
+        <div class="dialogue__fit">
+          <svg class="dialogue__divider" aria-hidden="true">
+            <path d="M.5,5 2.4,2.45 4.3,5 2.4,7.55Z"/>
+            <path fill-rule="evenodd" d="M5.4,5 9.3,0 13.2,5 9.3,10Z M7.9,5 9.3,6.1 10.7,5 9.3,3.9Z"/>
+            <line x1="26.1" y1="5" x2="100%" y2="5" transform="translate(-12.9)"/>
+            <svg x="100%" overflow="visible">     <!-- 右端的菱形：以分隔線的右邊緣為原點往左畫 -->
+              <path fill-rule="evenodd" d="M-12.9,5 -9,0 -5.1,5 -9,10Z M-10.4,5 -9,6.1 -7.6,5 -9,3.9Z"/>
+              <path d="M-3.9,5 -2,2.45 -.1,5 -2,7.55Z"/>
+            </svg>
+          </svg>
+          <p class="dialogue__text"></p>
+        </div>
+      </div>
+      <div class="dialogue__next">
+        <img class="spark__flash" src="icons/spark-flash.svg" alt="">        <!-- 亮菱形：點下去換句時才看得到 -->
+        <img class="dialogue__tip" src="icons/next-arrow.svg" alt="">
+        <img class="dialogue__frame" src="icons/next-frame.svg" alt="">      <!-- 框疊在小三角上面 -->
+        <img class="spark__ring" src="icons/spark-ring.svg" alt="">          <!-- 光圈：點下去換句時才看得到 -->
+        <img class="dialogue__lit" src="icons/next-frame.svg" alt="">        <!-- 點下去時讓框亮起來：同一張框再疊一次 -->
+        <img class="dialogue__arrow" src="images/scroll-next.png" alt="">    <!-- 羊皮紙樣式用的箭頭 -->
+      </div>
+    </section>
+
+    <!-- 三、選項：這一句有選項時，js/flow.js 會用下面的樣板各做一個放進來 -->
+    <div class="options"></div>
+    <template id="option-template">
+      <button class="option" type="button">
+        <kbd class="key" aria-label="F 鍵">
+          <img class="key__scroll" src="icons/scroll.svg" alt="">
+          <img class="key__glyph" src="icons/key-f.svg" alt="">
+        </kbd>
+        <span class="option__pill">
+          <span class="option__spark">                                     <!-- 選定時 F 鍵提示旁的金色特效 -->
+            <img class="spark__flash" src="icons/spark-flash.svg" alt="">
+            <img class="spark__ring" src="icons/spark-ring.svg" alt="">
+          </span>
+          <span class="option__back"><span class="option__line"></span></span>
+          <img class="option__icon" src="icons/bubble.svg" alt="">
+          <span class="option__text"></span>
+        </span>
+      </button>
+    </template>
+
+    <!-- 四、左上角選單 -->
+    <nav class="menu" aria-label="對話選單">
+      <button class="auto" type="button" aria-pressed="false">
+        <span class="auto__disc">
+          <span class="auto__ring"></span>
+          <img class="auto__icon when-on" src="icons/pause.svg" alt="">
+          <img class="auto__icon when-off" src="icons/play.svg" alt="">
+        </span>
+        <span class="auto__label"><span class="when-on">播放中</span><span class="when-off">自動</span></span>
+      </button>
+
+      <button class="round" type="button" data-go="review" aria-label="對話回顧">
+        <img src="icons/list.svg" alt="">
+      </button>
+
+      <button class="round" type="button" data-go="clean" aria-label="隱藏介面">
+        <img src="icons/eye.svg" alt="">
+      </button>
+
+      <button class="round" type="button" data-go="settings" aria-label="聲音設定">
+        <img src="icons/speaker.svg" alt="">
+      </button>
+    </nav>
+
+    <!-- 右上角圓鈕（文件加放大鏡）：目前只有外觀和滑鼠移上去的放大，按下去的效果之後再做 -->
+    <button class="round corner" type="button" aria-label="右上角按鈕">
+      <img src="icons/doc-search.svg" alt="">
+    </button>
+
+    <!-- 右上角的牌組名稱：劇本寫了「牌組：」時取代上面的圓鈕 -->
+    <p class="deck-name"></p>
+
+  </div>
+
+  <!-- ============================================================
+       七聖召喚的對局：由 js/tcg/phases.js 依 tcg-data.js 的內容填入、切換畫面。
+       每樣東西都有 .part 和 data-part，phases.js 依目前的畫面決定哪些要顯示
+       ============================================================ -->
+  <section class="tcg" aria-label="七聖召喚">
+    <div class="board part" data-part="board"></div>
+    <div class="board__glow"></div>                    <!-- 輪到我方時，絨布邊緣亮一圈 -->
+
+    <!-- 上方：對方手牌 -->
+    <div class="opp-hand part" data-part="oppHand"></div>
+
+    <!-- 左側：名牌、牌堆、雙方的骰子數、回合鈕 -->
+    <div class="plate plate--opp part" data-part="plates"></div>
+    <div class="plate plate--own part" data-part="plates"></div>
+    <div class="deck deck--opp part" data-part="decks"><div class="deck__top"></div></div>
+    <div class="deck deck--own part" data-part="decks"><div class="deck__top"></div></div>
+    <span class="dice-count dice-count--opp part" data-part="counts"></span>
+    <span class="dice-count dice-count--own part" data-part="counts"></span>
+    <button class="turn-btn part" type="button" data-part="turnBtn" aria-label="宣布回合結束"></button>
+
+    <!-- 右側：我方的骰子 -->
+    <div class="dice-rail part" data-part="rail">
+      <span class="dice-rail__count"></span>
+      <ol class="dice-rail__list"></ol>
+    </div>
+
+    <!-- 場上：雙方角色、支援（左邊）、召喚物（右邊）、出戰狀態（出戰角色下方，對方是上方） -->
+    <div class="field field--opp part" data-part="fields"></div>
+    <div class="field field--own part" data-part="fields"></div>
+    <div class="status-zone part" data-part="fields"></div>
+    <div class="supports--opp part" data-part="fields"></div>
+    <div class="summons summons--own part" data-part="fields"></div>
+    <div class="summons summons--opp part" data-part="fields"></div>
+    <div class="combat combat--own part" data-part="fields"></div>
+    <div class="combat combat--opp part" data-part="fields"></div>
+
+    <!-- 手牌、右下角的技能鈕和出戰角色鈕 -->
+    <div class="hand part" data-part="hand"></div>
+    <div class="skills part" data-part="skills"></div>
+    <button class="deploy-btn part" type="button" data-part="deploy" aria-disabled="true">
+      <span class="deploy-btn__label">出戰角色</span>
+      <span class="deploy-btn__disc"><img src="icons/tcg/deploy.svg" alt=""></span>
+    </button>
+    <!-- 點了後臺角色才出現：切換到那位角色，下面是要花幾顆骰子 -->
+    <button class="switch-btn part" type="button" data-part="skills" aria-label="切換角色">
+      <span class="switch-btn__disc">切換<br>角色</span>
+      <span class="switch-btn__cost"></span>
+    </button>
+
+    <!-- 初始手牌、重擲骰子時讓整張牌桌（連同上面的東西）變暗的一層 -->
+    <div class="board__dim part" data-part="dim"></div>
+
+    <!-- 右上角：我方先手、隱藏、牌局紀錄、選單 -->
+    <div class="tcg-corner">
+      <div class="first-tag part" data-part="firstTag"><img src="icons/tcg/star4.svg" alt=""><span></span></div>
+      <button class="round tcg-round part" type="button" data-part="peek" data-act="peek" aria-label="隱藏介面"><img src="icons/eye.svg" alt=""></button>
+      <button class="round tcg-round part" type="button" data-part="log" data-act="log" aria-label="牌局紀錄"><img src="icons/tcg/clock.svg" alt=""></button>
+      <button class="round tcg-round tcg-round--big part" type="button" data-part="menu" data-act="menu" aria-label="選單"><img src="icons/tcg/gear.svg" alt=""></button>
+    </div>
+
+    <!-- 初始手牌 -->
+    <div class="screen mulligan part" data-part="mulligan">
+      <h2 class="screen__title">初始手牌</h2>
+      <p class="screen__sub">請選擇要替換的手牌</p>
+      <div class="mulligan__cards"></div>
+      <button class="pill" type="button"><span class="pill__icon"></span><span class="pill__text">確定</span></button>
+    </div>
+
+    <!-- 擲骰：聚光燈下滾動的骰子 -->
+    <div class="dice-stage part" data-part="diceStage"></div>
+
+    <!-- 重擲骰子／擲骰結果：data-step 是 choose（選要重擲的）或 result（結果） -->
+    <div class="screen reroll part" data-part="reroll" data-step="choose">
+      <h2 class="screen__title">重擲骰子</h2>
+      <p class="screen__sub">請選擇要重擲的骰子</p>
+      <div class="reroll__dice"></div>
+      <p class="reroll__msg">擲骰結束，即將進入行動階段</p>
+      <button class="pill" type="button"><span class="pill__icon"></span><span class="pill__text">確定</span></button>
+    </div>
+
+    <!-- 挑選：技能要玩家從幾張牌裡選一張時 -->
+    <div class="screen pick-screen part is-off" data-part="pickScreen">
+      <h2 class="screen__title">挑選卡牌</h2>
+      <p class="screen__sub pick-screen__sub">請選擇一張卡牌</p>
+      <div class="pick-screen__detail"></div>          <!-- 左邊：選到（或滑鼠移上去）的那張牌的說明、規則解釋 -->
+      <div class="pick-screen__cards"></div>
+      <button class="pick-screen__back" type="button" hidden>‹ 其他選項</button>
+      <button class="pill pick-screen__ok" type="button" aria-disabled="true"><span class="pill__icon"></span><span class="pill__text">確定</span></button>
+    </div>
+
+    <!-- 說明面板：卡牌說明、角色詳情（含規則解釋） -->
+    <div class="tip-slot"></div>
+    <div class="char-detail part is-off" data-part="detail"></div>
+
+    <!-- 橫幅：回合開始、畫面中間的橫條、雙方的被動技能 -->
+    <div class="turn-banner part is-off" data-part="turnBanner">
+      <img class="turn-banner__icon" src="icons/tcg/turn-cards.svg" alt="">
+      <p class="turn-banner__title"></p>
+      <div class="turn-banner__line"></div>
+      <p class="turn-banner__sub"></p>
+    </div>
+    <p class="phase-bar"></p>
+    <div class="skill-banner skill-banner--own"></div>
+    <div class="skill-banner skill-banner--opp"></div>
+
+    <!-- 牌局紀錄：右上角的時鐘鈕開啟 -->
+    <section class="game-log part is-off" data-part="gameLog" aria-label="牌局紀錄">
+      <h2 class="game-log__title">牌局紀錄</h2>
+      <button class="round game-log__close" type="button" data-act="logClose" aria-label="關閉"><img src="icons/tcg/close.svg" alt=""></button>
+      <ol class="game-log__list"></ol>
+    </section>
+
+    <!-- 右上角的選單、放棄對局的確認框 -->
+    <nav class="tcg-menu part is-off" data-part="tcgMenu" aria-label="對局選單">
+      <button type="button" data-act="goal">挑戰目標</button>
+      <button type="button" data-act="rules">查看規則書</button>
+      <button type="button" data-act="settings">設定</button>
+      <button type="button" data-act="surrender">放棄對局</button>
+    </nav>
+    <div class="confirm part is-off" data-part="confirm" role="dialog" aria-label="放棄對局">
+      <div class="confirm__box">
+        <img class="confirm__frame" src="icons/tcg/confirm-frame.svg" alt="">   <!-- 飾線、飾角、中間的紋章 -->
+        <p class="confirm__title">放棄對局</p>
+        <p class="confirm__text">確定要放棄目前對局嗎？</p>
+        <button class="confirm__btn confirm__btn--no" type="button" data-act="cancel"><span>取消</span></button>
+        <button class="confirm__btn confirm__btn--yes" type="button" data-act="yes"><span>確認</span></button>
+      </div>
+    </div>
+
+    <!-- 對局失敗 -->
+    <div class="defeat part is-off" data-part="defeat">
+      <h2 class="defeat__title">對局失敗</h2>
+      <ul class="defeat__tips"></ul>
+      <p class="defeat__count"></p>
+      <button class="pill pill--quit" type="button" data-act="quit"><span class="pill__icon"><img src="icons/tcg/quit.svg" alt=""></span><span class="pill__text">退出挑戰</span></button>
+      <button class="pill pill--retry" type="button" data-act="retry"><span class="pill__icon"><img src="icons/tcg/retry.svg" alt=""></span><span class="pill__text">再次挑戰</span></button>
+    </div>
+
+    <!-- 對局勝利：挑戰名稱、挑戰目標（實際結果判定）、獎勵；「詳情」切換目標／獎勵 -->
+    <div class="victory part is-off" data-part="victory">
+      <h2 class="victory__title">對局勝利</h2>
+      <p class="victory__sub"></p>
+      <div class="victory__bar">
+        <span class="victory__count"></span>
+        <button class="victory__toggle" type="button" data-act="victoryToggle"><span>詳情</span><i></i></button>
+      </div>
+      <ul class="victory__goals"></ul>
+      <div class="victory__rewards">
+        <p class="victory__rewards-title">挑戰獎勵</p>
+        <div class="victory__reward-list"></div>
+        <p class="victory__note"></p>
+      </div>
+      <p class="victory__countdown"></p>
+      <button class="pill pill--quit" type="button" data-act="victoryQuit"><span class="pill__icon"><img src="icons/tcg/quit.svg" alt=""></span><span class="pill__text">退出挑戰</span></button>
+      <button class="pill pill--retry" type="button" data-act="victoryRetry"><span class="pill__icon"><img src="icons/tcg/retry.svg" alt=""></span><span class="pill__text">再次挑戰</span></button>
+    </div>
+
+    <!-- 操作確認（01:27、04:26）：左邊固定的說明欄（技能說明、陣營出戰狀態、預計結果）、右邊的骰子抽屜和確認圓鈕、
+         中間的說明條、右上角的 ×（取消）。整層不擋點擊，只有裡面的東西可以點 -->
+    <div class="draft part is-off" data-part="draft" role="dialog" aria-label="確認操作">
+      <section class="draft__info">
+        <div class="draft__head"></div>
+        <div class="draft__status"></div>
+        <ul class="draft__preview"></ul>
+      </section>
+      <p class="draft__hint" hidden></p>
+      <div class="draft__drawer">
+        <p class="draft__need"></p>
+        <ol class="draft__dice"></ol>
+        <p class="draft__note"></p>
+        <button class="draft__tune" type="button" data-draft="tune" hidden>元素調和</button>
+      </div>
+      <button class="draft__go" type="button" data-draft="ok">
+        <span class="draft__go-disc"></span>
+        <span class="draft__go-label">確認</span>
+        <span class="draft__go-cost"></span>
+      </button>
+      <button class="draft__close" type="button" data-draft="cancel" aria-label="取消">×</button>
+    </div>
+
+    <!-- 等待對方：對方選出戰角色、挑選時 -->
+    <p class="wait-tip"></p>
+
+    <!-- VS 載入 -->
+    <div class="vs part" data-part="vs">
+      <div class="vs__plate vs__plate--own"></div>
+      <div class="vs__plate vs__plate--opp"></div>
+      <div class="vs__cards"></div>
+      <p class="vs__word">VS</p>
+      <p class="vs__tip-title">七聖召喚</p>
+      <p class="vs__tip"></p>
+      <div class="vs__progress"></div>
+    </div>
+
+    <div class="fly-layer"></div>
+    <canvas class="fx" width="1920" height="1080"></canvas>
+    <div class="blackout part is-off" data-part="blackout"></div>
+    <!-- 退出挑戰時的白色載入畫面（07:04） -->
+    <div class="loading part is-off" data-part="loading">
+      <img class="loading__emblem" src="icons/tcg/loading-emblem.svg" alt="">
+      <p class="loading__title">七聖召喚</p>
+      <p class="loading__tip"></p>
+      <div class="loading__line"><span class="loading__icons"></span></div>
+      <p class="loading__uid"></p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       七聖召喚的牌組：對話選「先調整一下牌組…」（dialogue.js 的「選項（牌組）」）打開。
+       牌組列表、編輯牌組的內容由 js/tcg/decks.js 依 tcg-decks.js 填入
+       ============================================================ -->
+  <section class="decks" aria-label="牌組">
+
+    <!-- 牌組列表 -->
+    <div class="deck-screen deck-list">
+      <div class="deck-title"><img src="icons/tcg/deck-title.svg" alt=""><h2>牌組列表</h2></div>
+      <div class="deck-list__track"><div class="deck-list__row"></div></div>
+      <button class="deck-round deck-round--new" type="button" data-act="new" aria-label="新增牌組"><img src="icons/tcg/deck-new.svg" alt=""></button>
+      <button class="deck-round deck-round--help" type="button" data-act="help" aria-label="說明"><img src="icons/tcg/deck-help.svg" alt=""></button>
+      <button class="deck-round deck-round--big deck-round--close" type="button" data-act="close" aria-label="關閉"><img src="icons/tcg/close.svg" alt=""></button>
+      <p class="deck-list__hint"><img src="icons/tcg/deck-mouse.svg" alt="">長按牌組排序</p>
+      <button class="pill pill--deck pill--edit" type="button" data-act="edit"><span class="pill__icon"><img src="icons/tcg/deck-gear.svg" alt=""></span><span class="pill__text">編輯牌組</span></button>
+      <button class="pill pill--deck pill--choose" type="button" data-act="choose"><span class="pill__icon"></span><span class="pill__text">選擇</span></button>
+    </div>
+
+    <!-- 編輯牌組：data-tab 是目前的分頁（chars 角色牌、actions 行動牌） -->
+    <div class="deck-screen deck-edit" data-tab="chars">
+      <img class="deck-edit__frame" src="icons/tcg/deck-editor.svg" alt="">
+      <div class="deck-title">
+        <img src="icons/tcg/deck-title.svg" alt=""><h2 class="deck-edit__name"></h2>
+        <button class="deck-edit__rename" type="button" data-act="rename" aria-label="更改牌組名稱"><img src="icons/tcg/deck-rename.svg" alt=""></button>
+      </div>
+      <kbd class="deck-key deck-key--q">Q</kbd>
+      <button class="deck-tab deck-tab--chars" type="button" data-tab="chars" aria-label="角色牌"><img class="on" src="icons/tcg/tab-chars-on.svg" alt=""><img class="off" src="icons/tcg/tab-chars-off.svg" alt=""></button>
+      <button class="deck-tab deck-tab--actions" type="button" data-tab="actions" aria-label="行動牌"><img class="on" src="icons/tcg/tab-actions-on.svg" alt=""><img class="off" src="icons/tcg/tab-actions-off.svg" alt=""><span class="deck-tab__warn">!</span></button>
+      <kbd class="deck-key deck-key--e">E</kbd>
+      <span class="deck-tabs__line"></span>
+      <span class="deck-count deck-count--chars"><img src="icons/tcg/tab-chars-off.svg" alt=""><b></b></span>
+      <span class="deck-count deck-count--actions"><img src="icons/tcg/tab-actions-off.svg" alt=""><b></b></span>
+      <button class="deck-round deck-round--more" type="button" data-act="more" aria-label="更多"><img src="icons/tcg/deck-more.svg" alt=""></button>
+      <button class="deck-round deck-round--big deck-round--close" type="button" data-act="close" aria-label="關閉"><img src="icons/tcg/close.svg" alt=""></button>
+
+      <!-- 角色牌分頁：三個頭像；行動牌分頁：牌組裡的行動牌 -->
+      <div class="deck-slots"></div>
+      <p class="deck-look">更改牌組外觀</p>
+      <button class="deck-round deck-round--small deck-round--look" type="button" data-act="look" aria-label="更改牌組外觀"><img src="icons/tcg/deck-look.svg" alt=""></button>
+      <div class="deck-acts"><div class="deck-acts__row"></div></div>
+      <p class="deck-warn">包含無法出戰的卡牌</p>
+
+      <!-- 下面那一排：可以放進牌組的卡；拖著卡的時候中間出現提示 -->
+      <div class="deck-hint"><img src="icons/tcg/deck-hint-up.svg" alt=""><div class="deck-hint__band">向上拖動卡牌以加入牌組</div></div>
+      <div class="deck-pool"><div class="deck-pool__row"></div></div>
+      <button class="pill pill--filter" type="button" data-act="filter"><span class="pill__icon"><img src="icons/tcg/deck-filter.svg" alt=""></span><span class="pill__text">篩選</span></button>
+      <button class="pill pill--save" type="button" data-act="save"><span class="pill__icon"></span><span class="pill__text">保存</span><kbd class="pill__key">F</kbd></button>
+      <div class="deck-drag"></div>
+    </div>
+
+    <!-- 牌組未達出戰要求：編輯牌組按關閉或保存，而牌組不能出戰時 -->
+    <div class="confirm deck-confirm" role="dialog" aria-label="牌組未達出戰要求">
+      <div class="confirm__box">
+        <img class="confirm__frame" src="icons/tcg/confirm-frame.svg" alt="">
+        <p class="confirm__title">牌組未達出戰要求</p>
+        <button class="deck-confirm__close" type="button" data-act="stay" aria-label="繼續編輯"><img src="icons/tcg/deck-close-grey.svg" alt=""></button>
+        <p class="confirm__text">目前牌組未滿足出戰要求，是否保存？<span class="deck-confirm__why"></span></p>
+        <button class="confirm__btn confirm__btn--no" type="button" data-act="discard"><span>放棄修改</span></button>
+        <button class="confirm__btn confirm__btn--yes" type="button" data-act="keep"><span>保存修改</span></button>
+      </div>
+    </div>
+  </section>
+
+  <p class="uid"></p>
+
+  <!-- 對話回顧：清單鈕開啟，內容由 js/ui.js 填入 -->
+  <section class="panel review" aria-label="對話回顧">
+    <img class="panel__icon" src="icons/review.svg" alt="">
+    <h2 class="panel__title">對話回顧</h2>
+    <button class="panel__close" type="button" data-go="hud" aria-label="關閉">
+      <img src="icons/close-tan.svg" alt="">
+    </button>
+    <img class="panel__rule" src="icons/rule.svg" alt="">
+    <ol class="review__list"></ol>
+  </section>
+
+  <!-- 設定 / 聲音：喇叭鈕開啟 -->
+  <section class="panel settings" aria-label="聲音設定">
+    <img class="panel__icon" src="icons/gear.svg" alt="">
+    <h2 class="panel__title">設定<span>/</span>聲音</h2>
+    <button class="panel__close panel__close--round" type="button" data-go="hud" aria-label="關閉">
+      <img src="icons/close-dark.svg" alt="">
+    </button>
+    <img class="panel__rule" src="icons/rule.svg" alt="">
+
+    <div class="settings__tab">
+      <img src="icons/tab.svg" width="30" height="30" alt="">
+      <span>聲音</span>
+    </div>
+
+    <!-- 音量圖示的音波數由 js/ui.js 依數值換成 volume-0／1／2.svg -->
+    <div class="settings__body">
+      <h3 class="settings__heading">主音量</h3>
+      <div class="volume">
+        <span class="volume__label">音量</span>
+        <img class="volume__icon" src="icons/volume-1.svg" alt="">
+        <output class="volume__value"></output>
+        <span class="volume__slider"><input type="range" min="0" max="10" value="2" aria-label="音量"></span>
+      </div>
+
+      <h3 class="settings__heading">音量平衡</h3>
+      <div class="volume">
+        <span class="volume__label">音樂音量</span>
+        <img class="volume__icon" src="icons/volume-2.svg" alt="">
+        <output class="volume__value"></output>
+        <span class="volume__slider"><input type="range" min="0" max="10" value="10" aria-label="音樂音量"></span>
+      </div>
+      <div class="volume">
+        <span class="volume__label">語音音量</span>
+        <img class="volume__icon" src="icons/volume-2.svg" alt="">
+        <output class="volume__value"></output>
+        <span class="volume__slider"><input type="range" min="0" max="10" value="10" aria-label="語音音量"></span>
+      </div>
+      <div class="volume">
+        <span class="volume__label">音效音量</span>
+        <img class="volume__icon" src="icons/volume-2.svg" alt="">
+        <output class="volume__value"></output>
+        <span class="volume__slider"><input type="range" min="0" max="10" value="10" aria-label="音效音量"></span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- 程式：直接雙擊打開網頁時，瀏覽器不允許用 import 載入其他程式檔，所以拆成幾個一般的 script。
+     後面的檔案會用到前面的檔案定義的東西，順序不要調換 -->
+<script src="dialogue.js"></script>          <!-- 對話內容：要改台詞請編輯這個檔案 -->
+<script src="timing.js"></script>            <!-- 換句時間：要調整每句停多久請編輯這個檔案 -->
+<script src="js/parse.js"></script>          <!-- 讀劇本、全形標點排字 -->
+<script src="js/timing-setup.js"></script>   <!-- 檢查 timing.js，有問題的部分改用預設值 -->
+<script src="js/flow.js"></script>           <!-- 出字、換句、選項 -->
+<script src="tcg-data.js"></script>          <!-- 七聖召喚的內容：要改角色、手牌、對局流程請編輯這個檔案 -->
+<script src="effects/effects.js"></script>   <!-- 卡片（照 card-main）：特效登記處 EFFECTS、工具 FX -->
+<script src="effects/sparkles.js"></script>  <!-- 卡片：一閃一閃的星芒（gen: 'sparkles'） -->
+<script src="effects/frame.js"></script>     <!-- 卡片：卡框（effects/frames/）和隨角度打光 -->
+<script src="js/tcg/render.js"></script>     <!-- 七聖召喚：做出卡片、徽章、說明面板 -->
+<script src="js/tcg/card-art.js"></script>   <!-- 七聖召喚：卡圖和卡框（art/ 底下每張卡的 card.js） -->
+<script src="js/tcg/fx.js"></script>         <!-- 七聖召喚：等待、飛行動畫、光效 -->
+<script src="js/tcg/dice.js"></script>       <!-- 七聖召喚：3D 骰子（1～6 點） -->
+<script src="js/tcg/engine.js"></script>     <!-- 七聖召喚：規則引擎（角色的技能在 js/tcg/chars/，打開對局時才載入） -->
+<script src="js/tcg/action-cards.js"></script> <!-- 七聖召喚：行動牌的規則 -->
+<script src="js/tcg/ai.js"></script>         <!-- 七聖召喚：對手的 AI -->
+<script src="js/tcg/phases.js"></script>     <!-- 七聖召喚：對局的流程和各個畫面 -->
+<script src="js/tcg/battle.js"></script>     <!-- 七聖召喚：照規則打一局的畫面和操作 -->
+<script src="js/tcg/attack-fx.js"></script>  <!-- 七聖召喚：攻擊（八種元素的投射物、命中、邊框）、角色效果發動的金光 -->
+<script src="card-index.js"></script>        <!-- 所有角色牌的清單（reference/make-card-index.py 產生） -->
+<script src="tcg-decks.js"></script>         <!-- 七聖召喚的牌組：要改牌組請編輯這個檔案 -->
+<script src="js/tcg/content.js"></script>
+<script src="js/tcg/decks.js"></script>      <!-- 七聖召喚：牌組列表、編輯牌組 -->
+<script src="js/ui.js"></script>             <!-- 切換畫面、對話回顧、滑鼠和按鍵、音量；最後開場 -->
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!-- 「編輯牌組」鈕前面的圖示：黑色圓底上的黃色齒輪（中間的洞畫成黑色） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26">
+  <g fill="#f6d23c">
+    <circle cx="13" cy="13" r="7.6"/>
+    <circle cx="13" cy="4.6" r="3.6"/>
+    <circle cx="20.3" cy="8.8" r="3.6"/>
+    <circle cx="20.3" cy="17.2" r="3.6"/>
+    <circle cx="13" cy="21.4" r="3.6"/>
+    <circle cx="5.7" cy="17.2" r="3.6"/>
+    <circle cx="5.7" cy="8.8" r="3.6"/>
+  </g>
+  <circle cx="13" cy="13" r="3.4" fill="#262626"/>
+</svg>

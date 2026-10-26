@@ -1,0 +1,13 @@
+<!-- 設定面板左側「聲音」分頁前面的菱形 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="-15 -15 30 30">
+  <defs>
+    <linearGradient id="tab-shade" gradientUnits="userSpaceOnUse" x1="-10" y1="0" x2="1.7" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".3"/>
+    </linearGradient>
+    <clipPath id="tab-left"><rect x="-15" y="-15" width="16.7" height="30"/></clipPath>
+  </defs>
+  <path fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="2.5" d="M0,-12.9 12.9,0 0,12.9 -12.9,0Z"/>
+  <path fill="url(#tab-shade)" clip-path="url(#tab-left)" d="M0,-10 10,0 0,10 -10,0Z"/>
+  <path fill="#f2ebdf" d="M1.7,-7.3 9,0 1.7,7.3Z"/>
+</svg>

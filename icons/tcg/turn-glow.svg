@@ -1,0 +1,25 @@
+<!-- 回合鈕下面發光的弧（沿著外框的下緣，中間粗、兩端細）和往下的尖角（一顆四角星，下面那一角拉得很長）。
+     輪到我方時才有（影片 104.5 秒起）。座標和 hourglass.svg 一樣以鈕的中心為原點，這張圖是 y 20–90 那一段 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="70" viewBox="-70 20 140 70">
+  <defs>
+    <filter id="glow" x="-30%" y="-40%" width="160%" height="180%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="b"/>
+      <feFlood flood-color="#f39a5a" flood-opacity=".85"/>
+      <feComposite in2="b" operator="in" result="g"/>
+      <feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <linearGradient id="arc" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe9a0"/>
+      <stop offset="1" stop-color="#fff8d8"/>
+    </linearGradient>
+    <linearGradient id="spike" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffbe6"/>
+      <stop offset=".6" stop-color="#fff2c4"/>
+      <stop offset="1" stop-color="#fff2c4" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g filter="url(#glow)">
+    <path d="M50.0,35.0 A61,61 0 0 1 -50.0,35.0 Q-28.5,49.4 0,53 Q28.5,49.4 50.0,35.0Z" fill="url(#arc)"/>
+    <path d="M0,43 Q1.6,50.4 8,52 Q1.6,53.6 0.9,60 L0,80 L-0.9,60 Q-1.6,53.6 -8,52 Q-1.6,50.4 0,43Z" fill="url(#spike)"/>
+  </g>
+</svg>

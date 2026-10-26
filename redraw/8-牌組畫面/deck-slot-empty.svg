@@ -1,0 +1,7 @@
+<!-- 編輯牌組：沒有角色的位置，圓圈裡的兩張卡（後面一張斜放的暗卡、前面一張有四芒星的卡） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="110" height="110" viewBox="0 0 110 110">
+  <rect x="23" y="27" width="38" height="56" rx="4" fill="#3c4160" transform="rotate(-14 42 55)"/>
+  <rect x="45" y="25" width="42" height="60" rx="4.5" fill="#5c6187" stroke="#262a3e" stroke-width="2"/>
+  <rect x="50" y="30" width="32" height="50" rx="2.5" fill="none" stroke="#7a80a8" stroke-width="1.6"/>
+  <path d="M66,41 C67.4,51 68.6,52.6 76,55 C68.6,57.4 67.4,59 66,69 C64.6,59 63.4,57.4 56,55 C63.4,52.6 64.6,51 66,41Z" fill="#23263a"/>
+</svg>

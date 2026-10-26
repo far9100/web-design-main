@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+  <!-- 對局勝利頁的角落裝飾（照錄影 06:56–07:03 重建）：左下坐著的貓剪影和浪花，右下一張斜放的牌和緞帶金線。
+       半透明的暖色，疊在模糊的牌桌上面；文字、按鈕另外一層 -->
+  <defs>
+    <linearGradient id="wave" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9a35c" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#8a5a26" stop-opacity=".7"/>
+    </linearGradient>
+    <linearGradient id="cat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2b273" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#b98244" stop-opacity=".6"/>
+    </linearGradient>
+  </defs>
+  <!-- 左下：浪花 -->
+  <path d="M0 960 C120 900 230 990 330 930 C390 895 430 940 470 980 C520 1030 600 1020 660 1080 L0 1080 Z" fill="url(#wave)"/>
+  <path d="M0 1010 C140 960 260 1040 380 990 C460 960 520 1010 560 1080 L0 1080 Z" fill="#6e4219" fill-opacity=".45"/>
+  <path d="M280 960 C300 920 350 925 352 955 C354 980 320 990 306 972" fill="none" stroke="#f0c98a" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>
+  <!-- 左下：坐著的貓（背影） -->
+  <path d="M168 960 C150 930 150 890 168 868 L162 842 L184 858 C196 853 212 853 224 858 L246 842 L240 868 C258 890 258 930 240 960 C266 975 270 1010 250 1030 L160 1030 C140 1010 144 975 168 960 Z" fill="url(#cat)"/>
+  <path d="M250 1022 C290 1030 312 1005 300 985" fill="none" stroke="#e2b273" stroke-opacity=".55" stroke-width="12" stroke-linecap="round"/>
+  <!-- 右下：浪花和斜放的牌 -->
+  <path d="M1920 900 C1820 880 1760 960 1660 950 C1560 940 1500 1000 1400 1010 C1340 1016 1300 1050 1270 1080 L1920 1080 Z" fill="url(#wave)"/>
+  <g transform="translate(1660 900) rotate(-18)" fill="none" stroke="#e8bf7d" stroke-opacity=".6" stroke-width="6">
+    <rect x="-70" y="-110" width="140" height="200" rx="10" fill="#a87436" fill-opacity=".35"/>
+    <path d="M-70 -110 L0 -20 L70 -110"/>
+    <path d="M-45 60 L0 20 L45 60"/>
+  </g>
+  <path d="M1500 1040 C1560 980 1650 1010 1720 960 C1780 918 1830 930 1880 900" fill="none" stroke="#f0c98a" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"/>
+  <path d="M1540 1070 C1620 1020 1700 1050 1780 1000" fill="none" stroke="#f0c98a" stroke-opacity=".35" stroke-width="4" stroke-linecap="round"/>
+</svg>

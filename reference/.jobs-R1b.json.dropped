@@ -1,0 +1,13 @@
+[
+ {
+  "card": "characters/愛諾",
+  "layer": "speaker",
+  "images": [
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/愛諾\\src\\speaker_repair_in.png",
+   "C:\\Users\\fartw\\Desktop\\web-design-main\\reference\\..\\images\\cards\\characters/愛諾\\base.png"
+  ],
+  "d": "愛諾_speaker_repair.png",
+  "file": "speaker_key.png",
+  "p": "第一張圖是從第二張圖拆出來的一層（純色背景上的東西），但有地方和第二張圖不一樣：音箱機器的形狀、角度和大小和第二張圖不一樣（第二張是她坐著的方形音箱，正面有黃色像素字）。請以第二張圖為準重新繪製第一張：第一張裡的東西的形狀、顏色、細節、位置、大小都要和第二張圖一樣，其他地方維持純色 #0000FF 藍色。不要陰影、不要棋盤格、不要邊框、不要裁切，輸出直式圖片。"
+ }
+]

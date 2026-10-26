@@ -1,0 +1,322 @@
+/* ============================================================
+   七聖召喚：3D 骰子、飛來飛去的卡、光效（粒子畫在 canvas 上，見 js/tcg/fx.js）
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   3D 骰子：正方體，六個面由 js/tcg/dice.js 貼上 images/dice/ 的圖、轉到各自的位置
+   ------------------------------------------------------------ */
+.die3d {
+  --size: 120px;
+  --round: 10%;                     /* 稜角的圓弧（和 dice.js 物理的 round 一樣） */
+  --die-body: #e6d9bc;              /* 骰子的「肉」：從圓角的縫看進去的顏色，換了骰面的圖就改成和圖的邊緣差不多的顏色 */
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);   /* left、top 指的是骰子的中心 */
+  perspective: 900px;
+  transition: filter .15s;
+}
+
+.die3d__body {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+}
+
+.die3d__face,
+.die3d__core {
+  position: absolute;
+  left: calc(var(--size) / -2);
+  top: calc(var(--size) / -2);
+  width: var(--size);
+  height: var(--size);
+  border-radius: var(--round);
+}
+
+.die3d__face {
+  overflow: hidden;
+  background: var(--die-body) center / cover no-repeat;
+  box-shadow: inset 0 0 calc(var(--size) * .06) rgba(70, 50, 20, .35);   /* 邊緣暗一點，看起來像磨圓的稜角 */
+  backface-visibility: hidden;
+}
+
+.die3d__shade {                     /* 光線：轉到背光的面會暗下來（多暗由 dice.js 依方向算） */
+  position: absolute;
+  inset: 0;
+  background: #0d1418;
+}
+
+/* 骰子的「肉」：三片十字交叉的板子，比面小一點點，才不會從稜線露出來 */
+.die3d__core { background: var(--die-body); transform: scale(.97); }
+.die3d__core--1 { transform: rotateY(90deg) scale(.97); }
+.die3d__core--2 { transform: rotateX(90deg) scale(.97); }
+
+/* 擲骰：所有骰子共用一個透視（鏡頭在牌桌正上方），彼此會正確地前後遮擋 */
+.dice-world {
+  position: absolute;
+  inset: 0;
+  perspective: 1600px;
+  perspective-origin: 960px 540px;
+  transform-style: preserve-3d;
+}
+
+.dice-world .die3d {
+  perspective: none;
+  transform-style: preserve-3d;
+}
+
+/* 影子：每顆骰子一份深色的「影子骰子」，沿著光線斜斜地壓扁到牌桌上（dice.js 的 makeShadow）。
+   整層一起半透明、稍微糊一點：影子重疊的地方不會更黑 */
+.dice-shadows {
+  position: absolute;
+  inset: 0;
+  opacity: .42;
+  filter: blur(2px);
+}
+
+.die3d-shadow,
+.die3d-shadow__body {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.die3d-shadow i {
+  position: absolute;
+  left: calc(var(--size) / -2);
+  top: calc(var(--size) / -2);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 10%;
+  background: #06201b;
+}
+
+/* 選起來要重擲的骰子：先亮白一下，之後外圍一圈金光、骰面變亮 */
+.die3d.is-picked { filter: drop-shadow(0 0 3px #fff6d6) drop-shadow(0 0 10px rgba(255, 214, 100, .9)) brightness(1.12); }
+.die3d.is-picked .die3d__face { animation: pick-flash .3s ease-out; }
+.reroll .die3d:hover:not(.is-picked) { filter: drop-shadow(0 0 8px rgba(255, 245, 210, .55)); }
+
+@keyframes pick-flash {
+  0% { filter: brightness(2.4); }
+  100% { filter: none; }
+}
+
+/* 重擲：被選中的骰子炸開時的金色光環（js/tcg/fx.js 的 swirl） */
+.swirl {
+  position: absolute;
+  z-index: 44;
+  width: 220px;
+  height: 220px;
+  margin: -110px 0 0 -110px;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, transparent 52%, rgba(255, 226, 140, .9) 60%, transparent 70%),
+    conic-gradient(from 0deg, transparent, rgba(255, 220, 120, .95) 18%, transparent 30%, rgba(255, 240, 190, .9) 55%, transparent 68%, rgba(255, 210, 110, .9) 84%, transparent);
+  -webkit-mask-image: radial-gradient(closest-side, transparent 30%, #000 46%, #000 70%, transparent 74%);
+          mask-image: radial-gradient(closest-side, transparent 30%, #000 46%, #000 70%, transparent 74%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: swirl .6s ease-out forwards;
+}
+
+@keyframes swirl {
+  0% { opacity: 0; transform: scale(.35) rotate(0deg); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.15) rotate(260deg); }
+}
+
+/* 對局失敗：我方名牌的位置炸開的金色光芒、整個左半邊的橘光、從左下往右上掃過的金光 */
+.rays {                             /* 只往右上方散開（conic 的 0deg 是正上方、90deg 是正右方） */
+  position: absolute;
+  z-index: 44;
+  width: 2400px;
+  height: 2400px;
+  margin: -1200px 0 0 -1200px;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 244, 180, 1) 0deg 3deg, rgba(255, 196, 80, .6) 4.5deg, transparent 6deg 9deg);
+  -webkit-mask-image: radial-gradient(closest-side, #000 4%, rgba(0, 0, 0, .75) 24%, transparent 58%), conic-gradient(transparent 0deg 3deg, #000 12deg 80deg, transparent 90deg);
+  -webkit-mask-composite: source-in;
+          mask-image: radial-gradient(closest-side, #000 4%, rgba(0, 0, 0, .75) 24%, transparent 58%), conic-gradient(transparent 0deg 3deg, #000 12deg 80deg, transparent 90deg);
+          mask-composite: intersect;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: rays .8s ease-out forwards;
+}
+
+@keyframes rays {
+  0% { opacity: 0; transform: scale(.3) rotate(-8deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.2) rotate(6deg); }
+}
+
+.burn {                             /* 左半邊一片橘光（111.6–112.6） */
+  position: absolute;
+  inset: 0;
+  z-index: 43;
+  background:
+    radial-gradient(75% 95% at 0% 100%, rgba(255, 168, 64, .78), rgba(240, 120, 36, .38) 42%, transparent 72%),
+    radial-gradient(55% 65% at 12% 18%, rgba(226, 118, 40, .5), transparent 70%);
+  pointer-events: none;
+  animation: burn 1.7s ease-out forwards;
+}
+
+.dusk {                             /* 金光掃過的同時，整個牌桌暗下來，爆炸完才亮回來（111.0–112.8） */
+  position: absolute;
+  inset: 0;
+  z-index: 42;
+  background: radial-gradient(80% 80% at 50% 50%, rgba(12, 10, 8, .32), rgba(10, 8, 6, .58));
+  pointer-events: none;
+  animation: dusk 1.9s ease-out forwards;
+}
+
+@keyframes dusk {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes burn {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  55% { opacity: .85; }
+  100% { opacity: 0; }
+}
+
+.flash--ember {                     /* 爆炸前，我方名牌上先亮起的一團橘光，往右拉出一道長長的光 */
+  width: 1200px;
+  margin-left: -600px;
+  border-radius: 0;
+  background:
+    radial-gradient(180px 180px at 50% 50%, #fff4d6, rgba(255, 180, 80, .95) 30%, rgba(255, 130, 40, .45) 60%, transparent 100%),
+    linear-gradient(to right, transparent 50%, rgba(255, 196, 96, .95) 51%, rgba(255, 150, 60, .5) 75%, transparent) center / 100% 6% no-repeat;
+  animation-duration: .7s;
+}
+
+.flash--core {                      /* 爆炸的核心：一大團白黃色的光 */
+  width: 900px;
+  height: 900px;
+  margin: -450px 0 0 -450px;
+  background: radial-gradient(closest-side, #fffef0, rgba(255, 244, 170, .95) 22%, rgba(255, 196, 80, .6) 48%, rgba(255, 150, 50, .2) 72%, transparent);
+  animation-duration: .9s;
+}
+
+.streak {                           /* 從左下角往上竄起、往右掃過去的一大道金光（111.0） */
+  position: absolute;
+  left: -360px;
+  top: -260px;
+  z-index: 43;
+  width: 380px;
+  height: 1700px;
+  background: linear-gradient(to right, transparent, rgba(255, 196, 90, .35) 25%, rgba(255, 232, 160, .95) 48%, rgba(255, 246, 214, 1) 52%, rgba(255, 196, 90, .4) 75%, transparent);
+  -webkit-mask-image: linear-gradient(transparent, #000 35%, #000 80%, transparent);
+          mask-image: linear-gradient(transparent, #000 35%, #000 80%, transparent);
+  transform: rotate(30deg);
+  transform-origin: 50% 100%;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: streak .6s ease-out forwards;
+}
+
+@keyframes streak {
+  0% { opacity: 0; translate: 0 0; }
+  30% { opacity: 1; }
+  100% { opacity: 0; translate: 640px 0; }
+}
+
+/* 點一下：滑鼠的位置出現一圈淡青色的光環，往外擴散後消失（js/tcg/phases.js 在 pointerdown 時加上） */
+.click-ring {
+  position: absolute;
+  z-index: 60;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(200, 255, 248, .28), rgba(160, 240, 232, .12) 70%, transparent);
+  box-shadow: inset 0 0 0 2px rgba(205, 255, 250, .85), 0 0 10px rgba(170, 245, 238, .6);
+  pointer-events: none;
+  animation: click-ring .4s ease-out forwards;
+}
+
+@keyframes click-ring {
+  0% { opacity: 1; transform: scale(.35); }
+  60% { opacity: .9; }
+  100% { opacity: 0; transform: scale(1); }
+}
+
+/* ------------------------------------------------------------
+   飛行層：卡片、骰子移動時，複製一份放在這裡飛
+   ------------------------------------------------------------ */
+.fly-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  pointer-events: none;
+}
+
+.fly-layer > * { position: absolute; }
+
+/* ------------------------------------------------------------
+   光效
+   ------------------------------------------------------------ */
+.fx {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  width: 1920px;
+  height: 1080px;
+  pointer-events: none;
+}
+
+.flash {                            /* 一團白金色的光，放大後淡掉 */
+  position: absolute;
+  z-index: 44;
+  width: 360px;
+  height: 360px;
+  margin: -180px 0 0 -180px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fffef4, rgba(255, 246, 200, .9) 30%, rgba(255, 230, 150, .4) 60%, transparent);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: flash .8s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+
+@keyframes flash {
+  0% { opacity: 0; transform: scale(.2); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+.beam {                             /* 卡片落下時的一道直光 */
+  position: absolute;
+  z-index: 44;
+  width: 40px;
+  height: 300px;
+  margin: -260px 0 0 -20px;
+  background: radial-gradient(closest-side, #fff8dc, rgba(255, 215, 120, .6) 40%, transparent);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: beam .7s ease-out forwards;
+}
+
+@keyframes beam {
+  0% { opacity: 0; transform: scaleY(.2); }
+  30% { opacity: 1; transform: scaleY(1); }
+  100% { opacity: 0; transform: scaleY(1.2); }
+}
+
+.sweep {                            /* 對局失敗前，斜斜掃過整個畫面的金光 */
+  position: absolute;
+  inset: 0;
+  z-index: 33;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 220, 140, .25) 40%, rgba(255, 236, 190, .95) 48%, rgba(255, 200, 100, .6) 52%, rgba(255, 220, 140, .25) 60%, transparent 70%);
+  background-size: 250% 100%;
+  mix-blend-mode: screen;
+  animation: sweep 1.3s cubic-bezier(.4, 0, .3, 1) forwards;
+}
+
+@keyframes sweep {
+  0% { background-position: 120% 0; opacity: 1; }
+  80% { opacity: 1; }
+  100% { background-position: -20% 0; opacity: 0; }
+}

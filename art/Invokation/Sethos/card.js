@@ -1,0 +1,3 @@
+// 賽索斯 · 七聖召喚（Sethos）：https://wiki.hoyolab.com/pc/genshin/entry/7663  entry_page_id=7663
+// 卡圖 = wiki 詳細頁的第一張（Normal Skin），由 tools/fetch_cards.py 下載；銅框：只有一張圖
+CARD({ name: "賽索斯" });

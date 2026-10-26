@@ -1,0 +1,42 @@
+[
+ {
+  "id": "s1",
+  "title": "菈烏瑪 聖言述詠・終宵永眠（元素戰技）",
+  "video_t0": 63.2,
+  "hits_after_banner": [
+   0.77,
+   3.43
+  ],
+  "errors": []
+ },
+ {
+  "id": "s2",
+  "title": "芙寧娜 萬眾狂歡（元素爆發）",
+  "video_t0": 192,
+  "hits_after_banner": [
+   1.19,
+   4.34
+  ],
+  "errors": []
+ },
+ {
+  "id": "s3",
+  "title": "雅珂達 秘器・獵人的七道具（元素爆發，對手）",
+  "video_t0": 215.75,
+  "hits_after_banner": [
+   1.2,
+   4.66
+  ],
+  "errors": []
+ },
+ {
+  "id": "s4",
+  "title": "哥倫比婭 萬古潮汐（元素戰技）",
+  "video_t0": 406.2,
+  "hits_after_banner": [
+   0.77,
+   2.77
+  ],
+  "errors": []
+ }
+]

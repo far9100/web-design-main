@@ -1,0 +1,19 @@
+<!-- 牌組盒上牌桌小圖的框（畫面上 107×68）：金棕色的圓角框、內側的淺色細線、上下中間的小飾件、四角的小圓點。
+     框裡面是透明的，牌桌的圖（images/boards/）在下面 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="214" height="136" viewBox="0 0 214 136">
+  <path fill-rule="evenodd" fill="#b79c6c" stroke="#5f4b36" stroke-width="2"
+        d="M18,2 H196 Q212,2 212,18 V118 Q212,134 196,134 H18 Q2,134 2,118 V18 Q2,2 18,2Z
+           M22,13 H192 Q201,13 201,22 V114 Q201,123 192,123 H22 Q13,123 13,114 V22 Q13,13 22,13Z"/>
+  <path fill="none" stroke="#ead9aa" stroke-width="1.5" d="M20,7.5 H194 Q206.5,7.5 206.5,20 V116 Q206.5,128.5 194,128.5 H20 Q7.5,128.5 7.5,116 V20 Q7.5,7.5 20,7.5Z"/>
+  <path fill="none" stroke="#5f4b36" stroke-width="1.5" d="M22,13 H192 Q201,13 201,22 V114 Q201,123 192,123 H22 Q13,123 13,114 V22 Q13,13 22,13Z"/>
+  <g fill="#8a7049" stroke="#5f4b36" stroke-width="1">
+    <rect x="90" y="4" width="34" height="10" rx="4"/>
+    <rect x="90" y="122" width="34" height="10" rx="4"/>
+  </g>
+  <g fill="#ead9aa">
+    <circle cx="99" cy="9" r="2"/><circle cx="107" cy="9" r="2"/><circle cx="115" cy="9" r="2"/>
+    <circle cx="99" cy="127" r="2"/><circle cx="107" cy="127" r="2"/><circle cx="115" cy="127" r="2"/>
+    <circle cx="17" cy="17" r="3"/><circle cx="197" cy="17" r="3"/>
+    <circle cx="17" cy="119" r="3"/><circle cx="197" cy="119" r="3"/>
+  </g>
+</svg>
