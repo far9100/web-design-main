@@ -1,6 +1,0 @@
-<!-- 「開始七聖召喚的對局」選項裡的圖示：白色卡牌框裡一顆四角星 -->
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="-20 -20 40 40">
-  <rect x="-11.5" y="-16" width="23" height="32" rx="3" fill="#2b3644" stroke="#fff" stroke-width="2.6"/>
-  <rect x="-7" y="-11.5" width="14" height="23" rx="1.5" fill="none" stroke="#fff" stroke-width="1.2" opacity=".6"/>
-  <path d="M0,-8 C.7,-2.3 2.3,-.7 8,0 C2.3,.7 .7,2.3 0,8 C-.7,2.3 -2.3,.7 -8,0 C-2.3,-.7 -.7,-2.3 0,-8Z" fill="#fff"/>
-</svg>

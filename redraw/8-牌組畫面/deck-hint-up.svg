@@ -1,5 +1,0 @@
-<!-- 拖動卡牌時「向上拖動卡牌以加入牌組」上面的綠色箭頭：往上的尖角，下面一顆小菱形 -->
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="28" viewBox="0 0 40 28">
-  <path d="M20,1 L39,19 L33,22 L20,10 L7,22 L1,19Z" fill="#5cc26b"/>
-  <path d="M20,14 L27,20.5 L20,27 L13,20.5Z" fill="#5cc26b"/>
-</svg>

@@ -1,0 +1,22 @@
+<!-- 事件骰子骰面的圖（200×200）：只有深藍紫色的面，中間一圈淡淡的虛線圓是貼紙的位置（空白面看得到；貼了貼紙就被貼紙蓋住）。
+     沒有邊框——骰面 = 邊框（images/dice/frames/frame-*.svg，和卡框同一套）+ 這張圖，由 js/tcg/dice.js 的 eventFaceArt 疊起來；
+     貼了裝備貼紙的面，那張卡斜著貼在上面（paintEventFace） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="face" cx="35%" cy="28%" r="90%">
+      <stop offset="0" stop-color="#4a4372"/>
+      <stop offset=".6" stop-color="#332d56"/>
+      <stop offset="1" stop-color="#211c3b"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d1830"/>
+      <stop offset="1" stop-color="#0f0c1c"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2d58e"/>
+      <stop offset="1" stop-color="#b08a4e"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" fill="url(#face)"/>
+  <circle cx="100" cy="100" r="54" fill="#171329" fill-opacity=".45" stroke="#cdb684" stroke-opacity=".55" stroke-width="2.4" stroke-dasharray="7 6"/>
+</svg>

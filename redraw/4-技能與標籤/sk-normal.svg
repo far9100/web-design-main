@@ -1,6 +1,0 @@
-<!-- 技能圖示：普通攻擊（斜劈的劍） -->
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="-24 -24 48 48" fill="#ece3cf">
-  <path d="M15,-17 L17,-15 L-6,8 L-9,5Z"/>
-  <path d="M-12,2 L-2,12 L-4,14 L-7,11 L-13,17 L-16,14 L-10,8 L-14,4Z"/>
-  <path d="M-15,-15 L-9,-14 L-14,-9Z M10,15 L14,9 L15,15Z" opacity=".7"/>
-</svg>

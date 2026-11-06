@@ -1,0 +1,46 @@
+<!-- 骰子預設的第 6 面的圖（200×200）：只有米白的面和點，沒有邊框——骰面 = 邊框（images/dice/frames/frame-*.svg，和卡框同一套，
+     在牌組的「更改骰子外觀」選）+ 這張圖。點是凹下去的深褐色（1、4 點是紅銅色，和幸運幣同色），1 點外面再圍一圈金環和四角內凹的星。
+     四邊大約 10% 會被邊框蓋住（四個角的飾物更大，大約到邊長的 23%），重要的東西不要畫在邊上。
+     要換成自己的圖：放到 images/dice/1.png（見 images/dice/README.txt），這個檔案不用動 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="face" cx="35%" cy="28%" r="90%">
+      <stop offset="0" stop-color="#fbf7ee"/>
+      <stop offset=".6" stop-color="#efe8da"/>
+      <stop offset="1" stop-color="#ddd2bb"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b2d20"/>
+      <stop offset="1" stop-color="#1c140d"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2d58e"/>
+      <stop offset="1" stop-color="#b08a4e"/>
+    </linearGradient>
+    <!-- 凹下去的點：上緣在陰影裡比較暗，下緣受光比較亮 -->
+    <linearGradient id="pip" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2e2116"/>
+      <stop offset=".6" stop-color="#4e3b28"/>
+      <stop offset="1" stop-color="#7a6247"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5e2a1f"/>
+      <stop offset=".6" stop-color="#97463a"/>
+      <stop offset="1" stop-color="#c8735a"/>
+    </linearGradient>
+  </defs>
+  <!-- 整面都是米白的面：邊框是另外一張（images/dice/frames/，疊在上面） -->
+  <rect width="200" height="200" fill="url(#face)"/>
+  <circle cx="56" cy="53.5" r="15" fill="#fffaf0" opacity=".9"/>
+  <circle cx="56" cy="52" r="15" fill="url(#pip)"/>
+  <circle cx="144" cy="53.5" r="15" fill="#fffaf0" opacity=".9"/>
+  <circle cx="144" cy="52" r="15" fill="url(#pip)"/>
+  <circle cx="56" cy="101.5" r="15" fill="#fffaf0" opacity=".9"/>
+  <circle cx="56" cy="100" r="15" fill="url(#pip)"/>
+  <circle cx="144" cy="101.5" r="15" fill="#fffaf0" opacity=".9"/>
+  <circle cx="144" cy="100" r="15" fill="url(#pip)"/>
+  <circle cx="56" cy="149.5" r="15" fill="#fffaf0" opacity=".9"/>
+  <circle cx="56" cy="148" r="15" fill="url(#pip)"/>
+  <circle cx="144" cy="149.5" r="15" fill="#fffaf0" opacity=".9"/>
+  <circle cx="144" cy="148" r="15" fill="url(#pip)"/>
+</svg>

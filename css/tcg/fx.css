@@ -3,12 +3,12 @@
    ============================================================ */
 
 /* ------------------------------------------------------------
-   3D 骰子：正方體，六個面由 js/tcg/dice.js 貼上 images/dice/ 的圖、轉到各自的位置
+   3D 骰子：正方體，六個面由 js/tcg/dice.js 貼上骰面（邊框 images/dice/frames/ + 圖 images/dice/）、轉到各自的位置
    ------------------------------------------------------------ */
 .die3d {
   --size: 120px;
-  --round: 10%;                     /* 稜角的圓弧（和 dice.js 物理的 round 一樣） */
-  --die-body: #e6d9bc;              /* 骰子的「肉」：從圓角的縫看進去的顏色，換了骰面的圖就改成和圖的邊緣差不多的顏色 */
+  --round: 7.3%;                    /* 稜角的圓弧：骰子邊框外緣的圓角（images/dice/frames/，邊長的 7.3%，tools/draw-frames.py 的 DIE_R）；物理用的 round 在 dice.js */
+  --die-body: #241a12;              /* 骰子的「肉」：從圓角的縫看進去的顏色；makeDie 依邊框換成那種框最外圈的深色（js/tcg/dice.js 的 DIE_FRAMES） */
   position: absolute;
   width: var(--size);
   height: var(--size);
@@ -37,7 +37,7 @@
 .die3d__face {
   overflow: hidden;
   background: var(--die-body) center / cover no-repeat;
-  box-shadow: inset 0 0 calc(var(--size) * .06) rgba(70, 50, 20, .35);   /* 邊緣暗一點，看起來像磨圓的稜角 */
+  box-shadow: inset 0 0 calc(var(--size) * .04) rgba(30, 24, 16, .3);    /* 邊緣暗一點，看起來像磨圓的稜角（邊框本身有亮邊，所以淡一點） */
   backface-visibility: hidden;
 }
 
@@ -47,10 +47,8 @@
   background: #0d1418;
 }
 
-/* 骰子的「肉」：三片十字交叉的板子，比面小一點點，才不會從稜線露出來 */
-.die3d__core { background: var(--die-body); transform: scale(.97); }
-.die3d__core--1 { transform: rotateY(90deg) scale(.97); }
-.die3d__core--2 { transform: rotateX(90deg) scale(.97); }
+/* 骰子的「肉」：裡面一顆邊長 90% 的正方體（js/tcg/dice.js 的 coreCss），從圓角的縫看進去才不會是空的 */
+.die3d__core { background: var(--die-body); }
 
 /* 擲骰：所有骰子共用一個透視（鏡頭在牌桌正上方），彼此會正確地前後遮擋 */
 .dice-world {
@@ -91,10 +89,51 @@
   background: #06201b;
 }
 
+/* 每一面的邊框：一張畫布蓋在圖上面（js/tcg/dice.js 的 dieFrameLoop 照角度畫，和卡框同一套效果），陰影再蓋在最上面 */
+.die3d__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* 事件骰子貼了裝備貼紙的那一面（js/tcg/dice.js 的 paintEventFace）：那張長方形的卡斜著貼在中間（往右轉 45 度，
+   長的那一邊從右上到左下，左上角的減號露出來；在邊框的畫布下面） */
+.die3d__sticker {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46%;
+  height: 79%;                      /* 卡是 420×720：轉 45 度之後佔那一面的 88% */
+  transform: translate(-50%, -50%) rotate(45deg);
+  border-radius: 7% / 4%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .45);
+  pointer-events: none;
+}
+
+.die3d__sticker[hidden] { display: none; }   /* 撕下來的那一面（別的樣式把 img 設成 display: block，hidden 屬性蓋不過） */
+
 /* 選起來要重擲的骰子：先亮白一下，之後外圍一圈金光、骰面變亮 */
 .die3d.is-picked { filter: drop-shadow(0 0 3px #fff6d6) drop-shadow(0 0 10px rgba(255, 214, 100, .9)) brightness(1.12); }
 .die3d.is-picked .die3d__face { animation: pick-flash .3s ease-out; }
 .reroll .die3d:hover:not(.is-picked) { filter: drop-shadow(0 0 8px rgba(255, 245, 210, .55)); }
+
+/* 事件骰子（js/tcg/dice.js 的 makeDie 傳了貼紙）：骰面的底是深藍紫色（images/dice/event/face.svg），上面斜著貼裝備的卡，外面一樣是選的邊框；
+   重擲畫面的骰子下面寫朝上那面的裝備名字（js/tcg/phases.js 的 eventGridDie） */
+.die3d--event { --die-body: #0f0c1c; }
+
+.die3d__caption {
+  position: absolute;
+  left: -50px;
+  right: -50px;
+  top: calc(100% + 16px);
+  font-size: 23px;
+  text-align: center;
+  color: #fff3d6;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .65);
+  white-space: nowrap;
+}
 
 @keyframes pick-flash {
   0% { filter: brightness(2.4); }

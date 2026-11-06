@@ -1,7 +1,7 @@
 /* 錄影比對後的視覺調整。1920×1080舞台，不影響數字骰和角色規則。 */
-@font-face{font-family:'TCG UI';src:url('../../fonts/NotoSansTC.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
-:root{--font:'HYWenHei-85W','汉仪文黑-85W','TCG UI','Microsoft JhengHei',sans-serif;--bg-image:url('../../images/dialogue-chasca-v2.png')}
-.stage[data-scene='jahoda']{--bg-image:url('../../images/dialogue-jahoda-v2.png')}
+@font-face{font-family:'TCG UI';src:url('../../fonts/noto-sans-tc.ttf') format('truetype');font-style:normal;font-weight:100 900;font-display:swap}
+/* 字型：整個專案只用這一套（2026-11-06 使用者要統一）——網頁內建的 Noto Sans TC，每台電腦看起來都一樣；卡片上的數字（--num-font）也是同一套 */
+:root{--font:'TCG UI',sans-serif;--num-font:'TCG UI',sans-serif}
 .card--printed .card__win{inset:0;width:100%;height:100%;border-radius:9px;overflow:hidden}
 .card__printed{display:block;width:100%;height:100%;object-fit:fill}
 .card--printed .card__label,.card--printed .card__foil{display:none}
@@ -15,32 +15,44 @@
 .sheet{background:linear-gradient(105deg,rgba(47,57,68,.98),rgba(35,45,55,.98));box-shadow:inset 0 0 0 1px #82909b,inset 0 0 0 4px #344350,0 4px 14px #0006;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%);padding:17px 20px 20px}
 .sheet::before{content:'';position:absolute;pointer-events:none;right:3px;top:3px;width:15px;height:15px;border-top:1px solid #a8a99b;rotate:45deg}
 .sheet::-webkit-scrollbar{width:5px}.sheet::-webkit-scrollbar-thumb{background:#c6c4b6;border-radius:2px;border:1px solid #4d5962}
-.skill-row__type{display:block;padding:0;font:inherit;color:#e8dfcc;text-align:left;background:none;border:0;font-size:20px;line-height:1.5;margin-bottom:5px}
+.skill-row__type{display:block;padding:0;font:inherit;color:var(--tip-gold);text-align:left;background:none;border:0;font-size:var(--tip-body);line-height:1.5;margin-bottom:5px}
 .skill-row__type:focus-visible,.kw:focus-visible{outline:2px solid #e8d4a4;outline-offset:4px}
 .note{background:#202c37aa;border:1px solid #62707a88;box-shadow:inset 0 0 0 3px #35414b;border-radius:3px;padding:10px 13px;margin-top:10px}
 .note__title{border-bottom:1px solid #9a968144;padding-bottom:5px;margin-bottom:6px;color:#f2e9d4}
 .kw{text-decoration-thickness:1px;text-underline-offset:3px}
-.pill::before{clip-path:none;border-radius:35px;background:linear-gradient(#e3cf9c,#9e7e50 40%,#5e4934 50%,#b6996c);box-shadow:0 1px 3px #0009,inset 0 0 0 2px #473627}
-.pill::after{inset:6px 11px;border-radius:29px;background:linear-gradient(#f2eee4,#e9e3d4);box-shadow:0 0 0 1px #d6c092,inset 0 0 0 2px #fff9e4}
-.pill__icon{margin-left:25px}.pill__text{margin-right:39px}
-.deck-screen::before{background-image:url('../../images/deck-table-v2.png');background-size:100% 100%}
-.deck-slot__ring{box-shadow:inset 0 0 0 1px #e8d6aa;background:linear-gradient(125deg,#f0deae,#9f8052 40%,#b5a57e 75%,#f3dfaa)}
-.deck-slot.is-gold .deck-slot__ring{background:linear-gradient(125deg,#fff2b1,#b08c38 45%,#eed377);filter:drop-shadow(0 0 3px #e5c56f66)}
+/* 膠囊鈕：外框、白光、米白的底和右端的星光都在 pill-frame.svg（牌組畫面的編輯牌組、選擇、篩選、保存也一樣）。
+   兩端（尖角、膠囊的圓頭、星光）是圖上左右各 60 的一段，圖高 76；按鈕的高度不一樣（66～80），兩端的寬度 --tip 跟著高度等比例換算
+   （高 × 60 / 76），尖角才不會被壓扁或拉長，每顆按鈕的尖角都是一樣的形狀 */
+.pill::before{clip-path:none;border-radius:0;box-shadow:none;background:none;border:solid transparent;border-width:0 var(--tip);border-image:url('../../icons/tcg/pill-frame.svg') 0 60 fill/0 var(--tip) stretch;filter:drop-shadow(0 2px 3px #0009)}
+.pill::after{display:none}
+.pill:hover::before{border-image-source:url('../../icons/tcg/pill-frame-hover.svg')}   /* 滑鼠放上去：外圈亮白的描邊、金色光暈（大小不變） */
+.pill:active::before{border-image-source:url('../../icons/tcg/pill-frame-down.svg')}     /* 按下去：同上，米白的底變淡黃 */
+.pill[aria-disabled="true"]:hover::before{border-image-source:url('../../icons/tcg/pill-frame.svg')}   /* 還不能按的不亮 */
+.pill .pill__icon{background:#2a2a2a}
+.pill .pill__text{font-weight:700}
+/* 字照原版：放在「圖示中心到米白膠囊右端」這段的正中間，不是整顆膠囊鈕的正中間（左邊有圖示，這樣看起來才置中；
+   量原版的退出挑戰是偏右約 4%）。圖示的位置、大小用 --icon-left、--icon-size 設定，字的位置跟著算 */
+/* 圖示照原版：深色圓的直徑約是按鈕高的 53%，圓心離左端約是按鈕高的 0.7 倍；裡面的叉叉、圖示約是圓的一半，黃色圓圈也是 */
+.pill{--icon-left:32px;--icon-size:39px;--tip:58.4px}   /* 預設的膠囊鈕高 74（css/tcg/screens.css） */
+.pill .pill__icon img{width:calc(var(--icon-size) * .5);height:calc(var(--icon-size) * .5)}
+.pill .pill__icon::before{width:calc(var(--icon-size) * .5);height:calc(var(--icon-size) * .5);box-shadow:inset 0 0 0 calc(var(--icon-size) * .085) #f2c94c}
+.pill .pill__icon{margin-left:var(--icon-left);width:var(--icon-size);height:var(--icon-size)}
+.pill .pill__text{position:absolute;inset:0 calc(var(--tip) * .4) 0 calc(var(--icon-left) + var(--icon-size) / 2);display:grid;place-items:center;margin:0}   /* 米白膠囊的右端在兩端那一段的 24 / 60 */
+.deck-screen::before{background-image:url('../../images/deck-table.png');background-size:100% 100%}
 .deck-slot__face{filter:contrast(1.03);background-color:#243e4c}
 .deck-add-trail{position:absolute;z-index:4;height:12px;transform-origin:0 50%;background:linear-gradient(90deg,transparent,#edcd6c88 35%,#ffedb6);filter:blur(3px);border-radius:50%;pointer-events:none}
 .deck-ghost{filter:drop-shadow(0 0 7px #ffdf93aa)}
-.dbox__base{filter:drop-shadow(0 6px 8px #221b2466)}
 .defeat{background:radial-gradient(ellipse at 50% 49%,#20304e99,#101b34ed 80%);backdrop-filter:blur(8px)}
 .defeat::before{opacity:.72;filter:drop-shadow(0 -2px 2px #7b8ba522)}
 .defeat__title{text-shadow:0 0 25px #93a7d966,0 2px 4px #07152d}
 .defeat.is-full::before{animation:defeat-mist 4s ease-out both}
 @keyframes defeat-mist{from{translate:0 35px;opacity:0}to{translate:0 0;opacity:.72}}
 @media(prefers-reduced-motion:reduce){.defeat.is-full::before{animation:none}.deck-add-trail{display:none}}
-.vs{background-image:url("../../images/vs-background-v2.png")}
+.vs{background-image:url("../../images/vs-background.png")}
 .card--printed .card__win{border:3px solid #e9e0c9;box-sizing:border-box;box-shadow:inset 0 0 0 1px #9a9179}.card--printed .card__printed{opacity:1}
 
 .card-reroll{position:absolute;left:420px;top:280px;width:1080px;padding:36px;box-sizing:border-box;background:#253446f5;border:2px solid #baa779;box-shadow:0 15px 60px #0008;text-align:center;color:#eee5d1}.card-reroll h2{font-size:38px}.card-reroll p{font-size:22px;margin:15px}.card-reroll__dice{display:flex;justify-content:center;gap:20px;margin:36px 0}.card-reroll__die{position:relative;width:86px;height:100px;background:#465465;border:2px solid #82919c;border-radius:12px}.card-reroll__die.is-picked{border-color:#ffe59e;box-shadow:0 0 15px #ffdb7c;translate:0 -10px}.card-reroll__die .die-icon{position:relative;width:64px;height:76px;display:inline-grid}.card-reroll__confirm{font:inherit;font-size:24px;color:#344251;background:#eee7d5;border-radius:28px;padding:12px 90px}
 .pick-screen{z-index:34}
 
 .pick-screen.is-dice-choice>.screen__title{display:none}
-.vs{background-image:linear-gradient(#30263133,#30263133),url("../../images/vs-background-v2.png")}
+.vs{background-image:linear-gradient(#30263133,#30263133),url("../../images/vs-background.png")}

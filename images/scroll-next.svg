@@ -1,0 +1,19 @@
+<!-- 羊皮紙樣式的「下一句」箭頭（images/scroll-next.png 照著手繪的向量）：
+     盾形的朝下三角（上緣平、兩肩圓、往下收成尖），左半深金、右半淺金、深棕色細框；
+     上緣正中間一個深棕色的小尖帽；外面一圈淡淡的亮邊。72×68，和原圖一樣大 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="68" viewBox="0 0 72 68">
+  <defs>
+    <path id="body" d="M6,14 L65,14 Q71,14.5 70.6,20 Q70.2,26 67,31 L39,63.5 Q35.5,67.5 32,63.5 L4,31 Q0.8,26 0.4,20 Q0,14.5 6,14 Z"/>
+    <path id="cap" d="M33,1 Q35.5,-0.2 38,1 L46.5,14.5 L24.5,14.5 Z"/>
+    <clipPath id="inside"><use href="#body"/></clipPath>
+    <clipPath id="left"><rect x="0" y="0" width="37.5" height="68"/></clipPath>
+    <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c2a06c"/><stop offset="1" stop-color="#b48f63"/></linearGradient>
+    <linearGradient id="light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d79a"/><stop offset="1" stop-color="#f8d593"/></linearGradient>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".9"/></filter>
+  </defs>
+  <g filter="url(#soft)" opacity=".55"><use href="#body" fill="none" stroke="#efe2c8" stroke-width="3"/><use href="#cap" fill="none" stroke="#efe2c8" stroke-width="3"/></g>
+  <use href="#cap" fill="#8e6843"/>
+  <use href="#body" fill="url(#light)"/>
+  <use href="#body" fill="url(#dark)" clip-path="url(#left)"/>
+  <use href="#body" fill="none" stroke="#8e6843" stroke-width="4.4" clip-path="url(#inside)"/>
+</svg>

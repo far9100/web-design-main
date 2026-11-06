@@ -1,0 +1,29 @@
+<!-- 裝備格：武器（盾牌和劍）
+     座標：圓心 (45,45)、外框外緣半徑 43；右邊的尖角指向卡牌（css/tcg/full-match.css 的 .equip-badge）。由 tools/draw-equip-badges.py 產生 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="98" height="90" viewBox="0 0 98 90">
+  <defs>
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9c9ad"/>
+      <stop offset="1" stop-color="#c7b393"/>
+    </linearGradient>
+    <radialGradient id="disc" gradientUnits="userSpaceOnUse" cx="43" cy="40" r="37.6">
+      <stop offset="0" stop-color="#f4eee3"/>
+      <stop offset=".72" stop-color="#efe6d5"/>
+      <stop offset="1" stop-color="#e2d5bd"/>
+    </radialGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#625c6c"/>
+      <stop offset="1" stop-color="#58525f"/>
+    </linearGradient>
+  </defs>
+  <!-- 外框（深棕）和淺棕那一圈，連同右邊的尖角 -->
+  <path d="M82.07,26.11C85.09,32.04 88.47,41.67 93.46,44.17C88.47,47.08 86.06,54.41 83.57,60.58A41.6,41.6 0 1 1 82.07,26.11Z" fill="url(#band)" stroke="#94806a" stroke-width="2.8" stroke-linejoin="miter" stroke-miterlimit="12"/>
+  <!-- 米白的圓底，內緣一圈淡淡的陰影 -->
+  <circle cx="45" cy="45" r="35.6" fill="url(#disc)"/>
+  <circle cx="45" cy="45" r="35" fill="none" stroke="#b9a483" stroke-opacity=".35" stroke-width="1.2"/>
+  <path d="M25.57,27.15Q25.57,25.11 27.61,25.11L63.31,25.11Q65.35,25.11 65.35,27.15L65.35,43.15C65.35,54.25 57.95,63.5 45.46,70.9C32.98,63.5 25.57,54.25 25.57,43.15Z" fill="url(#ink)"/>
+  <path d="M28.72,30.29Q28.72,28.26 30.76,28.26L60.17,28.26Q62.2,28.26 62.2,30.29L62.2,43.15C62.2,51.1 56.06,60.35 45.46,64.92C34.86,60.35 28.72,51.1 28.72,43.15Z" fill="none" stroke="#938c99" stroke-width="2.3" stroke-linejoin="round"/>
+  <!-- 劍：先畫一圈米白（和圓底同色）當作和盾牌之間的空隙，再填深色 -->
+  <g transform="translate(49.39,41.99) rotate(-45) scale(0.93)"><g fill="#efe6d5" stroke="#efe6d5" stroke-width="4.6" stroke-linejoin="round"><path d="M5.2,-4.9L-35.5,-4.9Q-40,-2.2 -43.2,0.4Q-40,2.6 -35.5,4.9L5.2,4.9Z"/><rect x="4.6" y="-11.8" width="5" height="23.6" rx="1.6"/><rect x="9" y="-1.95" width="17.8" height="3.9" rx="1"/><circle cx="29.6" cy="-0.4" r="3.8"/></g></g>
+  <g transform="translate(49.39,41.99) rotate(-45) scale(0.93)"><g fill="url(#ink)"><path d="M5.2,-4.9L-35.5,-4.9Q-40,-2.2 -43.2,0.4Q-40,2.6 -35.5,4.9L5.2,4.9Z"/><rect x="4.6" y="-11.8" width="5" height="23.6" rx="1.6"/><rect x="9" y="-1.95" width="17.8" height="3.9" rx="1"/><circle cx="29.6" cy="-0.4" r="3.8"/></g></g>
+</svg>

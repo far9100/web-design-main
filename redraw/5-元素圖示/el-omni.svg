@@ -1,4 +1,0 @@
-<!-- 元素圖示：萬能（說明文字裡的彩色圖示、骰子面、角色的元素標籤都用這張；要白色的版本由 css 轉色） -->
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32" fill="#ffffff" stroke="#ffffff">
-  <path stroke="none" d="M0,-15 C1.5,-5 5,-1.5 15,0 C5,1.5 1.5,5 0,15 C-1.5,5 -5,1.5 -15,0 C-5,-1.5 -1.5,-5 0,-15Z"/>
-</svg>

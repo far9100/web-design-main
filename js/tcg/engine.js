@@ -5,14 +5,14 @@
    角色的技能寫在 js/tcg/chars/<資料夾>.js（defineCharacter），行動牌寫在 js/tcg/action-cards.js（defineCard），
    寫法見 docs/tcg-rules.md。畫面（js/tcg/battle.js）照引擎記下的 events 一步一步播出來：
    每個 event 是一件發生的事（傷害、治療、召喚…）加上那一刻之後的局面（view）。
-   沒有用到 DOM，所以也能在 Node 裡跑（reference/rules-test.mjs）
+   沒有用到 DOM，所以也能在 Node 裡跑（tests/rules-test.mjs）
    ============================================================ */
 
 /* ------------------------------------------------------------
    登記：角色、行動牌、共用的狀態和召喚物
    ------------------------------------------------------------ */
-const CHAR_RULES = {};       // 'Invokation/Furina' → 角色的規則
-const CARD_RULES = {};       // 行動牌 id → 規則；技能生成的牌是 'Invokation/Furina#聖俗雜座'
+const CHAR_RULES = {};       // 'invokation/furina' → 角色的規則
+const CARD_RULES = {};       // 行動牌 id → 規則；技能生成的牌是 'invokation/furina#聖俗雜座'
 const SHARED = {};           // 共用的狀態、召喚物（元素反應生成的草原核、燃燒烈焰、凍結…）
 
 function defineCharacter(path, def) {
@@ -24,7 +24,7 @@ function defineCharacter(path, def) {
 }
 
 function defineCard(id, def) {
-  const shown = typeof TCG !== 'undefined' && TCG.cards && TCG.cards[id];   // 牌名、說明寫在 tcg-data.js 的就用那裡的
+  const shown = typeof TCG !== 'undefined' && TCG.cards && TCG.cards[id];   // 牌名、說明寫在 data/tcg-data.js 的就用那裡的
   def.id = id;
   def.name = def.name || (shown && shown.name) || id;
   def.text = def.text || (shown && shown.text) || '';
@@ -36,8 +36,68 @@ function defineShared(name, def) {
   SHARED[name] = Object.assign(def, { name, scope: null });
 }
 
+/* 事件骰子：每位玩家兩顆、各六面，面上貼的是裝備貼紙（下面的 EQUIPS；原本自己擬的事件貼紙 2026-11-06 拿掉了） */
+const EVENT_DIE_FACES = 6;
+const EVENT_DICE_PER_PLAYER = 2;
+
+/* 事件骰子的裝備貼紙（2026-11-06 使用者訂的；js/tcg/equip/*.js 的 defineEquip）：武器、聖遺物、天賦。
+   貼在事件骰子的面上，擲到那一面就撕下來（整場不再出現）：天賦裝到那位角色身上，武器、聖遺物由玩家選一位能裝的角色。
+   id → { id, kind（weapon／artifact／talent）, name, text, weapon（武器種類）, character（天賦是哪位角色的）, max, art, card, entity }。
+   entity 是裝備本身（kind 'equip'，slot 是種類，同一格只能有一件）；名稱登記成共用的狀態，說明、c.find 都找得到。
+   入場時的效果寫 onEquip(c)：進入行動階段時才生效（見 equipEnterSteps），不是擲到的那一刻 */
+const EQUIPS = {};
+const EQUIP_MAX = { weapon: 2, artifact: 2, talent: 1 };   // 一副牌組（兩顆事件骰子合計）最多貼幾面
+const equipIcon = id => `images/equip/${id}.webp`;          // 那張卡的卡圖（長方形；骰面斜著貼、裝備的小圖示都用這張，tools/fetch-equipment.py 抓的）
+
+function defineEquip(id, def) {
+  if (SHARED[def.name]) throw new Error(`裝備「${def.name}」和共用的狀態同名`);
+  const entity = Object.assign({ kind: 'equip', slot: def.kind, icon: equipIcon(id), text: def.text, equipId: id }, def.entity);
+  defineShared(def.name, entity);
+  if (def.kind === 'talent') entity.scope = def.character;   // 天賦：用名稱找狀態、召喚物時先找那位角色的
+  EQUIPS[id] = Object.assign({ id, max: EQUIP_MAX[def.kind] || 2, art: equipIcon(id), card: equipIcon(id) }, def, { entity });
+}
+
+/* 武器種類一律用中文（data/card-index.js 有幾位寫成英文） */
+const WEAPON_NAMES = { Sword: '單手劍', Claymore: '雙手劍', Polearm: '長柄武器', Bow: '弓', Catalyst: '法器', 'Other Weapons': '其他武器' };
+const weaponName = w => WEAPON_NAMES[w] || w || '';
+/* 沒有載入規則檔也查得到（編輯牌組用）：照 data/card-index.js */
+const weaponOf = path => weaponName(((typeof CARD_INDEX !== 'undefined' && CARD_INDEX.find(c => c.card === path)) || {}).weapon?.[0]);
+
+/* 這張裝備貼紙在這副牌組（三位角色）裡能不能用：天賦要那位角色在牌組裡，武器要有那種武器的角色；能用就是空字串 */
+function equipProblem(id, characters) {
+  const def = EQUIPS[id];
+  if (!def) return '';
+  const chars = (characters || []).filter(Boolean);
+  if (def.kind === 'talent' && !chars.includes(def.character)) {
+    const who = (typeof CARD_INDEX !== 'undefined' && CARD_INDEX.find(c => c.card === def.character)) || {};
+    return `牌組裡沒有${who.name || '這位角色'}`;
+  }
+  if (def.kind === 'weapon' && !chars.some(path => weaponOf(path) === def.weapon)) return `牌組裡沒有能裝備「${def.weapon}」的角色`;
+  return '';
+}
+
+/* 牌組的事件骰子整理成兩顆、各六面（空白是 null，沒有定義的裝備、以前的事件貼紙也變成空白） */
+function copyEventDice(list) {
+  return Array.from({ length: EVENT_DICE_PER_PLAYER }, (_, i) => Array.from({ length: EVENT_DIE_FACES }, (_, k) => {
+    const id = list && list[i] ? list[i][k] : null;
+    return id && EQUIPS[id] ? id : null;
+  }));
+}
+
+/* 事件骰子的貼紙不能出戰的原因（可以就是空字串）：超過上限（兩顆合計）、這副牌組用不了（天賦的角色、武器種類） */
+function eventDiceProblem(eventDice, characters) {
+  const ids = (eventDice || []).flat().filter(Boolean);
+  for (const id of new Set(ids)) {
+    const def = EQUIPS[id];
+    if (!def) continue;
+    if (ids.filter(x => x === id).length > def.max) return `「${def.name}」最多只能貼${def.max}面`;
+    if (equipProblem(id, characters)) return '牌組中包含無法出戰的卡牌';
+  }
+  return '';
+}
+
 /* 找狀態、召喚物的定義：先找 scope（角色資料夾）自己的 entities，再找共用的；
-   也可以寫「資料夾/名稱」（例如 'Invokation/Furina/沙龍成員'）指定別的角色的，或直接傳定義物件 */
+   也可以寫「資料夾/名稱」（例如 'invokation/furina/沙龍成員'）指定別的角色的，或直接傳定義物件 */
 function entityDef(name, scope) {
   if (name && typeof name === 'object') return name;
   const own = scope && CHAR_RULES[scope] && CHAR_RULES[scope].entities;
@@ -52,7 +112,7 @@ function entityDef(name, scope) {
   throw new Error(`找不到狀態或召喚物「${name}」（${scope || '共用'}）`);
 }
 
-/* 角色的基本資料：生命值、元素、名字照 card-index.js（wiki 的資料），規則檔可以另外寫 hp、energy 蓋過去；
+/* 角色的基本資料：生命值、元素、名字照 data/card-index.js（wiki 的資料），規則檔可以另外寫 hp、energy 蓋過去；
    充能上限是元素爆發費用裡的 energy */
 function charInfo(path) {
   const def = CHAR_RULES[path];
@@ -64,7 +124,7 @@ function charInfo(path) {
     hp: def.hp || index.hp || 10,
     energy: def.energy != null ? def.energy : energyCost ? energyCost[1] : 0,
     element: def.element || index.element || 'physical',
-    weapon: def.weapon || (index.weapon || [])[0] || '',
+    weapon: weaponName(def.weapon || (index.weapon || [])[0]),
     camp: def.camp || index.camp || [],
   };
 }
@@ -97,9 +157,89 @@ function createGame({ players, first = 0, rand = Math.random, dice = 8 }) {
     p.chars = setup.chars.map((path, index) => makeChar(g, p, path, index));
     p.deck = (setup.deck || []).map(id => makeCard(g, id));
     p.initial = [...(setup.deck || [])];
+    p.eventDice = makeEventDice(setup.eventDice);
+    p.equipQueue = [];      // 擲到、撕下來了，還沒決定裝在誰身上的裝備貼紙 { id, die（第幾顆事件骰子）, face }
+    p.equipEntered = [];    // 這次擲骰階段裝上的裝備：進入行動階段時發動入場時的效果
     return p;
   });
   return g;
+}
+
+/* 第 indices 顆事件骰子朝上那面有裝備貼紙的話就撕下來，放進 equipQueue（撕下的面變空白，整場不再出現）。
+   初擲（rollPhase）、重擲（rerollEventDice）之後各一次；不用亂數 */
+function revealStickers(g, p, indices) {
+  for (const i of indices) {
+    const die = p.eventDice[i];
+    const id = die && die.face >= 0 ? die.faces[die.face] : null;
+    if (!id || !EQUIPS[id]) continue;
+    die.faces[die.face] = null;
+    p.equipQueue.push({ id, die: i, face: die.face });
+    emit(g, 'equipSticker', { who: p.who, die: i, face: die.face, id, name: EQUIPS[id].name });
+  }
+}
+
+/* 撕下來的裝備可以裝在誰身上（角色的第幾位）：活著的角色裡，武器要同種類（「其他武器」的不能裝），聖遺物誰都可以，天賦只有那位角色 */
+function equipTargets(g, who, id) {
+  const def = EQUIPS[id];
+  if (!def) return [];
+  return g.players[who].chars.filter(ch => ch.alive && (def.kind === 'artifact'
+    || (def.kind === 'weapon' && ch.weapon === def.weapon) || (def.kind === 'talent' && ch.path === def.character))).map(ch => ch.index);
+}
+
+/* 沒有選的時候裝給誰（AI、行動階段開始時還沒選的）：還沒有同一種裝備的優先，再來是出戰角色，再來是前面的；沒人能裝是 null */
+function defaultEquipTarget(g, who, id) {
+  const list = equipTargets(g, who, id);
+  if (!list.length) return null;
+  const p = g.players[who];
+  const slot = EQUIPS[id].kind;
+  const score = i => (p.chars[i].equips.some(e => e.def.slot === slot) ? 0 : 2) + (i === p.active ? 1 : 0);
+  return list.reduce((best, i) => (score(i) > score(best) ? i : best), list[0]);
+}
+
+/* 處理 equipQueue 的第一張：裝到第 idx 位（不能裝的話照 defaultEquipTarget）；沒人能裝就作廢。
+   同一種裝備（同一格）已經有了就先拿掉（同一張也拿掉重裝，入場時的效果會再發動一次）。回傳裝上的裝備（作廢是 null） */
+function resolveEquip(g, who, idx = null) {
+  const p = g.players[who];
+  const item = p.equipQueue.shift();
+  if (!item) return null;
+  const def = EQUIPS[item.id];
+  const list = equipTargets(g, who, item.id);
+  const at = list.includes(idx) ? idx : defaultEquipTarget(g, who, item.id);
+  if (at == null) {
+    emit(g, 'equipWasted', { who, id: item.id, name: def.name });
+    return null;
+  }
+  const ch = p.chars[at];
+  const old = ch.equips.find(e => e.def.slot === def.entity.slot);
+  if (old) removeEntity(g, old);
+  const e = addEntity(g, p, def.entity, ch, { kind: 'equip' });
+  if (e) p.equipEntered.push(e);
+  emit(g, 'equip', { who, idx: at, id: item.id, name: def.name, char: ch.name });
+  return e;
+}
+
+/* 進入行動階段時：還沒選的照預設的角色裝上；這次擲骰階段裝上的裝備發動入場時的效果（先手方先、裝上的順序），每件是一步 */
+function equipEnterSteps(g) {
+  for (const p of g.players) while (p.equipQueue && p.equipQueue.length) resolveEquip(g, p.who, null);
+  const steps = [];
+  for (const who of [g.first, 1 - g.first]) {
+    const p = g.players[who];
+    for (const e of (p.equipEntered || []).splice(0)) steps.push(() => {
+      if (e.removed || !e.host || !e.host.alive || g.winner != null) return;
+      emit(g, 'equipEnter', { who, idx: e.host.index, id: e.def.equipId, name: e.name, char: e.host.name });
+      if (e.def.onEquip) e.def.onEquip(ctxOf(g, e));
+    });
+  }
+  return steps;
+}
+
+/* 事件骰子：setup.eventDice 是兩顆骰子各六面的裝備貼紙 id（EQUIPS；null 是空白面）。face 是朝上那面（0～5，還沒擲是 -1）。
+   牌組裡的事件骰子每一顆都會和元素骰一起擲，空白的也一樣（擲到空白面、撕掉的面沒有效果）；
+   第幾顆和牌組裡的第幾顆一樣（骰子的外觀照這個順序，js/tcg/dice.js 的 DIE_LOOKS）。
+   比對錄影的 profile、完整對局的情境、對手 AI 不給事件骰子（setup.eventDice 是空的），所以不擲、不用掉亂數，骰子點數照舊 */
+function makeEventDice(list) {
+  return (list || []).slice(0, EVENT_DICE_PER_PLAYER)
+    .map(faces => ({ faces: Array.from({ length: EVENT_DIE_FACES }, (_, i) => (faces && EQUIPS[faces[i]] ? faces[i] : null)), face: -1 }));
 }
 
 function makeChar(g, p, path, index) {
@@ -164,6 +304,7 @@ const seatOf2 = ch => ({ who: ch.owner.who, idx: ch.index });
 function entityView(e) {
   return {
     uid: e.uid, name: e.name, kind: e.kind, usage: e.usage, duration: e.duration, scope: e.def.scope,
+    slot: e.def.slot || null,                       // 裝備的哪一格：talent／weapon／artifact／technique（角色牌左邊的徽章用）
     shield: Boolean(e.def.shield), hidden: Boolean(e.def.hidden), icon: e.def.icon || null, element: e.def.element || null,
     label: e.def.label ? e.def.label(e) : null,
     desc: typeof e.def.describe === 'function' ? e.def.describe(e) : null,   // 依目前數值寫的說明（例如強化過的霜林聖域）
@@ -191,6 +332,8 @@ function viewOf(g) {
         empowered: Boolean(card.vars.empowered), noTune: Boolean(card.vars.noTune || CARD_RULES[card.id].noTune),
       })),
       deck: p.deck.length,
+      eventDice: (p.eventDice || []).map(die => ({ faces: [...die.faces], face: die.face })),
+      equipQueue: (p.equipQueue || []).map(x => ({ id: x.id, die: x.die, face: x.face })),
     })),
   };
 }
@@ -638,7 +781,10 @@ const sortValues = dice => [...dice].sort((a, b) => b - a);
 
 /* 付 n 顆：玩家在支付面板指定了哪幾顆（g.payWith，點數）就付那幾顆，沒有指定就用掉點數最小的 */
 function payDice(g, p, n) {
-  if (n <= 0) return [];
+  if (n <= 0) {
+    if (g.payWith && g.payWith.who === p.who) g.payWith = null;
+    return [];
+  }
   p.dice = sortValues(p.dice);
   let spent;
   const chosen = g.payWith && g.payWith.who === p.who ? g.payWith.values : null;
@@ -719,9 +865,12 @@ function drawCards(g, p, n) {
   return got;
 }
 
-/* 生成一張牌：where 是 hand 手牌、deck 隨機放進牌庫、top 牌庫頂、bottom 牌庫底 */
-function createCard(g, p, nameOrId, where = 'hand', scope) {
+/* 生成一張牌：where 是 hand 手牌、deck 隨機放進牌庫、top 牌庫頂、bottom 牌庫底。
+   行動牌已經從遊戲裡拿掉：技能生成的牌（事件、裝備、支援）不進手牌、牌庫，直接使用（autoPlayCard），where 不管；
+   by 是生成這張牌的角色（裝備牌優先裝在他身上） */
+function createCard(g, p, nameOrId, where = 'hand', scope, by) {
   const id = CARD_RULES[nameOrId] ? nameOrId : scope && CARD_RULES[`${scope}#${nameOrId}`] ? `${scope}#${nameOrId}` : findCardId(nameOrId);
+  if (['event', 'equip', 'support'].includes(CARD_RULES[id].kind)) return autoPlayCard(g, p, id, by);
   const card = makeCard(g, id);
   if (where === 'hand') {
     if (p.hand.length >= MAX_HAND) return null;
@@ -734,6 +883,45 @@ function createCard(g, p, nameOrId, where = 'hand', scope) {
     const at = deckIndex(g, p, where);
     p.deck.splice(at, 0, card);
     emit(g, 'card', { who: p.who, op: 'toDeck', id, uid: card.uid });
+  }
+  return card;
+}
+
+/* 直接使用一張生成的牌：不花骰子、不算一次行動（不換人行動），畫面上和打出的牌一樣在左邊亮一下。
+   支援牌放進支援區、裝備牌裝上去，再照 play 結算（和 playCard 一樣）。
+   要選目標的自動選：我方先選生成這張牌的角色（by），再選出戰角色；敵方選出戰角色。
+   不能打出、只有「抽到時」「進入手牌時」效果的牌（激癒水球、名物點心）就結算那個效果；都沒有就略過。
+   同一張牌的效果又生成同名的牌（追影彈打出後再放一張進牌庫）就不再使用，免得無限循環 */
+const AUTO_PLAY_DEPTH = 6;
+
+function autoPlayCard(g, p, id, by) {
+  const chain = g.autoPlaying || (g.autoPlaying = []);
+  if (chain.includes(id) || chain.length >= AUTO_PLAY_DEPTH) return null;
+  const def = CARD_RULES[id];
+  const card = makeCard(g, id);
+  const c = cardCtx(g, p, card);
+  const playable = (def.play || def.entity) && (!def.canPlay || def.canPlay(c));
+  if (!playable && !def.onDraw && !def.onEnterHand) return null;   // 打不出去（例如噬骸能量塊每回合限1張）：不亮也不結算
+  let target = null;
+  if (playable && def.target) {
+    const side = def.target === 'opp' ? other(g, p) : p;
+    const pool = aliveChars(side).filter(ch => !def.canTarget || def.canTarget(c, ch));
+    target = pool.find(ch => ch === by) || pool.find(ch => ch === activeOf(side)) || pool[0] || null;
+    if (!target) return null;                          // 沒有可以選的目標（例如大家都飽腹了）
+  }
+  emit(g, 'card', { who: p.who, op: 'play', id, uid: card.uid, auto: true, target: target ? seatOf2(target) : null });
+  chain.push(id);
+  try {
+    c.target = target;
+    if (playable) {
+      if (def.kind === 'support' && def.entity) c.addSupport(def.entity);
+      else if (def.kind === 'equip' && def.entity) c.equip(def.entity, target);
+      if (def.play) def.play(c, target);
+      dispatch(g, 'cardPlayed', { who: p.who, player: p, card, def, target, auto: true }, p.who);
+    } else if (def.onDraw) def.onDraw(c, card);
+    else if (def.onEnterHand) def.onEnterHand(c, card);
+  } finally {
+    chain.pop();
   }
   return card;
 }
@@ -912,7 +1100,7 @@ class Ctx {
   /* 手牌、牌庫 */
   draw(n = 1, side = this.me) { return drawCards(this.g, side, n); }
   createCard(name, where = 'hand', side = this.me) {
-    return createCard(this.g, side, name, where, this.scope);
+    return createCard(this.g, side, name, where, this.scope, side === this.me ? this.char : null);
   }
   discard(card, side = this.me) { discardCard(this.g, side, card); }
   reduceCost(card, n = 1, side = this.me) { if (card) changeCost(this.g, side, card, n); }
@@ -1100,16 +1288,89 @@ function swapPositions(g, a, b) {
    handler 用 q.reduce(n, 付錢時要做的事) 減費用，用 q.makeFast(…) 讓切換角色變成快速行動；
    「付錢時要做的事」（例如用掉 1 次）只在真的執行時才做，預覽時不做
    ------------------------------------------------------------ */
+/* 攻擊的骰子規則：要付幾顆、能不能用都照原版費用；付出去的骰子點數不會加減技能的傷害、治療、護盾（2026-11-05 使用者決定拿掉）。
+   點數用在兩個地方：付得出來（點數和，payNeed）、普通攻擊是不是重擊（isChargedPay） */
+
+/* 點數和的限制（取代原版的「元素骰」）：費用裡的元素骰每顆算 4 點、無色／相同（same、any）每顆算 1 點，
+   付的骰子點數加起來要 ≥ 這個數。例如普通攻擊 [元素 1, 相同 2] 要 ≥ 4+1+1 = 6；常見的元素戰技 [元素 3] 要 ≥ 12；
+   元素爆發的充能不算。減費先扣點數不限的那幾顆，所以元素顆數是 min(元素顆數, 要付的顆數) */
+const ELEMENT_POINTS = 4;
+const OTHER_POINTS = 1;
+function costMatch(cost) {
+  return (Array.isArray(cost) ? cost : []).reduce((n, [kind, v]) => n + (ELEMENTS7.includes(kind) ? v : 0), 0);
+}
+/* 付 need 顆、其中元素骰 match 顆時，點數和要多少 */
+const payNeed = (need, match = 0) => {
+  const m = Math.min(Math.max(0, match), need);
+  return m * ELEMENT_POINTS + (need - m) * OTHER_POINTS;
+};
+const sumOf = values => values.reduce((a, b) => a + b, 0);
+/* values 裡點數最大的 n 顆加起來（手上的骰子最多湊得出多少） */
+const topSum = (values, n) => sumOf(sortValues(values).slice(0, n));
+const payFits = (values, match) => sumOf(values) >= payNeed(values.length, match);
+
+/* 重擊（2026-11-05 使用者訂的，取代原版「元素骰總數為偶數」）：普通攻擊付出去的骰子點數平均 > 4 就是重擊——
+   一般 3 顆的普通攻擊是點數和 > 12（≥ 13）；被減費成 2 顆就是 ≥ 9。
+   只有普通攻擊會是重擊（元素戰技、元素爆發不會）；沒有付骰子的普通攻擊（免費、準備技能、效果令角色施放的）不是重擊，
+   除非效果自己指定（例如奈芙爾的牌看打牌付的骰子）。
+   「重擊時少花費」（可莉、琺露珊、荒瀧一斗、煙緋）：照原本的顆數選骰子、點數要夠重擊，是重擊的話點數最小的那幾顆退回不用付（useSkill） */
+const CHARGE_AVG = 4;
+const chargeNeed = n => n * CHARGE_AVG + 1;
+const isChargedPay = values => Boolean(values && values.length) && sumOf(values) >= chargeNeed(values.length);
+
+/* 從手上的骰子挑 need 顆，點數和 ≥ payNeed（有寫 atLeast 的話也要 ≥ atLeast，例如湊重擊）；拿不出來回傳 null。
+   挑「剛好夠」的組合：點數和最小，一樣時最大那顆小的優先（省下大點數） */
+function bestPay(dice, need, match = 0, atLeast = 0) {
+  if (need <= 0) return [];
+  if (dice.length < need) return null;
+  const sorted = sortValues(dice);                  // 大到小
+  const target = Math.max(payNeed(need, match), atLeast);
+  if (topSum(sorted, need) < target) return null;
+  let best = null;
+  const pick = (start, chosen, sum) => {
+    if (chosen.length === need) {
+      const max = sorted[chosen[0]];
+      if (sum >= target && (!best || sum < best.sum || (sum === best.sum && max < best.max))) best = { idx: [...chosen], sum, max };
+      return;
+    }
+    for (let i = start; i <= sorted.length - (need - chosen.length); i++) {
+      if (i > start && sorted[i] === sorted[i - 1]) continue;   // 同點數的不用重複試
+      chosen.push(i); pick(i + 1, chosen, sum + sorted[i]); chosen.pop();
+    }
+  };
+  pick(0, [], 0);
+  return best.idx.map(i => sorted[i]);
+}
+
+/* 技能沒有指定骰子時付哪幾顆（AI、支付面板一打開先選好的）：普通攻擊湊得出重擊就湊（剛好夠重擊的組合），
+   湊不出就付剛好夠的；其他技能付剛好夠的 */
+function skillPay(dice, need, match, skill) {
+  if (skill && skill.type === 'normal' && need > 0) {
+    const charged = bestPay(dice, need, match, chargeNeed(need));
+    if (charged) return charged;
+  }
+  return bestPay(dice, need, match);
+}
+
 function baseSkillCost(skill) {
   return (skill.cost || []).reduce((sum, [kind, n]) => sum + (kind === 'energy' || kind === 'special' ? 0 : n), 0);
 }
 
 function costQuery(g, p, req) {
-  const q = Object.assign({ who: p.who, player: p, dice: 0, fast: false, commits: [] }, req);
+  const q = Object.assign({ who: p.who, player: p, dice: 0, match: 0, fast: false, commits: [] }, req);
   q.reduce = (n = 1, commit) => {
     const use = Math.min(n, q.dice);
     if (use <= 0) return false;
     q.dice -= use;
+    if (commit) q.commits.push(commit);
+    return true;
+  };
+  /* 少花費的是元素骰（「少花費1個X元素」）：骰子少 n 顆，點數門檻裡的元素骰也少 n 顆（payNeed） */
+  q.reduceElement = (n = 1, commit) => {
+    const use = Math.min(n, q.dice);
+    if (use <= 0) return false;
+    q.dice -= use;
+    q.match = Math.max(0, q.match - use);
     if (commit) q.commits.push(commit);
     return true;
   };
@@ -1124,15 +1385,23 @@ function costQuery(g, p, req) {
     return true;
   };
   dispatch(g, 'cost', q, p.who);
+  q.match = Math.min(q.match, q.dice);              // 減費先扣點數不限的那幾顆
   return q;
 }
 
-function skillQuery(g, p, ch, skill) {
-  const charged = p.dice.length % 2 === 0;
-  return costQuery(g, p, {
-    kind: 'skill', char: ch, skill, type: skill.type, dice: baseSkillCost(skill),
+/* charged：當作重擊算費用（「重擊時少花費」）。付錢前還不知道是不是重擊，所以平常都當不是重擊算 */
+function skillQuery(g, p, ch, skill, charged = false) {
+  const q = costQuery(g, p, {
+    kind: 'skill', char: ch, skill, type: skill.type, dice: baseSkillCost(skill), match: costMatch(skill.cost),
     charged: skill.type === 'normal' && charged, plunging: skill.type === 'normal' && Boolean(p.flags.plunge),
   });
+  return q;
+}
+
+/* 普通攻擊是重擊的話會退回幾顆（「重擊時少花費」；支付面板的說明用） */
+function chargeRefund(g, p, ch, skill) {
+  if (!ch || !skill || skill.type !== 'normal') return 0;
+  return Math.max(0, skillQuery(g, p, ch, skill).dice - skillQuery(g, p, ch, skill, true).dice);
 }
 
 function switchQuery(g, p, to) {
@@ -1140,7 +1409,7 @@ function switchQuery(g, p, to) {
 }
 
 function cardQuery(g, p, card) {
-  return costQuery(g, p, { kind: 'card', card, def: CARD_RULES[card.id], dice: cardCost(card) });
+  return costQuery(g, p, { kind: 'card', card, def: CARD_RULES[card.id], dice: cardCost(card), match: costMatch(CARD_RULES[card.id].cost) });
 }
 
 /* ------------------------------------------------------------
@@ -1157,7 +1426,7 @@ function skillUsable(g, p, ch, skill) {
   if (!ch || !ch.alive || !skillShown(g, ch, skill)) return false;
   if (blocked(ch)) return false;
   const q = skillQuery(g, p, ch, skill);
-  if (q.dice > p.dice.length) return false;
+  if (!bestPay(p.dice, q.dice, q.match)) return false;          // 骰子不夠，或點數和不夠
   if (skill.type === 'burst' && !skill.energyCost && ch.energy < ch.maxEnergy) return false;
   if (skill.canUse && !skill.canUse(skillCtx(g, ch, skill, q))) return false;
   return true;
@@ -1179,7 +1448,9 @@ function legalActions(g, who) {
   const ch = activeOf(p);
   if (ch) {
     ch.def.skills.forEach((skill, i) => {
-      if (skillUsable(g, p, ch, skill)) list.push({ type: 'skill', skill: i, dice: skillQuery(g, p, ch, skill).dice });
+      if (!skillUsable(g, p, ch, skill)) return;
+      const q = skillQuery(g, p, ch, skill);
+      list.push({ type: 'skill', skill: i, dice: q.dice, match: q.match });
     });
     const tech = techniqueOf(ch);
     if (tech && !blocked(ch)) {
@@ -1198,10 +1469,10 @@ function legalActions(g, who) {
     const def = CARD_RULES[card.id];
     if (def.legend && p.legendUsed) continue;
     const q = cardQuery(g, p, card);
-    if (q.dice > p.dice.length) continue;
+    if (!bestPay(p.dice, q.dice, q.match)) continue;
     const targets = cardTargets(g, p, card);
-    if (targets === null) list.push({ type: 'card', uid: card.uid, dice: q.dice });
-    else for (const t of targets) list.push({ type: 'card', uid: card.uid, target: t, dice: q.dice });
+    if (targets === null) list.push({ type: 'card', uid: card.uid, dice: q.dice, match: q.match });
+    else for (const t of targets) list.push({ type: 'card', uid: card.uid, target: t, dice: q.dice, match: q.match });
   }
   /* 元素調和：捨棄 1 張手牌、選 1 顆骰子（快速行動）。所有骰子都當萬能骰，所以骰子的數量和點數都不變，只是捨棄那張牌；
      被賦予「不可調和」（例如伊涅芙在場時被電擊的牌）或規則寫 noTune 的牌不能調和 */
@@ -1231,7 +1502,9 @@ function whyNot(g, who, action) {
     const skill = ch.def.skills[action.skill];
     if (!skill) return '沒有這個技能';
     if (blocked(ch)) return '出戰角色目前無法使用技能';
-    if (skillQuery(g, p, ch, skill).dice > p.dice.length) return '骰子不足';
+    const q = skillQuery(g, p, ch, skill);
+    if (q.dice > p.dice.length) return '骰子不足';
+    if (!bestPay(p.dice, q.dice, q.match)) return `付的 ${q.dice} 顆骰子點數和要 ≥ ${payNeed(q.dice, q.match)}（目前最多 ${topSum(p.dice, q.dice)}）`;
     if (skill.type === 'burst' && ch.energy < ch.maxEnergy) return '充能不足';
     return '目前無法使用這個技能';
   }
@@ -1243,7 +1516,9 @@ function whyNot(g, who, action) {
   if (action.type === 'card') {
     const card = p.hand.find(x => x.uid === action.uid);
     if (!card) return '手牌中沒有這張牌';
-    if (cardQuery(g, p, card).dice > p.dice.length) return '骰子不足';
+    const q = cardQuery(g, p, card);
+    if (q.dice > p.dice.length) return '骰子不足';
+    if (!bestPay(p.dice, q.dice, q.match)) return `付的 ${q.dice} 顆骰子點數和要 ≥ ${payNeed(q.dice, q.match)}（目前最多 ${topSum(p.dice, q.dice)}）`;
     const targets = cardTargets(g, p, card);
     if (targets && !targets.length) {
       const def = CARD_RULES[card.id];
@@ -1288,6 +1563,7 @@ function act(g, who, action) {
   if (action.pay != null) {
     const need = action.type === 'tune' ? 1 : legal.dice || 0;
     if (!Array.isArray(action.pay) || action.pay.length !== need || !takeValues(p.dice, action.pay)) return false;
+    if (!payFits(action.pay, legal.match || 0)) return false;   // 元素那幾顆的點數和不夠
     g.payWith = { who, values: [...action.pay] };
   }
   try {
@@ -1324,14 +1600,30 @@ function useSkill(g, p, index, { free = false, prepared = false } = {}) {
   const q = skillQuery(g, p, ch, skill);
   /* 先付骰子、元素爆發先熄掉充能，再起手（畫面照這個順序播） */
   if (!free) {
-    payDice(g, p, q.dice);
-    q.commits.forEach(fn => fn());
+    if (!(g.payWith && g.payWith.who === p.who)) {     // 沒有指定骰子（AI）：普通攻擊湊得出重擊就湊，其他付剛好夠的
+      g.payWith = { who: p.who, values: skillPay(p.dice, q.dice, q.match, skill) || [] };
+    }
+    /* 重擊：普通攻擊選的骰子點數平均 > 4。「重擊時少花費」照原本的顆數選，是重擊的話點數最小的那幾顆退回不用付 */
+    let pay = q.dice;
+    let commits = q.commits;
+    const chosen = g.payWith.values;
+    if (skill.type === 'normal' && chosen.length === q.dice && isChargedPay(chosen)) {
+      q.charged = true;
+      const qc = skillQuery(g, p, ch, skill, true);
+      if (qc.dice < q.dice) {
+        g.payWith.values = sortValues(chosen).slice(0, qc.dice);
+        pay = qc.dice;
+        commits = qc.commits;
+      }
+    }
+    payDice(g, p, pay);
+    commits.forEach(fn => fn());
     if (skill.type === 'burst') {
       if (skill.energyCost) skill.energyCost(skillCtx(g, ch, skill, q));
       else if (ch.energy) { ch.energy = 0; emit(g, 'energy', Object.assign(seatOf2(ch), { value: 0 })); }
     }
   }
-  emit(g, 'skill', Object.assign(seatOf2(ch), { name: skill.name, type: skill.type }));
+  emit(g, 'skill', Object.assign(seatOf2(ch), { name: skill.name, type: skill.type, charged: q.charged }));
   executeSkill(g, ch, skill, { prepared, query: q, emitSkill: false });
   afterAction(g, p, !(skill.fast || q.fast));         // 「此技能為快速行動」：q.makeFast() 或技能寫 fast: true
 }
@@ -1379,7 +1671,8 @@ function playCard(g, p, uid, target) {
   const card = p.hand.find(x => x.uid === uid);
   const def = CARD_RULES[card.id];
   const q = cardQuery(g, p, card);
-  payDice(g, p, q.dice);
+  if (!(g.payWith && g.payWith.who === p.who)) g.payWith = { who: p.who, values: bestPay(p.dice, q.dice, q.match) || [] };
+  const paid = payDice(g, p, q.dice);
   q.commits.forEach(fn => fn());
   p.hand.splice(p.hand.indexOf(card), 1);
   if (def.legend) p.legendUsed = true;
@@ -1387,6 +1680,7 @@ function playCard(g, p, uid, target) {
   emit(g, 'card', { who: p.who, op: 'play', id: card.id, uid: card.uid, target: ch ? seatOf2(ch) : null });
   const c = cardCtx(g, p, card);
   c.target = ch;
+  c.paid = paid;                                     // 打這張牌付出去的骰子點數
   if (def.kind === 'support' && def.entity) c.addSupport(def.entity);
   else if (def.kind === 'equip' && def.entity) c.equip(def.entity, ch);
   if (def.play) def.play(c, ch);
@@ -1512,14 +1806,9 @@ Ctx.prototype.pick = function (options, then) { requestPick(this.g, this, option
      每回合：rollPhase → 重擲（reroll）→ startActionPhase（第一回合先發動「戰鬥開始時」）→ 雙方輪流 act … →
      都宣布結束後引擎自己做 endPhase → 下一回合的 rollPhase
    ------------------------------------------------------------ */
+/* 行動牌已經拿掉：開局不抓牌，直接等雙方選出戰角色 */
 function beginMatch(g) {
-  for (const p of g.players) {
-    shuffle(g, p.deck);
-    // 秘傳必入起手；不依賴 UI 排序或牌庫洗牌的結果。
-    const legend = p.deck.findIndex(card => CARD_RULES[card.id].legend);
-    if (legend > 0) p.deck.unshift(...p.deck.splice(legend, 1));
-    drawCards(g, p, 5);
-  }
+  for (const p of g.players) shuffle(g, p.deck);
   for (const p of g.players) g.pending.push({ who: p.who, kind: 'active' });
 }
 
@@ -1552,7 +1841,23 @@ function rollPhase(g) {
     dispatch(g, 'rollPhase', roll, p.who);
     p.dice = sortValues([...roll.fixed, ...Array.from({ length: Math.max(0, roll.count - roll.fixed.length) }, () => rollValue(g))]);
     emit(g, 'dice', { who: p.who, op: 'roll', values: [...p.dice] });
+    p.eventDice = p.eventDice || [];
+    for (const die of p.eventDice) die.face = Math.floor(g.rand() * EVENT_DIE_FACES);
+    if (p.eventDice.length) emit(g, 'eventDice', { who: p.who, op: 'roll', faces: p.eventDice.map(die => die.face) });
+    p.equipQueue = [];
+    p.equipEntered = [];
+    revealStickers(g, p, p.eventDice.map((_, i) => i));   // 擲到裝備貼紙的面：撕下來（要裝給誰在擲骰畫面選）
   }
+}
+
+/* 重擲事件骰子：indices 是要重擲第幾顆（每回合在重擲骰子時一起決定），回傳重擲後朝上的面；擲到裝備貼紙一樣撕下來 */
+function rerollEventDice(g, who, indices) {
+  const p = g.players[who];
+  const list = [...new Set(indices)].filter(i => p.eventDice && p.eventDice[i]);
+  for (const i of list) p.eventDice[i].face = Math.floor(g.rand() * EVENT_DIE_FACES);
+  if (list.length) emit(g, 'eventDice', { who, op: 'reroll', dice: list, faces: p.eventDice.map(die => die.face) });
+  revealStickers(g, p, list);
+  return list.map(i => p.eventDice[i].face);
 }
 
 /* 重擲：values 是要重擲的骰子的點數（同點數的骰子都一樣，所以用點數挑） */
@@ -1573,7 +1878,7 @@ function reroll(g, who, values) {
 function startActionPhase(g) {
   g.phase = 'action';
   g.turn = g.first;
-  const steps = [];
+  const steps = equipEnterSteps(g);                // 擲骰階段裝上的裝備：入場時的效果（還沒選的先照預設的角色裝上），比「戰鬥開始時」、「行動階段開始時」都早
   if (!g.battleStarted) {
     g.battleStarted = true;
     steps.push(dispatchStep(g, 'battleStart', {}, g.first));
@@ -1626,9 +1931,7 @@ function endPhase(g) {
   runSteps(g, [
     dispatchStep(g, 'endPhase', {}, g.first),
     shockSteps,
-    () => checkWinner(g),
-    () => drawCards(g, g.players[g.first], 2),
-    () => drawCards(g, g.players[1 - g.first], 2),
+    () => checkWinner(g),                          // 行動牌已經拿掉：結束階段不抓牌
     () => {
       for (const p of g.players) {
         for (const e of allEntities(p)) {

@@ -1,0 +1,19 @@
+<!-- 牌組盒抬起或選到時的金邊和淡金光（400×640，和 deck-box.svg 疊在同一個位置、放在它後面）：
+     牌組盒的外形往外 1.5px 的金邊，再一圈 14px 的淡金光；裡面被 deck-box.svg 蓋住 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="640" viewBox="-200 -290 400 640">
+  <defs>
+    <filter id="lit" x="-200" y="-290" width="400" height="640" filterUnits="userSpaceOnUse">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="1.5" result="fat"/>
+      <feFlood flood-color="#f2c77c"/><feComposite in2="fat" operator="in" result="rim"/>
+      <feGaussianBlur in="fat" stdDeviation="7" result="soft"/>
+      <feFlood flood-color="#ffecb9" flood-opacity=".75"/><feComposite in2="soft" operator="in" result="glow"/>
+      <feMerge><feMergeNode in="glow"/><feMergeNode in="rim"/></feMerge>
+    </filter>
+  </defs>
+  <!-- 牌組盒的外形：扣環、深藍底板、米色板子（下緣盾牌形） -->
+  <g filter="url(#lit)" fill="#000">
+    <path d="M-150,169 H-181.5 L-191,180.5 V226.5 L-181.5,238 H-150Z"/>
+    <rect x="-172" y="-278" width="344" height="556" rx="10"/>
+    <path d="M-142.5,-267 H142.5 V286.8 L0,324 L-142.5,286.8Z"/>
+  </g>
+</svg>

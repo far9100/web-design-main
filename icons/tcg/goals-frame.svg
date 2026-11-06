@@ -1,0 +1,72 @@
+<!-- 「挑戰目標」視窗的外框（對局選單的「挑戰目標」，css/tcg/goals.css）。框 1240×876，這張圖四邊各多 30px（1300×936），放在框的 (-30, -30)。
+     照原版的樣子：深藍灰底、外圍深色邊和一圈淺邊、內側細框、中間很淡的紋章、
+     標題下（y 89）和底下說明上（y 761）的飾線（兩端是四芒星和往內的小尖角）、四角發光的金色飾角（和 dialog-frame.svg 同一種）。
+     標題、目標列表、關閉鈕另外疊上去 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="936" viewBox="-30 -30 1300 936">
+  <defs>
+    <linearGradient id="box-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#414859"/><stop offset="1" stop-color="#3b4253"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#ecc56e"/><stop offset="1" stop-color="#c9973f"/>
+    </linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffe7a6" stop-opacity=".95"/><stop offset=".45" stop-color="#f6c96a" stop-opacity=".45"/><stop offset="1" stop-color="#f6c96a" stop-opacity="0"/></radialGradient>
+    <!-- 四芒星 -->
+    <path id="star" d="M0,-17 C2.5,-5 5,-2.5 17,0 C5,2.5 2.5,5 0,17 C-2.5,5 -5,2.5 -17,0 C-5,-2.5 -2.5,-5 0,-17Z"/>
+    <!-- 飾角（左上的，中心在框的角）：光暈、L 形角片、四芒星；其他三個角用鏡像 -->
+    <g id="corner">
+      <circle r="30" fill="url(#glow)"/>   <!-- 不超出圖的邊（四邊各多 30px），不然光暈會被切成方的 -->
+      <path d="M-10,-10 H30 L24,-2 H-2 V24 L-10,30 Z" fill="url(#gold)" stroke="#b9873a" stroke-width="1"/>
+      <path d="M-6,-6 H22 M-6,-6 V22" stroke="#fff6d8" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>
+      <use href="#star" transform="translate(4,4) scale(1.15)" fill="#fffaf0" stroke="#e2b55a" stroke-width="1"/>
+    </g>
+    <!-- 飾線兩端：四芒星和往內的小尖角 -->
+    <g id="tip" fill="#5d6579">
+      <use href="#star" transform="scale(.6)"/>
+      <path d="M16,0 L28,-6 L24.5,0 L28,6 Z"/>
+    </g>
+  </defs>
+
+  <!-- 外圍：深色邊、一圈淺邊 -->
+  <rect x="-4" y="-4" width="1248" height="884" fill="none" stroke="#5c6375" stroke-width="2"/>
+  <rect x="-1.5" y="-1.5" width="1243" height="879" fill="none" stroke="#262b36" stroke-width="3"/>
+  <rect width="1240" height="876" fill="url(#box-bg)"/>
+
+  <!-- 內側細框 -->
+  <rect x="24" y="24" width="1192" height="828" rx="8" fill="none" stroke="#4e5568" stroke-width="2"/>
+
+  <!-- 中間很淡的紋章（中心 620, 470） -->
+  <g transform="translate(620,470) scale(1.6)" fill="none" stroke="#454d60" stroke-linejoin="round" opacity=".55">
+    <circle r="92" stroke-width="7"/>
+    <circle r="70" stroke-width="2.5"/>
+    <path d="M-26,-90 C-24,-120 -12,-140 0,-160 C12,-140 24,-120 26,-90" stroke-width="7"/>
+    <path d="M-26,90 C-24,120 -12,140 0,160 C12,140 24,120 26,90" stroke-width="7"/>
+    <path d="M-12,-104 L0,-128 L12,-104 Z" fill="#454d60" stroke-width="2"/>
+    <path d="M-12,104 L0,128 L12,104 Z" fill="#454d60" stroke-width="2"/>
+    <path d="M-90,-30 C-118,-26 -134,-12 -150,0 C-134,12 -118,26 -90,30" stroke-width="7"/>
+    <path d="M90,-30 C118,-26 134,-12 150,0 C134,12 118,26 90,30" stroke-width="7"/>
+    <path d="M-104,-10 L-124,0 L-104,10 Z" fill="#454d60" stroke-width="2"/>
+    <path d="M104,-10 L124,0 L104,10 Z" fill="#454d60" stroke-width="2"/>
+    <g stroke-width="5">
+      <rect x="-13" y="-13" width="26" height="26" transform="rotate(45) translate(0,-112)"/>
+      <rect x="-13" y="-13" width="26" height="26" transform="rotate(135) translate(0,-112)"/>
+      <rect x="-13" y="-13" width="26" height="26" transform="rotate(225) translate(0,-112)"/>
+      <rect x="-13" y="-13" width="26" height="26" transform="rotate(315) translate(0,-112)"/>
+    </g>
+    <path d="M0,-58 L34,0 L0,58 L-34,0 Z" stroke-width="5"/>
+    <path d="M0,-30 L17,0 L0,30 L-17,0 Z" fill="#454d60" stroke-width="2.5"/>
+    <path d="M-58,0 H-34 M34,0 H58 M0,-70 V-58 M0,58 V70" stroke-width="3"/>
+  </g>
+
+  <!-- 標題下面（y 89）、底下說明上面（y 761）的飾線 -->
+  <g stroke="#5a6276" stroke-width="2">
+    <line x1="112" y1="89" x2="1128" y2="89"/>
+    <line x1="112" y1="761" x2="1128" y2="761"/>
+  </g>
+  <use href="#tip" transform="translate(82,89)"/><use href="#tip" transform="translate(1158,89) scale(-1,1)"/>
+  <use href="#tip" transform="translate(82,761)"/><use href="#tip" transform="translate(1158,761) scale(-1,1)"/>
+
+  <!-- 四角發光的金色飾角 -->
+  <use href="#corner"/>
+  <use href="#corner" transform="translate(1240,0) scale(-1,1)"/>
+  <use href="#corner" transform="translate(0,876) scale(1,-1)"/>
+  <use href="#corner" transform="translate(1240,876) scale(-1,-1)"/>
+</svg>

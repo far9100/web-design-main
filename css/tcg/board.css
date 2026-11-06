@@ -5,7 +5,7 @@
    影片裡遊戲畫面在 (96,54)–(1824,1026)，舞台座標 = (影片座標 − (96,54)) ÷ 0.9
    ============================================================ */
 .tcg {
-  --num-font: "Georgia", "Times New Roman", "Noto Serif TC", serif;   /* 卡片上的數字（用的地方都加 lining-nums：影片的數字是等高的） */
+  --num-font: var(--font);         /* 卡片上的數字：和其他字同一套（2026-11-06 統一字型；原本是 Georgia） */
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -32,17 +32,15 @@
   transition: opacity .3s linear, visibility 0s .3s;
 }
 
-.part.is-cut { transition: none; }   /* 要立刻消失、立刻出現時（換場的黑畫面之後）加上這個 */
-
 /* ------------------------------------------------------------
    牌桌：底圖，和初始手牌、重擲骰子時蓋在上面讓整張變暗的一層
    ------------------------------------------------------------ */
-/* 牌桌圖來自 HoYoLAB wiki（reference/fetch-card-boxes.py 下載，images/boards/ 裡有 7 個牌桌，換檔名就能換）。
+/* 牌桌圖來自 HoYoLAB wiki（tools/fetch-card-boxes.py 下載，images/boards/ 裡有 7 個牌桌，換檔名就能換）。
    wiki 的圖是整張桌子，對局時鏡頭拉近：放大 1.5 倍、置中，木框的菱形和四角的方塊才會對上影片 */
 .board {
   position: absolute;
   inset: 0;
-  background: url("../../images/boards/蒙德.png") center / 2880px 1620px;
+  background: url("../../images/boards/mondstadt.png") center / 2880px 1620px;
 }
 
 .board__dim {
@@ -394,12 +392,12 @@
   list-style: none;
 }
 
-/* 骰子欄的小骰子：直接貼骰面的圖（images/dice/，和 3D 骰子同一張） */
+/* 骰子欄的小骰子：直接貼骰面（邊框 + 圖，和 3D 骰子同一套；js/tcg/dice.js 的 railDie） */
 .rail-die {
   width: 38px;
   height: 38px;
-  border-radius: 18%;
-  background: #e6d9bc center / cover no-repeat;
+  border-radius: 7.3%;
+  background: #ddd2bb center / cover no-repeat;
   box-shadow: 0 2px 4px rgba(0, 0, 0, .45), inset 0 0 3px rgba(70, 50, 20, .4);
 }
 
@@ -515,11 +513,11 @@
 }
 
 /* ------------------------------------------------------------
-   右下角：三顆技能鈕（下面是費用）、選出戰角色時的「出戰角色」鈕
+   右下角：技能鈕（下面是費用）、選出戰角色時的「出戰角色」鈕
    ------------------------------------------------------------ */
-.skills {
+.skills {                           /* 右邊對齊：三顆時和原本一樣在 1556–1876，四顆以上往左長，不會超出畫面 */
   position: absolute;
-  left: 1556px;
+  right: 44px;
   top: 905px;
   display: flex;
   gap: 4px;
@@ -532,19 +530,41 @@
   width: 104px;
 }
 
-/* 古銅色的圓盤：外圈淺色的邊、裡面一圈壓下去的凹槽。
+/* 古銅色的圓盤（影片 105.5、107.0 秒）：外面一圈淺銅色的寬邊、一道深色凹槽，裡面一圈四瓣花形的淺色線。
    平常（還沒輪到我方）是暗的；輪到我方時（.tcg.is-my-turn）變亮、圖示變白，
-   元素爆發充能不夠（.is-locked）時維持暗的 */
+   元素爆發充能不夠（.is-locked）時維持暗的；元素爆發的圓盤外面多一個四角尖的灰框 */
 .skill__disc {
-  --rim: #7e6f5c;
-  --face: #7c5e44;
+  --rim: #a07a5a;
+  --groove: #6e5038;
+  --face: #8a6a4c;
+  --lobe: #a88664;
   position: relative;
   width: 90px;
   height: 90px;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--face), #fff 12%), var(--face) 62%, color-mix(in srgb, var(--face), #000 18%) 64%, color-mix(in srgb, var(--face), #fff 6%) 68%, var(--face));
-  box-shadow: 0 0 0 3px var(--rim), 0 0 0 6px #4e3a2d, 0 4px 8px rgba(0, 0, 0, .45), inset 0 2px 6px rgba(255, 230, 200, .2);
-  transition: transform .1s linear, box-shadow .1s, background-color .2s;
+  background: radial-gradient(circle, color-mix(in srgb, var(--face), #fff 8%) 20%, var(--face) 70%);
+  box-shadow: inset 0 0 0 7px var(--rim), inset 0 0 0 10px var(--groove), 0 0 0 2px #4a3526, 0 3px 6px rgba(0, 0, 0, .4);
+  transition: transform .1s linear, box-shadow .1s;
+}
+
+.skill__disc::before {             /* 四瓣花形的線 */
+  content: "";
+  position: absolute;
+  inset: 4px;
+  background: var(--lobe);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M31.1 31.1A19 19 0 1 1 68.9 31.1A19 19 0 1 1 68.9 68.9A19 19 0 1 1 31.1 68.9A19 19 0 1 1 31.1 31.1Z' fill='none' stroke='%23000' stroke-width='4.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M31.1 31.1A19 19 0 1 1 68.9 31.1A19 19 0 1 1 68.9 68.9A19 19 0 1 1 31.1 68.9A19 19 0 1 1 31.1 31.1Z' fill='none' stroke='%23000' stroke-width='4.5' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+
+.skill[data-type="burst"] .skill__disc { --rim: #6a625a; --groove: #4f4842; }
+.skill[data-type="burst"] .skill__disc::after {   /* 元素爆發：圓盤後面的四角尖框，只露出圓外的部分 */
+  content: "";
+  position: absolute;
+  inset: 1px;
+  background: #554d46;
+  clip-path: polygon(0 0, 50% 32%, 100% 0, 68% 50%, 100% 100%, 50% 68%, 0 100%, 32% 50%);
+  -webkit-mask: radial-gradient(circle, transparent 46px, #000 46.5px);
+  mask: radial-gradient(circle, transparent 46px, #000 46.5px);
 }
 
 .skill__disc img {
@@ -557,11 +577,9 @@
   transition: opacity .2s, filter .2s;
 }
 
-.tcg.is-my-turn .skill:not(.is-locked) .skill__disc { --rim: #ad815e; --face: #a06641; }
+.tcg.is-my-turn .skill:not(.is-locked) .skill__disc { --rim: #d08f5c; --groove: #94562e; --face: #b5713f; --lobe: #d39663; }
 .tcg.is-my-turn .skill:not(.is-locked) .skill__disc img { filter: brightness(1.35) drop-shadow(0 0 2px rgba(255, 245, 220, .6)); opacity: 1; }
-.tcg.is-my-turn .skill.is-locked .skill__disc { --rim: #6c594b; --face: #7d5f43; }
 
-.tcg.is-my-turn .skill:not(.is-locked):hover .skill__disc { transform: scale(1.06); box-shadow: 0 0 0 4px #f0d49a, 0 0 0 7px #5c4334, 0 0 16px rgba(255, 220, 150, .7), inset 0 0 12px rgba(50, 30, 15, .6); transition-duration: .05s; }
 .tcg.is-my-turn .skill:not(.is-locked):active .skill__disc { transform: scale(.95); }
 
 .skill__cost {
@@ -571,42 +589,53 @@
   font-size: 11.5px;
 }
 
+.skill__cost .cost > b {           /* 技能鈕下面的數字：粗的無襯線字、白字深色描邊 */
+  font-family: var(--font);
+  font-size: 2em;
+  font-weight: 800;
+  -webkit-text-stroke: .1em color-mix(in srgb, var(--rim), #000 35%);
+  paint-order: stroke fill;
+}
+
+.tcg.is-my-turn .skill.is-locked .skill__cost .cost:not(.cost--energy) { filter: brightness(.78) saturate(.75); }   /* 用不了的技能：費用暗一點 */
+
 .deploy-btn {                       /* 出戰角色 */
   position: absolute;
   left: 1740px;
   top: 846px;
   width: 160px;
-  height: 160px;
+  height: 164px;
 }
 
-.deploy-btn__label {
+.deploy-btn__label {               /* 米白色的框，下緣的小尖角指著圓鈕 */
   position: absolute;
-  left: 0;
-  top: 0;
-  width: 160px;
-  height: 50px;
-  border-radius: 25px;
+  left: -10px;
+  top: -2px;
+  width: 180px;
+  height: 64px;
+  padding-bottom: 10px;
   display: grid;
   place-items: center;
-  background: linear-gradient(#f4efe4, #e2d9c6);
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, .5), 0 3px 6px rgba(0, 0, 0, .35);
-  font-size: 23px;
-  color: #3b4354;
+  background: url("../../icons/tcg/deploy-label.svg") center / 100% 100% no-repeat;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .35));
+  font-size: 25px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #3a4256;
 }
 
-.deploy-btn__disc {
+.deploy-btn__disc {                /* 圓鈕的外圈、花邊、發亮的中心都畫在 deploy.svg 裡 */
   position: absolute;
-  left: 34px;
+  left: 30px;
   top: 64px;
-  width: 92px;
-  height: 92px;
+  width: 100px;
+  height: 100px;
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 35%, #ffb35a, #e9771f 70%, #c45a12);
-  box-shadow: 0 0 0 5px #f6c27a, 0 0 0 8px #6b4a2e, 0 0 18px rgba(255, 160, 60, .55);
+  box-shadow: 0 0 16px 2px rgba(255, 160, 60, .5), 0 3px 6px rgba(0, 0, 0, .35);
   transition: transform .1s linear;
 }
 
-.deploy-btn__disc img { width: 100%; height: 100%; padding: 14px; }
+.deploy-btn__disc img { display: block; width: 100%; height: 100%; }
 .deploy-btn:hover .deploy-btn__disc { transform: scale(1.06); transition-duration: .05s; }
 .deploy-btn:active .deploy-btn__disc { transform: scale(.95); }
 .deploy-btn[aria-disabled="true"] .deploy-btn__disc { transform: none; }   /* 還沒選角色：外觀不變，只是按了沒反應 */
@@ -615,22 +644,8 @@
 .deploy-btn__label { transition: opacity .12s; }
 .deploy-btn.is-pressed .deploy-btn__label { opacity: 0; }
 .deploy-btn.is-pressed .deploy-btn__disc {
-  background: radial-gradient(circle at 50% 40%, #fffbe0, #ffe27a 55%, #f4b93a);
-  box-shadow: 0 0 0 5px #fff1b8, 0 0 0 8px #8a6a3a, 0 0 26px 8px rgba(255, 225, 120, .8);
-}
-
-/* 右下角的 UID（對話和對局都有） */
-.uid {
-  position: absolute;
-  z-index: 50;
-  right: 39px;
-  top: 1047px;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 23px;
-  font-weight: 700;
-  color: #fff;
-  text-shadow: 0 0 3px rgba(0, 0, 0, .6);
-  pointer-events: none;
+  filter: brightness(1.25) saturate(.85) hue-rotate(12deg);
+  box-shadow: 0 0 26px 8px rgba(255, 225, 120, .8);
 }
 
 /* 對話時右上角的牌組名稱（劇本裡寫了「牌組：」才出現，同時藏起右上角的圓鈕） */

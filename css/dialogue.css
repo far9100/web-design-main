@@ -29,7 +29,7 @@
 }
 
 /* 台詞一個字一個字出現：整句一開始就排好位置，還沒輪到的字是透明的（.ch），輪到了才浮現（.is-on）。
-   出字的速度在 timing.js 的 type */
+   出字的速度在 data/timing.js 的 type */
 .ch { opacity: 0; }
 .ch.is-on { opacity: 1; transition: opacity .06s linear; }
 
@@ -155,7 +155,7 @@
 
 .dialogue__lit { transform: scale(.97); }   /* 比框小一點點：光疊加上去之後，亮的範圍才不會比遊戲的寬 */
 
-/* 小三角：上緣從菱形中心下面 0.52px 移到 6.47px 再回來，像正弦波那樣平順；一個來回的秒數在 timing.js 的 bounce.next */
+/* 小三角：上緣從菱形中心下面 0.52px 移到 6.47px 再回來，像正弦波那樣平順；一個來回的秒數在 data/timing.js 的 bounce.next */
 .dialogue__tip { animation: next-bob calc(var(--next-bounce, 1s) / 2) cubic-bezier(.37, 0, .63, 1) infinite alternate; }
 
 @keyframes next-bob {                /* 往下移動的距離 */
@@ -262,9 +262,9 @@
 }
 
 /* ------------------------------------------------------------
-   羊皮紙樣式（dialogue.js 寫了「樣式：羊皮紙」之後的台詞，.stage 會帶 data-box="scroll"）
-   底框和名字橫幅是 images/scroll.png 一整張圖；文字改成靠左、深褐色、沒有外框。
-   名字後面有括號的小字時（.has-note），橫幅上方多一塊木牌 images/scroll-tab.png。
+   羊皮紙樣式（data/dialogue.js 寫了「樣式：羊皮紙」之後的台詞，.stage 會帶 data-box="scroll"）
+   底框和名字橫幅是 images/scroll.svg 一整張圖；文字改成靠左、深褐色、沒有外框。
+   名字後面有括號的小字時（.has-note），橫幅上方多一塊木牌 images/scroll-tab.svg。
    ------------------------------------------------------------ */
 .dialogue__scroll,
 .dialogue__tab,
@@ -351,7 +351,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  animation: arrow-bob calc(var(--arrow-bounce, 1.4s) / 2) ease-in-out infinite alternate;   /* 速度在 timing.js 的 bounce.arrow */
+  animation: arrow-bob calc(var(--arrow-bounce, 1.4s) / 2) ease-in-out infinite alternate;   /* 速度在 data/timing.js 的 bounce.arrow */
 }
 
 @keyframes arrow-bob {               /* 箭頭小幅上下移動：往下移動的距離 */

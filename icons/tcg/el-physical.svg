@@ -1,0 +1,22 @@
+<!-- 物理傷害的小圖示（說明文字裡〔物理傷害〕前面、規則解釋的標題）：照原版，金橙色的圓盤上斜放一把劍。和元素圖示（el-*.svg）一樣大小使用 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="disc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7d58c"/>
+      <stop offset=".55" stop-color="#e0a24c"/>
+      <stop offset="1" stop-color="#b8742c"/>
+    </linearGradient>
+    <linearGradient id="blade" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff4dc"/>
+      <stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <!-- 圓盤：左下缺一角，劍從那裡斜穿出去 -->
+  <path d="M24,5 A19,19 0 1 1 7.6,33.6 L14,27.5 A11.5,11.5 0 1 0 20.5,13.5 Z" fill="url(#disc)" stroke="#8a5420" stroke-width="1.2" stroke-linejoin="round"/>
+  <!-- 劍身：左下往右上 -->
+  <path d="M8,40 L33.5,14.5 L38.5,9.5 L37,15 L11.5,40.5 Z" fill="url(#blade)" stroke="#8a5420" stroke-width="1.1" stroke-linejoin="round"/>
+  <!-- 護手、劍柄 -->
+  <path d="M7.2,33.8 L14.2,40.8" stroke="#8a5420" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M7.2,33.8 L14.2,40.8" stroke="#f2c063" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M9.4,38.6 L5,43" stroke="#8a5420" stroke-width="3" stroke-linecap="round"/>
+</svg>

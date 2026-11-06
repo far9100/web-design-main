@@ -1,10 +1,7 @@
 /* ============================================================
    七聖召喚：攻擊和效果發動的特效（照「原神 2026-10-25 18-55-10.mp4」逐格看的）
-     蓄力：卡牌轉向目標（我方的牌上緣、對方的牌下緣對著目標）、往反方向退、放大（63.87、78.47）
-     普通攻擊：往前揮，從卡牌中心射出一發元素特效，命中對方卡牌中心（使用者指定的做法；錄影 78.7 是整張牌翻過去）
-     元素戰技：蓄力時邊框冒出元素特效 → 整張牌化成元素板、翻轉著丟到目標 → 從半路回來（63.6–64.67、406.8–407.6）
-     元素爆發：卡牌不動（卡面裡的動畫不做）→ 白金閃光、原地化成元素板 → 光球繞弧線匯到目標（風）或直接命中（水）→ 泡泡、環
-               （217.6–218.9、193.6–194.3）；沒有傷害的爆發：白色光弧、卡牌變白、紋章（334.4–336.4）
+     有傷害的普通攻擊、元素戰技、元素爆發（使用者指定的做法）：邊框散發傷害元素顏色的特效、卡牌轉向目標 → 撞向對面的卡牌
+     沒有傷害的爆發：白色光弧、卡牌變白、紋章（334.4–336.4）
      命中：白熱的閃光、放射的光線、衝擊環、元素的碎屑（79.0、64.33、235.33）
      召喚物、狀態：那張牌（狀態的話是角色牌）先亮一團元素光（234.9、246.0），再射出；狀態圖示閃一下金光（235.1）
      角色的效果發動（被動技能）：金色光弧從外面旋進卡牌 → 卡牌一亮 → 金環擴散、邊框金光（48.9–49.9）
@@ -16,20 +13,17 @@
 /* ------------------------------------------------------------
    元素的顏色：core 最亮的中心、main 主色、deep 外圈的深色、num 傷害數字（米白圓盤上看得清楚的顏色）
    ------------------------------------------------------------ */
-const AFX_EL = {
-  physical: { core: [255, 255, 240], main: [255, 220, 120], deep: [255, 140, 40] },
-  pyro: { core: [255, 246, 214], main: [255, 150, 62], deep: [232, 62, 22] },
-  hydro: { core: [236, 252, 255], main: [110, 200, 255], deep: [28, 110, 232] },
-  electro: { core: [250, 236, 255], main: [204, 138, 255], deep: [118, 46, 222] },
-  cryo: { core: [255, 255, 255], main: [178, 238, 255], deep: [76, 176, 236] },
-  anemo: { core: [236, 255, 250], main: [122, 242, 212], deep: [26, 168, 138] },
-  geo: { core: [255, 248, 222], main: [255, 212, 104], deep: [204, 136, 24] },
-  dendro: { core: [246, 255, 226], main: [176, 232, 84], deep: [78, 156, 28] },
-};
-const AFX_GOLD = { core: [255, 252, 236], main: [255, 220, 130], deep: [236, 160, 40] };
-const afxPal = el => AFX_EL[el] || AFX_EL.physical;
 const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const mixRgb = (a, b, k) => [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * k));
+
+/* 七元素：main 就是 js/tcg/render.js 的 ELEMENT_COLORS（和附著圖示、傷害數字同一個顏色），core 往白色混、deep 往黑色混；物理維持白、金 */
+const AFX_EL = { physical: { core: [255, 255, 240], main: [255, 220, 120], deep: [255, 140, 40] } };
+for (const [el, hex] of Object.entries(ELEMENT_COLORS)) {
+  const main = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  AFX_EL[el] = { core: mixRgb(main, [255, 255, 255], .8), main, deep: mixRgb(main, [0, 0, 0], .35) };
+}
+const AFX_GOLD = { core: [255, 252, 236], main: [255, 220, 130], deep: [236, 160, 40] };
+const afxPal = el => AFX_EL[el] || AFX_EL.physical;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const easeOut = k => 1 - Math.pow(1 - k, 3);
 
@@ -905,38 +899,41 @@ function afxBorderParticle(push, e, el, pal, power) {
 }
 
 /* ------------------------------------------------------------
-   攻擊者卡牌的動作（第五輪逐格重看：78.2–79.3 普攻、63.4–64.67 和 406.8–407.6 戰技、217.6–218.9 和 192.4–194.3 爆發）
-     attackAim：卡牌轉向目標——我方的牌「上緣」、對方的牌「下緣」對著目標（63.87 菈烏瑪往左上打：逆時針約 40°；
-                78.47 雅珂達往右下打：逆時針約 45°），並往目標的反方向退
-     attackWindup：普攻、戰技：抬起、放大到約 1.5 倍、往後退、轉向目標；戰技同時邊框冒出元素特效。
-                   爆發：錄影裡卡牌不動（那段是卡面裡的動畫，照指示不做），只有邊框特效。回傳的 ready 是蓄力完成
-     attackRelease：普攻：往目標揮、從卡牌中心射出（使用者指定的做法）；
-                    戰技：整張牌化成元素板、翻轉著丟到目標，命中後從半路回來（throwRelease）；
-                    爆發：白金閃光 → 原地化成元素板 → 風（和其他元素）兩顆光球繞大弧線匯到目標、水直接命中 → 泡泡、環（burstRelease）。
-                    回傳的 Promise 在命中（該跳數字）時 resolve；w.returning 是卡牌回到原位
+   攻擊者卡牌的動作（使用者指定的做法）：
+     有傷害的普通攻擊、元素戰技、元素爆發都一樣：
+       attackWindup：卡牌的邊框散發傷害元素顏色的特效（afxBorder），同時轉向目標——我方的牌「上緣」、對方的牌「下緣」對著目標——
+                     往目標的反方向退、放大；三種的差別只在力道（普攻最輕、爆發最重：退得多、放得大、邊框更旺、蓄得更久）
+       attackRelease：卡牌加速撞向對面的卡牌，撞到的那一刻在接觸點爆開元素的衝擊特效（這時才扣血、跳數字），
+                      再往回彈一點、回到原位。回傳的 Promise 在撞到時 resolve；w.returning 是卡牌回到原位
+     沒有傷害的技能（召喚、加狀態…）：戰技、爆發只有邊框特效，蓄力完一亮、回到原位（爆發照錄影 334.4–336.4 加白色光弧和紋章）
+     特技：往目標揮、射出投射物（swingRelease）
    ------------------------------------------------------------ */
-/* 角色專屬的部分（照錄影）：雅珂達爆發的光球是貓掌（217.8）、菈烏瑪沒有傷害的爆發有鹿角紋章（335.2）、哥倫比婭被動的追加傷害是月環（409.7） */
-const AFX_SIG = { Jahoda: { orb: 'paw' }, Lauma: { emblem: 'antler' }, Columbina: { passive: 'moon' } };
+/* 角色專屬的部分（照錄影）：菈烏瑪沒有傷害的爆發有鹿角紋章（335.2）、哥倫比婭被動的追加傷害是月環（409.7） */
+const AFX_SIG = { lauma: { emblem: 'antler' }, columbina: { passive: 'moon' } };
 const afxSig = path => AFX_SIG[String(path || '').split('/').pop()] || {};
 
-function attackAim(card, target) {
+function attackAim(card, target, full = false) {
   const a = centerOf(card);
   const own = card.dataset.who !== '1';
   const b = target ? centerOf(target) : { x: a.x, y: a.y + (own ? -300 : 300) };
   const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
   const d = { x: (b.x - a.x) / len, y: (b.y - a.y) / len };
   const deg = (own ? Math.atan2(d.x, -d.y) : Math.atan2(-d.x, d.y)) * 180 / Math.PI;   // 順時針為正
-  return { a, b, d, len, rot: Math.max(-60, Math.min(60, deg * .9)) };
+  return { a, b, d, len, rot: full ? Math.max(-80, Math.min(80, deg)) : Math.max(-60, Math.min(60, deg * .9)) };   // 撞擊要整張對準目標
 }
 
+/* 撞擊的力道：dur 轉向、後退花的時間，hold 到位後邊框繼續蓄多久，lunge 衝過去的時間，power 邊框特效的大小，impact 衝擊特效的大小 */
+const RAM = {
+  normal: { delay: 0, dur: 320, hold: 160, back: 90, scale: 1.25, lunge: 150, power: .8, impact: 1.2 },
+  skill: { delay: 100, dur: 380, hold: 320, back: 130, scale: 1.35, lunge: 170, power: 1.05, impact: 1.5 },
+  burst: { delay: 150, dur: 520, hold: 650, back: 170, scale: 1.45, lunge: 190, power: 1.45, impact: 2 },
+};
+
 function attackWindup(card, target, kind, el, path) {
-  const aim = attackAim(card, target);
-  /* hold：到位之後停多久才算蓄力完成（邊框繼續發光）。時間從橫幅亮起算（錄影 63.2）：
-     戰技 +0.4 秒開始動、+0.53 秒到位、停到 +0.8 秒，接著化成元素板（+0.87）、命中（+1.13）；
-     爆發錄影是卡面裡的動畫 1.3–1.9 秒（不做），這裡只留 1.2 秒的邊框蓄力 */
-  const spec = {
-    normal: { dur: 420, delay: 0, hold: 0, back: 150, scale: 1.45 },      // 78.27：退到很後面、放大約 1.5 倍
-    skill: { dur: 170, delay: 380, hold: 200, back: 140, scale: 1.5 },     // 63.6–63.73 退、轉；64.0 化成元素板
+  const ram = target && RAM[kind];
+  const aim = attackAim(card, target, !!ram);
+  const spec = ram || {
+    skill: { dur: 170, delay: 380, hold: 200, back: 140, scale: 1.5 },
     technique: { dur: 460, delay: 120, hold: 0, back: 100, scale: 1.3 },
     burst: { dur: 1000, delay: 180, hold: 0, back: 0, scale: 1.05, still: true },
   }[kind] || { dur: 460, delay: 120, hold: 0, back: 100, scale: 1.3 };
@@ -944,19 +941,53 @@ function attackWindup(card, target, kind, el, path) {
   const pose = { translate: `${-aim.d.x * spec.back}px ${-aim.d.y * spec.back}px`, rotate: `${rot}deg`, scale: `${spec.scale}` };
   card.style.zIndex = '25';
   const anim = card.animate([{ translate: '0px 0px', rotate: '0deg', scale: '1' }, pose], { duration: spec.dur, delay: spec.delay, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'forwards' });
-  const w = { card, aim, d: aim.d, pose, rot, back: spec.back, scale: spec.scale, anim, border: null, el, kind, path, ready: wait(spec.delay + spec.dur + spec.hold) };
-  if (kind !== 'normal') w.borderTimer = setTimeout(() => { if (!w.released) w.border = afxBorder(card, el, kind === 'burst' ? 1.3 : 1); }, spec.delay);
+  const w = { card, aim, d: aim.d, pose, rot, back: spec.back, scale: spec.scale, anim, border: null, el, kind, path, ram, ready: wait(spec.delay + spec.dur + spec.hold) };
+  const power = ram ? ram.power : kind === 'burst' ? 1.3 : 1;
+  if (ram || kind !== 'normal') w.borderTimer = setTimeout(() => { if (!w.released) w.border = afxBorder(card, el, power); }, spec.delay);
   return w;
 }
 
 function attackRelease(w, target, el, opts = {}) {
   if (!target) { attackFinish(w); return wait(160); }
-  if (w.kind === 'skill') return throwRelease(w, target, el);
-  if (w.kind === 'burst') return burstRelease(w, target, el);
+  if (w.ram) return ramRelease(w, target, el);
   return swingRelease(w, target, el, opts);
 }
 
-/* 普攻（和特技）：往目標揮出去（保持對準目標的角度），同時從卡牌中心射出投射物；命中後慢慢回到原位 */
+/* 撞擊：從後退的位置加速衝向目標，衝到兩張牌的邊緣疊上一點為止 → 接觸點爆開衝擊特效、邊框一亮 →
+   往回彈一點、停一下、回到原位 */
+function ramRelease(w, target, el) {
+  const { card, aim, d, pose, ram } = w;
+  w.released = true;
+  clearTimeout(w.borderTimer);
+  if (!w.border) w.border = afxBorder(card, el, ram.power);
+  const to = centerOf(target);
+  const len = Math.hypot(to.x - aim.a.x, to.y - aim.a.y);
+  const reach = (card.offsetHeight * 1.1 + target.offsetHeight) / 2 * .78;     // 兩張牌的中心停在這個距離：邊緣剛好撞進去一點
+  const travel = Math.max(0, len - reach);
+  const hitPose = { translate: `${d.x * travel}px ${d.y * travel}px`, rotate: `${w.rot}deg`, scale: '1.1' };
+  const bounce = travel - 46 * ram.power;
+  w.anim.cancel();
+  const lunge = card.animate([pose, hitPose], { duration: ram.lunge, easing: 'cubic-bezier(.6, 0, .9, .6)', fill: 'forwards' });
+  const hit = done(lunge).then(() => {
+    const at = { x: to.x - d.x * target.offsetHeight * .38, y: to.y - d.y * target.offsetHeight * .38 };   // 接觸點：目標靠攻擊者那一側
+    afxImpact(at.x, at.y, el, ram.impact);
+    w.border.flash();
+  });
+  w.returning = hit.then(() => {
+    const back = card.animate([
+      hitPose,
+      { translate: `${d.x * bounce}px ${d.y * bounce}px`, rotate: `${w.rot * .8}deg`, scale: '1.12', offset: .22, easing: 'ease-in-out' },
+      { translate: `${d.x * bounce}px ${d.y * bounce}px`, rotate: `${w.rot * .8}deg`, scale: '1.12', offset: .4, easing: 'cubic-bezier(.4, 0, .2, 1)' },
+      { translate: '0px 0px', rotate: '0deg', scale: '1' },
+    ], { duration: 620 + ram.power * 120 });
+    lunge.cancel();
+    w.border.stop();
+    return done(back);
+  }).then(() => { card.style.zIndex = ''; });
+  return hit;
+}
+
+/* 特技：往目標揮出去（保持對準目標的角度），同時從卡牌中心射出投射物；命中後慢慢回到原位 */
 function swingRelease(w, target, el, { power } = {}) {
   const { card, d, pose } = w;
   w.released = true;
@@ -964,8 +995,8 @@ function swingRelease(w, target, el, { power } = {}) {
   if (w.border) w.border.flash();
   const from = centerOf(card);
   const to = centerOf(target);
-  const lunge = Math.hypot(to.x - from.x, to.y - from.y) * (w.kind === 'normal' ? .55 : .45);
-  const fly = w.kind === 'normal' ? 160 : 240;
+  const lunge = Math.hypot(to.x - from.x, to.y - from.y) * .45;
+  const fly = 240;
   const swing = card.animate([
     pose,
     { translate: `${d.x * lunge}px ${d.y * lunge}px`, rotate: `${w.rot * .6}deg`, scale: '1.15', offset: fly / (fly + 520), easing: 'cubic-bezier(.2, .7, .3, 1)' },
@@ -973,73 +1004,7 @@ function swingRelease(w, target, el, { power } = {}) {
   ], { duration: fly + 520, easing: 'cubic-bezier(.5, 0, .9, .5)' });
   w.anim.cancel();
   w.returning = done(swing).then(() => { card.style.zIndex = ''; if (w.border) w.border.stop(); });
-  return afxProjectile(from, to, el, {
-    power: power || (w.kind === 'normal' ? .95 : 1.05), dur: w.kind === 'normal' ? .16 : .22, curve: .04, blade: w.kind === 'normal' ? .6 : 1,
-    onHit: () => afxImpact(to.x, to.y, el, w.kind === 'normal' ? 1.5 : 1.15),   // 普攻的爆光最大（79.0 蓋住兩張牌）
-  });
-}
-
-/* 元素戰技（64.0–64.67）：整張牌化成元素板（0.07 秒）→ 原位空掉、元素板一邊繞自己的直軸翻轉一邊飛到目標（0.21 秒，
-   到的時候是側面的一條）→ 大爆光 → 牌從半路（約 45% 的地方）出現、斜著轉回原位 */
-function throwRelease(w, target, el) {
-  const { card, aim } = w;
-  w.released = true;
-  clearTimeout(w.borderTimer);
-  if (w.border) w.border.stop();
-  const slab = afxSlab(card, el);
-  card.classList.add('is-thrown');
-  const to = centerOf(target);
-  const start = { x: -aim.d.x * w.back, y: -aim.d.y * w.back };
-  const end = { x: to.x - aim.a.x, y: to.y - aim.a.y };
-  const base = getComputedStyle(card).transform;   // 出戰角色本來就往前移 40px（CSS 的 transform），動畫的 transform 要接在後面
-  const pre = base && base !== 'none' ? `${base} ` : '';
-  const T0 = 70, T = 210;
-  w.anim.cancel();
-  const fly = card.animate([
-    { translate: `${start.x}px ${start.y}px`, rotate: `${w.rot}deg`, scale: `${w.scale}`, transform: `${pre}perspective(1600px) rotateY(0deg)` },
-    { translate: `${end.x}px ${end.y}px`, rotate: `${w.rot}deg`, scale: '.95', transform: `${pre}perspective(1600px) rotateY(-265deg)` },
-  ], { duration: T, delay: T0, easing: 'cubic-bezier(.35, 0, .7, .75)', fill: 'both' });   // 64.07→64.27 大致等速、稍微加速
-  const hit = afxPromise(T0 + T);
-  afxThrowTrail(fly, aim.a, start, end, el, (T0 + T) / 1000, () => {
-    afxImpact(to.x, to.y, el, 1.5);
-    hit.done();
-  });
-  w.returning = hit.then(() => {
-    slab.remove();
-    card.classList.remove('is-thrown');
-    fly.cancel();
-    const mid = { x: end.x * .45, y: end.y * .45 };
-    return done(card.animate([
-      { translate: `${mid.x}px ${mid.y}px`, rotate: `${-w.rot * .5}deg`, scale: '1.12', opacity: 0 },
-      { translate: `${mid.x * .82}px ${mid.y * .82}px`, rotate: `${-w.rot * .45}deg`, scale: '1.1', opacity: 1, offset: .12 },
-      { translate: '0px 0px', rotate: '0deg', scale: '1', opacity: 1 },
-    ], { duration: 400, easing: 'cubic-bezier(.25, .7, .3, 1)' }));
-  }).then(() => { card.style.zIndex = ''; });
-  return hit;
-}
-
-/* 元素爆發（217.7–218.9、193.6–194.3）：卡牌原地一團白金閃光、化成半透明的元素板（留到命中之後才淡回卡面）→
-   水：攻擊者外面包一顆大水球、同時目標整張被水泡包住再炸開；其他元素：兩顆光球（雅珂達是貓掌）拖著緞帶從兩邊繞大弧線匯到目標 →
-   光球＋泡泡 → 爆成帶輻條、星芒的環 */
-function burstRelease(w, target, el) {
-  const { card } = w;
-  w.released = true;
-  clearTimeout(w.borderTimer);
-  afxFlash(card);
-  const slab = afxSlab(card, el, true);
-  const from = centerOf(card), to = centerOf(target);
-  const hit = afxPromise(1300);
-  setTimeout(() => {
-    if (el === 'hydro') afxBurstSplash(card, target, () => hit.done());
-    else afxBurstOrbs(from, to, el, afxSig(w.path).orb, () => afxBurstBloom(to.x, to.y, el, () => hit.done()));
-  }, el === 'hydro' ? 180 : 60);                     // 水：193.67 化成元素板、193.87 才炸開；風：217.8 → 217.87 光球就出發
-  w.returning = hit.then(() => wait(380)).then(() => {
-    if (w.border) w.border.stop();
-    const back = card.animate([w.pose, { translate: '0px 0px', rotate: '0deg', scale: '1' }], { duration: 320, easing: 'ease-out' });
-    w.anim.cancel();
-    return Promise.all([slab.fade(420), done(back)]);
-  }).then(() => { card.style.zIndex = ''; });
-  return hit;
+  return afxProjectile(from, to, el, { power: power || 1.05, dur: .22, curve: .04, blade: 1, onHit: () => afxImpact(to.x, to.y, el, 1.15) });
 }
 
 /* 沒有傷害的技能（召喚、加狀態…）：戰技蓄力完一亮、回到原位；爆發照錄影 334.4–336.4（菈烏瑪）：白色光弧轉進卡牌 → 卡牌變白 →
@@ -1056,67 +1021,6 @@ function attackFinish(w) {
   return w.returning;
 }
 
-/* ------------------------------------------------------------
-   元素板（DOM，跟著卡牌一起動）：卡圖上蓋一層元素色的板子，生命值、充能還在上面（css/tcg/full-match.css 的 .afx-slab）
-   ------------------------------------------------------------ */
-function afxSlab(card, el, burst = false) {
-  const face = card.querySelector('.card__face') || card;
-  const node = make('span', `afx-slab afx-slab--${AFX_EL[el] ? el : 'physical'}${burst ? ' is-burst' : ''}`);
-  face.insertBefore(node, face.querySelector('.card__hp'));
-  const full = burst ? .84 : .96;
-  node.animate([{ opacity: 0 }, { opacity: full }], { duration: burst ? 120 : 70, fill: 'forwards' });
-  return {
-    fade(ms = 300) { return done(node.animate([{ opacity: full }, { opacity: 0 }], { duration: ms, fill: 'forwards' })).then(() => node.remove()); },
-    remove() { node.remove(); },
-  };
-}
-
-/* 丟出去的元素板後面的光痕、沿路的碎屑：位置照卡牌動畫目前的進度算（和合成執行緒上的卡牌同一個時鐘） */
-function afxThrowTrail(anim, home, start, end, el, arriveAt, onArrive) {
-  const pal = afxPal(el);
-  const hist = [];
-  let arrived = false;
-  afxAdd({
-    draw(ctx, t) {
-      const tm = anim.effect && anim.effect.getComputedTiming();
-      const k = tm && tm.progress != null ? tm.progress : 1;
-      const x = home.x + start.x + (end.x - start.x) * k, y = home.y + start.y + (end.y - start.y) * k;
-      if (!arrived) {
-        if (k > 0) hist.push({ x, y, t });
-        if (t >= arriveAt) { arrived = true; onArrive(); }
-      }
-      while (hist.length && t - hist[0].t > .12) hist.shift();
-      if (arrived && !hist.length) return false;
-      ctx.lineCap = 'round';
-      for (let i = 1; i < hist.length; i++) {
-        const q = Math.max(0, 1 - (t - hist[i].t) / .12);
-        ctx.beginPath();
-        ctx.moveTo(hist[i - 1].x, hist[i - 1].y);
-        ctx.lineTo(hist[i].x, hist[i].y);
-        ctx.globalAlpha = .5 * q;
-        ctx.strokeStyle = rgba(pal.deep, 1);
-        ctx.lineWidth = 70 * q;
-        ctx.stroke();
-        ctx.globalAlpha = .75 * q;
-        ctx.strokeStyle = rgba(pal.main, 1);
-        ctx.lineWidth = 34 * q;
-        ctx.stroke();
-        ctx.globalAlpha = q;
-        ctx.strokeStyle = rgba(pal.core, 1);
-        ctx.lineWidth = 8 * q;
-        ctx.stroke();
-      }
-      if (!arrived && k > 0) {
-        afxDot(ctx, pal.main, x, y, 120, .4);
-        afxDebris(afxParts, x, y, el, { n: 2, speed: .45, spread: 40 });
-      }
-      return true;
-    },
-  });
-}
-
-/* 沿著一串點、寬度從 w0 漸變到 w1 的形狀（緞帶、鹿角的枝）：建好路徑，由呼叫的地方填色或描邊；(ox, oy)、s 是位移和縮放；
-   ease 大於 1 時前段維持寬、後段才收細 */
 function afxTaperPath(ctx, pts, w0, w1, ox = 0, oy = 0, s = 1, ease = 1) {
   const L = [], Rt = [];
   pts.forEach(([x, y], i) => {
@@ -1129,258 +1033,6 @@ function afxTaperPath(ctx, pts, w0, w1, ox = 0, oy = 0, s = 1, ease = 1) {
   ctx.beginPath();
   [...L, ...Rt.reverse()].forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo'](ox + x * s, oy + y * s));
   ctx.closePath();
-}
-
-/* 爆發開始：卡牌上一團白金閃光、一顆四角星（217.667–217.733） */
-function afxFlash(card) {
-  const b = stageBox(card);
-  const x = b.x + b.w / 2, y = b.y + b.h / 2;
-  afxAdd({
-    draw(ctx, t) {
-      if (t > .32) return false;
-      const a = t < .06 ? t / .06 : Math.max(0, 1 - (t - .06) / .26);
-      afxDot(ctx, AFX_GOLD.main, x, y, b.h * 1.1, a * .8);
-      afxDot(ctx, AFX_GOLD.core, x, y, b.h * .7, a);
-      afxDot(ctx, [255, 255, 255], x, y, b.h * .42, a);
-      afxStar(ctx, x, y - b.h * .06, b.w * .5 * (1 + t * 1.5), .2, [255, 255, 255], a * .9);
-      return true;
-    },
-  });
-}
-
-/* 貓掌（雅珂達的爆發，217.8–218.13）：大肉球＋四顆小肉球，實心的元素色、亮邊 */
-function afxPaw(ctx, x, y, r, rot, pal, a) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(rot);
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.globalAlpha = Math.min(1, a);
-  ctx.fillStyle = rgba(mixRgb(pal.main, pal.deep, .45), 1);
-  ctx.strokeStyle = rgba(pal.core, 1);
-  ctx.lineWidth = r * .12;
-  ctx.beginPath();
-  ctx.ellipse(0, r * .28, r * .52, r * .42, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-  for (const [tx, ty, s] of [[-.62, -.22, .2], [-.24, -.56, .22], [.24, -.56, .22], [.62, -.22, .2]]) {
-    ctx.beginPath();
-    ctx.ellipse(tx * r, ty * r, s * r, s * r * 1.15, tx * .4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-  ctx.restore();
-  ctx.globalCompositeOperation = 'lighter';
-}
-
-/* 爆發的兩顆光球：從攻擊者出發，沿著以「攻擊者–目標」為直徑的橢圓，一顆走一邊，同時到目標（217.8–218.2，約 0.42 秒）；
-   後面拖著元素色的緞帶，沿路掉碎屑 */
-function afxBurstOrbs(from, to, el, style, onArrive) {
-  const pal = afxPal(el);
-  const dx = to.x - from.x, dy = to.y - from.y, dist = Math.hypot(dx, dy) || 1;
-  const ux = dx / dist, uy = dy / dist, vx = -uy, vy = ux;
-  const mx = (from.x + to.x) / 2, my = (from.y + to.y) / 2;
-  const A = dist / 2, B = Math.max(200, dist * .5);
-  const at = (th, s) => [mx + ux * A * Math.cos(th) + vx * B * Math.sin(th) * s, my + uy * A * Math.cos(th) + vy * B * Math.sin(th) * s];
-  const DUR = .42;
-  let arrived = false;
-  afxAdd({
-    draw(ctx, t) {
-      const k = Math.min(1, t / DUR);
-      const e = k < .5 ? 2 * k * k : 1 - Math.pow(2 - 2 * k, 2) / 2;
-      if (k >= 1 && !arrived) { arrived = true; onArrive(); }
-      if (t > DUR + .3) return false;
-      const fade = k < 1 ? 1 : Math.max(0, 1 - (t - DUR) / .3);
-      const head = Math.PI * (1 - e);
-      const tail = Math.min(Math.PI, head + Math.PI * .75);          // 緞帶一路拖回攻擊者附近（218.0）
-      ctx.lineCap = 'round';
-      for (const s of [1, -1]) {
-        const N = 28;
-        const pts = Array.from({ length: N + 1 }, (_, i) => at(tail + (head - tail) * i / N, s));   // 尾 → 頭
-        afxTaperPath(ctx, pts, 8, 40);
-        ctx.save();
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = fade * .72;
-        ctx.fillStyle = rgba(mixRgb(pal.main, pal.core, .35), 1);
-        ctx.fill();
-        ctx.restore();
-        ctx.globalAlpha = fade * .5;
-        ctx.strokeStyle = rgba(pal.core, 1);
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-        if (k < 1) {
-          const [hx, hy] = pts[N];
-          const [px, py] = pts[N - 2];
-          const ang = Math.atan2(hy - py, hx - px);
-          afxDot(ctx, pal.deep, hx, hy, 76, .45);
-          afxDot(ctx, pal.main, hx, hy, 44, .8);
-          if (style === 'paw') { afxDot(ctx, [255, 255, 255], hx, hy, 52, .55); afxPaw(ctx, hx, hy, 38, ang + Math.PI / 2, pal, 1); }
-          else { afxDot(ctx, pal.core, hx, hy, 30, 1); afxDot(ctx, [255, 255, 255], hx, hy, 14, 1); }
-          if (Math.random() < .7) afxDebris(afxParts, hx, hy, el, { n: 1, speed: .3, spread: 8 });
-        }
-      }
-      return true;
-    },
-  });
-}
-
-/* 爆發的命中（218.27–218.6）：目標上一顆白黃的光球＋元素色的泡泡長大（0.14 秒）→ 爆成一圈帶輻條的環、往外射的星芒；
-   約 0.22 秒時跳數字 */
-function afxBurstBloom(x, y, el, onHit) {
-  const pal = afxPal(el);
-  const stars = Array.from({ length: 7 }, (_, i) => ({ a: (i / 7) * Math.PI * 2 + rnd(-.25, .25), len: rnd(70, 140), s: rnd(18, 28) }));
-  let popped = false, hitDone = false;
-  afxAdd({
-    draw(ctx, t) {
-      if (t > 1.15) return false;
-      if (t < .2) {                                    // 光球＋泡泡
-        const k = Math.min(1, t / .14);
-        const f = t < .14 ? 1 : 1 - (t - .14) / .06;
-        const R = 100 + 60 * easeOut(k);
-        const g = ctx.createRadialGradient(x, y, 0, x, y, R);
-        g.addColorStop(0, rgba(pal.main, .3));
-        g.addColorStop(.7, rgba(pal.main, .45));
-        g.addColorStop(.92, rgba(pal.core, .9));
-        g.addColorStop(1, rgba(pal.main, .15));
-        ctx.globalAlpha = f;
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(x, y, R, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = .9 * f;
-        ctx.strokeStyle = rgba(pal.core, 1);
-        ctx.lineWidth = 4;
-        ctx.stroke();
-        ctx.globalAlpha = f;                           // 左上的反光
-        ctx.strokeStyle = rgba([255, 255, 255], 1);
-        ctx.lineWidth = 7;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.arc(x, y, R * .8, Math.PI * 1.1, Math.PI * 1.4);
-        ctx.stroke();
-        afxDot(ctx, [255, 246, 196], x, y, 80 * (.6 + .4 * k), f);
-        afxDot(ctx, [255, 255, 255], x, y, 40, f);
-      }
-      if (t >= .14) {                                  // 爆開：環、輻條、星芒
-        if (!popped) { popped = true; afxDebris(afxParts, x, y, el, { n: 30, speed: 1.15, spread: 46 }); }
-        const k = Math.min(1, (t - .14) / .55);
-        const R = 136 + 120 * easeOut(k);
-        const f = 1 - k;
-        const haze = Math.max(0, 1 - (t - .14) / .95);  // 爆開後留下的青色霧（218.53–218.9 目標整張被染成青色），用一般混色才染得上去
-        const hg = ctx.createRadialGradient(x, y, 0, x, y, 270);
-        hg.addColorStop(0, rgba(pal.deep, .5 * haze));
-        hg.addColorStop(.6, rgba(pal.deep, .32 * haze));
-        hg.addColorStop(1, rgba(pal.deep, 0));
-        ctx.save();
-        ctx.globalCompositeOperation = 'source-over';
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = hg;
-        ctx.fillRect(x - 270, y - 270, 540, 540);
-        ctx.restore();
-        for (const [lw, c, al] of [[26 * f + 4, pal.deep, .35], [9 * f + 2, pal.main, .85], [2.6, pal.core, 1]]) {
-          ctx.globalAlpha = al * f;
-          ctx.strokeStyle = rgba(c, 1);
-          ctx.lineWidth = lw;
-          ctx.beginPath();
-          ctx.arc(x, y, R, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        for (let i = 0; i < 18; i++) {
-          const a = (i / 18) * Math.PI * 2 + k * .5;
-          afxRay(ctx, x + Math.cos(a) * (R - 22), y + Math.sin(a) * (R - 22), a, 0, 30 * f + 8, 7, pal.core, pal.main, f);
-        }
-        for (const s of stars) {
-          const r = R * .75 + s.len * easeOut(k);
-          afxStar(ctx, x + Math.cos(s.a) * r, y + Math.sin(s.a) * r, s.s * (1 - .4 * k), s.a, [255, 255, 255], f);
-          afxRay(ctx, x + Math.cos(s.a) * r, y + Math.sin(s.a) * r, s.a + Math.PI, 0, s.len * .8 * f, 8, [255, 255, 255], pal.main, f * .8);
-        }
-      }
-      if (!hitDone && t >= .16) { hitDone = true; onHit(); }
-      return true;
-    },
-  });
-}
-
-/* 水的爆發（芙寧娜，193.87–194.3）：沒有飛行物——攻擊者外面包一顆大水球（左邊一道亮的弦月、往上飄的泡泡），
-   同時目標整張被亮白的水泡包住，0.07 秒後炸開成上下的水晶尖刺、水花 */
-function afxBurstSplash(card, target, onHit) {
-  const pal = afxPal('hydro');
-  const a = stageBox(card), b = stageBox(target);
-  const ax = a.x + a.w / 2, ay = a.y + a.h / 2, bx = b.x + b.w / 2, by = b.y + b.h / 2;
-  const spikes = Array.from({ length: 14 }, (_, i) => ({ a: (i % 2 ? -Math.PI / 2 : Math.PI / 2) + rnd(-.6, .6), len: rnd(200, 360), w: rnd(20, 36) }));
-  let burst = false, hitDone = false;
-  afxAdd({
-    draw(ctx, t) {
-      if (t > 1.15) return false;
-      /* 攻擊者外面的大水球 */
-      const sk = Math.min(1, t / .12), sf = t < .5 ? 1 : Math.max(0, 1 - (t - .5) / .6);
-      const R = a.h * (.78 + .1 * easeOut(sk));
-      const g = ctx.createRadialGradient(ax, ay, R * .2, ax, ay, R);
-      g.addColorStop(0, 'rgba(56, 132, 226, .28)');
-      g.addColorStop(.7, 'rgba(70, 150, 236, .42)');
-      g.addColorStop(1, 'rgba(120, 196, 255, .6)');
-      ctx.save();
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = sk * sf;
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(ax, ay, R, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      ctx.globalAlpha = .6 * sk * sf;
-      ctx.strokeStyle = rgba(pal.main, 1);
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.globalAlpha = sk * sf;
-      ctx.strokeStyle = rgba(pal.core, 1);
-      ctx.lineWidth = 10;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(ax, ay, R * .92, Math.PI * .62, Math.PI * 1.22);
-      ctx.stroke();
-      afxStar(ctx, ax - R * 1.02, ay + R * .12, 24 * sk, 0, [255, 255, 255], sk * sf);
-      /* 目標：整張被水泡包住 → 炸開 */
-      if (t < .3) {                                    // 193.93–194.13：一大團亮的藍白光（比卡牌大）
-        const f = t < .08 ? Math.min(1, t / .03) : Math.max(0, 1 - (t - .08) / .22);
-        afxDot(ctx, pal.main, bx, by, b.h * 1.45, .6 * f);
-        afxDot(ctx, pal.core, bx, by, b.h * 1.1, .85 * f);
-        afxDot(ctx, [255, 255, 255], bx, by, b.h * .75, f);
-      }
-      if (t < .15) {
-        const f = t < .08 ? Math.min(1, t / .03) : Math.max(0, 1 - (t - .08) / .07);
-        const gg = ctx.createRadialGradient(bx, by, 0, bx, by, b.h * .75);
-        gg.addColorStop(0, rgba([255, 255, 255], 1));
-        gg.addColorStop(.55, rgba(pal.core, .9));
-        gg.addColorStop(1, rgba(pal.main, .35));
-        ctx.globalAlpha = f;
-        ctx.fillStyle = gg;
-        afxRoundRect(ctx, bx - b.w * .72, by - b.h * .6, b.w * 1.44, b.h * 1.2, b.w * .38);
-        ctx.fill();
-        afxRay(ctx, bx, by, -Math.PI / 2, 0, b.h * .95, 12, [255, 255, 255], pal.core, f);
-        afxRay(ctx, bx, by, Math.PI / 2, 0, b.h * .95, 12, [255, 255, 255], pal.core, f);
-      }
-      if (t >= .08) {
-        if (!burst) {
-          burst = true;
-          afxDebris(afxParts, bx, by, 'hydro', { n: 44, speed: 1.35, spread: 56 });
-          for (let i = 0; i < 18; i++) afxEmit({ kind: 'bubble', c: pal.main, x: ax + rnd(-a.w * .7, a.w * .7), y: ay + rnd(-a.h * .3, a.h * .5), vy: rnd(-95, -30), vx: rnd(-15, 15), size: rnd(4, 10), life: rnd(.6, 1.1), fadeIn: .2 });
-        }
-        const k = Math.min(1, (t - .08) / .62), f = 1 - k;
-        afxDot(ctx, pal.main, bx, by, b.h * (.62 + .3 * k), .55 * f);
-        afxDot(ctx, pal.core, bx, by, b.h * .3, .7 * f);
-        for (const s of spikes) {
-          afxRay(ctx, bx, by, s.a, 20, s.len * (.55 + .45 * easeOut(k)), s.w * f + 3, [255, 255, 255], pal.main, f);
-        }
-        ctx.globalAlpha = .8 * f;
-        ctx.strokeStyle = rgba(pal.core, 1);
-        ctx.lineWidth = 10 * f + 2;
-        ctx.beginPath();
-        ctx.ellipse(bx, by, b.w * (.7 + .5 * easeOut(k)), b.h * (.5 + .3 * easeOut(k)), 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      if (!hitDone) { hitDone = true; onHit(); }
-      return true;
-    },
-  });
 }
 
 /* 沒有傷害的爆發（菈烏瑪，334.4–336.4）：白色光弧從外面旋進卡牌（0–0.45 秒）→ 卡牌變白、一圈白光（0.35–0.7）→

@@ -1,12 +1,12 @@
 /* ============================================================
    卡圖：照 card-main（C:\Users\fartw\Desktop\card-main）的作法做卡片的正面。
-   每張卡一個資料夾 art/<系列>/<角色>/：素材 + card.js（CARD({ name, frame, bg, chara, ... })，設定說明在 cards.js），
-   卡框是 effects/frames/frame_*.svg，由 effects/frame.js 畫到畫布上、銀框以上隨角度打光。
-   tcg-data.js 的角色牌、行動牌用 card: 'Invokation/Furina' 指定資料夾；沒有寫或找不到圖就顯示帶名字的色塊。
+   每張卡一個資料夾 art/<系列>/<角色>/：素材 + card.js（CARD({ name, frame, bg, chara, ... })，設定說明在 docs/cards.js），
+   卡框是 images/frames/frame-*.svg，由 js/card/frame.js 畫到畫布上、銀框以上隨角度打光。
+   data/tcg-data.js 的角色牌、行動牌用 card: 'invokation/furina' 指定資料夾；沒有寫或找不到圖就顯示帶名字的色塊。
    卡片的大小是 --w（px），這裡的位置全部用百分比算，所以卡片放大縮小、還沒放進畫面時都對。
-   要在 tcg-data.js、effects/*.js、js/tcg/render.js 之後載入（用到 make）
+   要在 data/tcg-data.js、js/card/*.js、js/tcg/render.js 之後載入（用到 make）
    ============================================================ */
-const CARD_TIERS = ['bronze', 'silver', 'gold', 'shiny'];      // 由低到高（卡框等級）
+const CARD_TIERS = ['bronze', 'silver', 'gold', 'shiny'];   // 由低到高（卡框等級）：銅、銀、金、璀璨（閃耀）；card.js 沒寫的當銀框（角色牌照玩家選的牌面，預設銅框）
 const CARD_BG_NAMES = ['background.png', 'background.jpg', 'background.webp', 'bg.png', 'bg.jpg'];
 const CARD_CHARA_NAMES = ['role.png', 'role.jpg', 'role.webp', 'chara.png', 'chara.jpg', 'character.png'];
 
@@ -17,16 +17,16 @@ const WIN = { left: .714, top: .417, width: 98.571, height: 99.167 };
 const WIN_ASPECT = WIN.height * CARD_ASPECT / WIN.width;
 const OUT_HEIGHT = 40 + WIN.top;                               // 破框層的高（卡片高度的 %）
 
-const tierOf = def => def && CARD_TIERS.includes(def.frame) ? def.frame : 'bronze';
+const tierOf = def => def && CARD_TIERS.includes(def.frame) ? def.frame : 'silver';
 const tierAtLeast = (def, tier) => CARD_TIERS.indexOf(tierOf(def)) >= CARD_TIERS.indexOf(tier);
 
 /* ------------------------------------------------------------
    載入 card.js：用 <script>（直接雙擊打開網頁也能用），card.js 呼叫 CARD(設定)，資料夾由 card.js 自己的位置決定。
-   同一個資料夾有 skills.js 的話（art/Invokation/tools/fetch_skills.py 從 wiki 下載）也一起載入：SKILLS([...]) 是技能圖示和相關卡牌。
+   同一個資料夾有 skills.js 的話（tools/fetch-skills.py 從 wiki 下載）也一起載入：SKILLS([...]) 是技能圖示和相關卡牌。
    載入完再依序找背景、角色圖的檔名；結果記在 cardDefs，同一張卡只載入一次。
-   path 可以寫「資料夾#名稱」：用那張角色牌 skills.js 裡同名那一項的卡圖（技能生成的事件牌、召喚物⋯），例如 'Invokation/Furina#聖俗雜座'
+   path 可以寫「資料夾#名稱」：用那張角色牌 skills.js 裡同名那一項的卡圖（技能生成的事件牌、召喚物⋯），例如 'invokation/furina#聖俗雜座'
    ------------------------------------------------------------ */
-const cardDefs = {};       // 'Invokation/Furina' → Promise（card.js 的設定，多了 dir、bgSrc、charaSrc、skills；失敗是 { err }）
+const cardDefs = {};       // 'invokation/furina' → Promise（card.js 的設定，多了 dir、bgSrc、charaSrc、skills；失敗是 { err }）
 const cardLoaded = {};
 const skillsLoaded = {};
 
@@ -46,7 +46,7 @@ function loadScript(src) {
   });
 }
 
-/* 名稱比對：不管空白和間隔號（wiki 寫「聖言述詠 · 終宵永眠」、tcg-data.js 可能寫「聖言述詠・終宵永眠」） */
+/* 名稱比對：不管空白和間隔號（wiki 寫「聖言述詠 · 終宵永眠」、data/tcg-data.js 可能寫「聖言述詠・終宵永眠」） */
 const sameName = (a, b) => (a || '').replace(/[\s·・•]/g, '') === (b || '').replace(/[\s·・•]/g, '');
 
 function probeImage(dir, names) {
@@ -94,12 +94,9 @@ function loadCardDef(path) {
   return cardDefs[path];
 }
 
-/* 對局會用到的卡先載入，換到對局時就不用等 */
-for (const data of [...Object.values(TCG.characters), ...Object.values(TCG.cards)]) loadCardDef(data.card);
-
 /* 技能圖示：先放自己畫的 icons/tcg/sk-<種類>.svg，角色牌的 skills.js 載入後換成 wiki 的圖示。
    照技能名稱找；找不到（例如 wiki 只有英文頁面）就用同種類的第幾個（第二個元素戰技 → wiki 的第二個元素戰技）。
-   data 是 tcg-data.js 的角色，skill 是它的一個技能 */
+   data 是 data/tcg-data.js 的角色，skill 是它的一個技能 */
 function skillIcon(img, data, skill) {
   img.src = `icons/tcg/sk-${skill.type}.svg`;
   loadCardDef(data && data.card).then(def => {
@@ -115,23 +112,30 @@ function skillIcon(img, data, skill) {
 
 /* ------------------------------------------------------------
    卡片正面的卡圖（由後到前）：插圖窗（背景分層、角色）→ 卡框 → 彩虹鍍膜（閃耀）→ 破框的角色上半。
-   card 是 .card，face 是 .card__face，width 是卡寬（px，算畫布的解析度用）。回傳插圖窗
+   card 是 .card，face 是 .card__face，width 是卡寬（px，算畫布的解析度用）；
+   frame 是指定的卡框（牌面外觀的預覽用），不寫就照 TCG.appearance（玩家選用的牌面，角色牌預設銅框）；
+   角色選用了皮膚（TCG.skinArt，js/tcg/decks.js 的外觀分頁）就畫皮膚那一張的卡圖，卡框一樣照玩家選的（皮膚有銅、銀、金、璀璨四種），
+   exact 是不換（外觀分頁的縮圖、預覽）。回傳插圖窗
    ------------------------------------------------------------ */
-function cardArt(card, face, path, name, width = 164) {
+function cardArt(card, face, path, name, width = 164, frame = null, exact = false) {
+  if (!exact && TCG.skinArt && TCG.skinArt[path]) {
+    frame = frame || TCG.appearance?.[path] || 'bronze';
+    path = TCG.skinArt[path];
+  }
   const win = make('div', 'card__win', face);
   make('span', 'card__label', win, name);
-  const frame = make('canvas', 'card__frame', face);
+  const canvas = make('canvas', 'card__frame', face);
   make('div', 'card__foil', face);
   const out = make('div', 'card__out', face);
-  const art = { card, win, out, frame, width, path, def: null, layers: [], charas: [] };
-  card.dataset.frame = 'bronze';
+  const art = { card, win, out, frame: canvas, width, path, def: null, layers: [], charas: [], tier: frame };
+  card.dataset.frame = 'silver';
   card._art = art;
   if (path && path.startsWith('images/')) {
     card.classList.add('card--printed');
     win.classList.add('has-art');
     const image = make('img', 'card__printed ready', win);
     image.src = path; image.alt = name || '';
-    frame.remove(); out.remove();
+    canvas.remove(); out.remove();
     return win;
   }
   sizeFrame(art);
@@ -153,7 +157,8 @@ function depthVars(def, depth) {
 function fillArt(art, def) {
   const { card, win, out } = art;
   // 錄影對局的角色框為金白色；保留牌組頁可自訂的原始框設定。
-  if (art.path?.startsWith('Invokation/')&&!art.path.includes('#')) def = Object.assign({}, def, {frame:TCG.appearance?.[art.path]||'gold',breakOut:false});
+  if (art.path?.startsWith('invokation/')&&!art.path.includes('#')) def = Object.assign({}, def, {frame:art.tier||TCG.appearance?.[art.path]||'bronze',breakOut:false});
+  else if (art.tier) def = Object.assign({}, def, { frame: art.tier });   // 皮膚：照玩家選的卡框（或外觀分頁預覽指定的），不照它自己 card.js 的
   art.def = def;
   card.dataset.frame = tierOf(def);
   card.classList.toggle('no-out', def.breakOut === false);
@@ -175,7 +180,7 @@ function fillArt(art, def) {
       el.alt = '';
       el.addEventListener('load', () => { layoutArt(art); el.classList.add('ready'); });
       el.src = spec.src.includes('/') ? spec.src : `${def.dir}/${spec.src}`;
-    } else {                                             // 程式繪製的特效：先找這張卡自己的，再找 effects/ 的共用特效
+    } else {                                             // 程式繪製的特效：先找這張卡自己的，再找 js/card/ 的共用特效
       layer.fx = (def.effects && def.effects[kind]) || EFFECTS[kind];
       if (!layer.fx) console.warn(`${def.name}：找不到特效「${kind}」`);
     }
@@ -191,7 +196,7 @@ function fillArt(art, def) {
   }
   layoutArt(art);
   paintFrame(art);
-  if (tierOf(def) !== 'bronze') liveArts.add(art);
+  liveArts.add(art); artSeen.observe(art.card);          // 三種卡框都會隨角度打光
 }
 
 function place(el, left, top, width, height) {
@@ -264,18 +269,33 @@ function paintFrame(art) {
   if (!drawFrame(art.frame, 0, REST, M)) M.img.addEventListener('load', () => paintFrame(art), { once: true });
 }
 
-/* 銀框以上：每幀重畫卡框和粒子。卡片離開畫面兩秒就不再理會（被換掉了） */
+/* 捲到外面、看不到的卡不畫（例如牌組卡池） */
+const artSeen = new IntersectionObserver(entries => {
+  for (const e of entries) if (e.target._art) e.target._art.visible = e.isIntersecting;
+});
+
+/* 銀框以上：每幀重畫卡框和粒子。卡片離開畫面兩秒就不再理會（被換掉了）。
+   沒在傾斜的卡，同材質、同大小畫出來都一樣：每幀只畫第一張，其他的直接複製 */
 function artLoop(now) {
   requestAnimationFrame(artLoop);
+  const rest = new Map();
   for (const art of liveArts) {
     if (!art.card.isConnected) {
       art.gone = art.gone || now;
-      if (now - art.gone > 2000) liveArts.delete(art);
+      if (now - art.gone > 2000) { liveArts.delete(art); artSeen.unobserve(art.card); }
       continue;
     }
     art.gone = 0;
-    if (art.card.closest('.is-off')) continue;
-    drawFrame(art.frame, now / 1000, art.card._tilt || REST, MATERIALS[art.card.dataset.frame]);
+    if (art.visible === false || art.card.closest('.is-off')) continue;
+    const tilt = art.card._tilt, cv = art.frame, M = MATERIALS[art.card.dataset.frame];
+    if (!tilt || (tilt.rx === 0 && tilt.ry === 0)) {
+      const key = art.card.dataset.frame + cv.width + 'x' + cv.height, done = rest.get(key);
+      if (done) {
+        const g = cv.getContext('2d');
+        g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over';
+        g.clearRect(0, 0, cv.width, cv.height); g.drawImage(done, 0, 0);
+      } else if (drawFrame(cv, now / 1000, REST, M)) rest.set(key, cv);
+    } else drawFrame(cv, now / 1000, tilt, M);
     for (const l of art.layers) if (l.inited && l.el.width) l.fx.draw(l, now / 1000);
   }
 }

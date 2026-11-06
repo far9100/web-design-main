@@ -1,0 +1,7 @@
+<!-- 牌組畫面的關閉鈕底（64×64）：邊比一般的圓鈕粗（2／8／9.5）；叉叉另外疊上去 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="32" fill="#5f4a35"/>
+  <circle cx="32" cy="32" r="30" fill="#a98a5f"/>
+  <circle cx="32" cy="32" r="24" fill="#e3d5b8"/>
+  <circle cx="32" cy="32" r="22.5" fill="#ece6d9"/>
+</svg>

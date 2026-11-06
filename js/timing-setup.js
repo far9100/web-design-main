@@ -1,16 +1,16 @@
 /* ============================================================
-   換句時間：檢查 timing.js 的設定，能用就用它，有問題的部分改用這裡的預設值；
+   換句時間：檢查 data/timing.js 的設定，能用就用它，有問題的部分改用這裡的預設值；
    設定有問題時，開場的第一句會說明哪裡有問題（見 flow.js）
    ============================================================ */
-/* 換句時間的預設值：timing.js 讀不到或寫錯時才會用到，寫法和 timing.js 一樣（秒） */
+/* 換句時間的預設值：data/timing.js 讀不到或寫錯時才會用到，寫法和 data/timing.js 一樣（秒） */
 const DEFAULT_TIMING = {
   auto: { time: n => n * 0.13 + 1.5, min: 2.5, max: 11.5 },
 };
 
-/* 台詞每出一個字要幾秒：timing.js 的 type 沒寫或寫錯時用 */
+/* 台詞每出一個字要幾秒：data/timing.js 的 type 沒寫或寫錯時用 */
 const DEFAULT_TYPE = 0.03;
 
-/* 「可以換下一句」的提示上下移動一個來回要幾秒：timing.js 的 bounce 沒寫或寫錯時用 */
+/* 「可以換下一句」的提示上下移動一個來回要幾秒：data/timing.js 的 bounce 沒寫或寫錯時用 */
 const DEFAULT_BOUNCE = { next: 1, arrow: 1.4 };
 
 /* setTimeout 最久只能等這麼多毫秒（約 24.8 天），超過會變成馬上執行 */
@@ -18,7 +18,7 @@ const LONGEST_DELAY = 2 ** 31 - 1;
 
 const isNumber = value => typeof value === 'number' && !Number.isNaN(value);
 
-/* 檢查 timing.js 的一組設定能不能用：可以就回傳空字串，不行就回傳原因 */
+/* 檢查 data/timing.js 的一組設定能不能用：可以就回傳空字串，不行就回傳原因 */
 function ruleProblem(rule) {
   if (!rule) return '找不到這組設定';
   const { time, min, max } = rule;
@@ -32,7 +32,7 @@ function ruleProblem(rule) {
   return '';
 }
 
-/* 實際採用的換句時間：timing.js 的設定能用就用它，有問題的那一組改用預設值 */
+/* 實際採用的換句時間：data/timing.js 的設定能用就用它，有問題的那一組改用預設值 */
 const given = typeof TIMING === 'object' && TIMING ? TIMING : null;
 const timing = {};
 const timingProblems = [];
@@ -54,9 +54,9 @@ const typeUsable = Number.isFinite(wantedType) && wantedType >= 0;
 if (wantedType !== undefined && !typeUsable) timingProblems.push('type（要是 0 以上的數字）');
 const typeStep = (typeUsable ? wantedType : DEFAULT_TYPE) * 1000;
 const timingNotice = !given
-  ? '讀不到換句時間的設定，先用預設的時間。請確認 timing.js 和 index.html 在同一個資料夾，且裡面的括號、逗號都還在。'
+  ? '讀不到換句時間的設定，先用預設的時間。請確認 data/timing.js 還在，且裡面的括號、逗號都還在。'
   : timingProblems.length
-    ? `timing.js 的設定有問題，這部分先用預設的時間：${timingProblems.join('；')}。`
+    ? `data/timing.js 的設定有問題，這部分先用預設的時間：${timingProblems.join('；')}。`
     : '';
 
 /* 照換句時間的設定算這一句要停多久（毫秒）：把字數交給 time 函數，結果限制在 min 到 max 之間 */

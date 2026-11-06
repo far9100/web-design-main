@@ -1,0 +1,11 @@
+<!-- 切換角色鈕的圖示：人形，右下角一個轉圈的箭頭（照對局錄影的鈕重畫） -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 60">
+  <g fill="#fff">
+    <circle cx="25" cy="13" r="6.5"/>
+    <path d="M14 46 L16.5 26.5 Q17.5 22 22 22 L28 22 Q32.5 22 33.5 26.5 L35 34 Q30.5 36 29 41 L28 46 L25 46 L24 36 L21 46 Z"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round">
+    <path d="M51 40 A9.5 9.5 0 1 1 46 32.6"/>
+  </g>
+  <path d="M43 27 L52 31.5 L44.5 37.5 Z" fill="#fff"/>
+</svg>

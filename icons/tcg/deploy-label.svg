@@ -1,0 +1,13 @@
+<!-- 「出戰角色」標籤：米白色的框，四角內凹，下緣中間一個往下的小尖角（照原版重畫） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="64" viewBox="0 0 180 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#faf5ea"/>
+      <stop offset="1" stop-color="#ece2cc"/>
+    </linearGradient>
+  </defs>
+  <path d="M12,2 H168 A10,10 0 0 0 178,12 V44 A10,10 0 0 0 168,54 H99 L90,63 L81,54 H12 A10,10 0 0 0 2,44 V12 A10,10 0 0 0 12,2 Z"
+        fill="url(#bg)" stroke="#cdb990" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M15,6.5 H165 A9,9 0 0 0 173.5,15 V41 A9,9 0 0 0 165,49.5 H15 A9,9 0 0 0 6.5,41 V15 A9,9 0 0 0 15,6.5 Z"
+        fill="none" stroke="#e0d2b2" stroke-width="1.2"/>
+</svg>

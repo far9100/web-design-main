@@ -1,0 +1,5 @@
+<!-- 牌組外觀設置右上角的返回鈕：往左上折回的箭頭（照錄影重畫） -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <path d="M15 17 H29 A10 10 0 0 1 29 37 H20" fill="none" stroke="#3b3a3d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M19 8.5 L9 17 L19 25.5 Z" fill="#3b3a3d" stroke="#3b3a3d" stroke-width="2" stroke-linejoin="round"/>
+</svg>

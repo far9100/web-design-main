@@ -1,0 +1,81 @@
+<!-- 還沒建立的牌組（牌組列表的「創建新牌組」，照原版錄影「原神 2026-11-06 00-24-34.mp4」4.5 秒）：
+     底板和牌組盒（deck-box.svg）一樣：深藍的底板、米色的板子（下緣是盾牌形）、左邊的扣環、綠色小菱形；
+     板子上是一圈淡淡的圓紋（外圈實線、內圈點線，上下左右各一顆小星）、徽章後面倒三角的暗影、中間的「＋」徽章
+     （深棕描邊的米色四角星疊一個圓，裡面是奶油色細邊的深棕菱形和奶油色的十字），文字下面淡淡的垂飾。
+     「創建新牌組」幾個字由網頁疊上去（css/tcg/decks.css 的 .dbox__create）。
+     座標原點是牌組盒的中心（畫面上 y=530），和 deck-box.svg 相同；改了 deck-box.svg 的底板，這裡也要跟著改 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="640" viewBox="-200 -290 400 640">
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#313848"/>
+      <stop offset="1" stop-color="#272d3a"/>
+    </linearGradient>
+    <linearGradient id="board" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ac9375"/>
+      <stop offset=".6" stop-color="#a78e70"/>
+      <stop offset="1" stop-color="#9f876a"/>
+    </linearGradient>
+    <linearGradient id="cross" gradientUnits="userSpaceOnUse" x1="0" y1="-40" x2="0" y2="40">
+      <stop offset="0" stop-color="#f3eddd"/>
+      <stop offset="1" stop-color="#eadbbd"/>
+    </linearGradient>
+    <path id="star" d="M0,-9 C1.4,-2.6 2.6,-1.4 9,0 C2.6,1.4 1.4,2.6 0,9 C-1.4,2.6 -2.6,1.4 -9,0 C-2.6,-1.4 -1.4,-2.6 0,-9Z"/>
+    <!-- 徽章：外圈的四角星（四邊往內凹，邊的中段被圓蓋住）、裡面的菱形（四邊往內凹） -->
+    <path id="outer" d="M0,-86 Q30,-30 87,0 Q30,30 0,86 Q-30,30 -87,0 Q-30,-30 0,-86Z"/>
+    <path id="inner" d="M0,-69 Q26,-26 67.5,0 Q26,26 0,69 Q-26,26 -67.5,0 Q-26,-26 0,-69Z"/>
+  </defs>
+
+  <!-- 左邊的扣環（右半邊被板子蓋住） -->
+  <path d="M-150,170 H-181 L-190,181 V226 L-181,237 H-150Z" fill="#2a3140" stroke="#4b556c" stroke-width="2"/>
+  <use href="#star" transform="translate(-175 203.5) scale(.7)" fill="#4f5a73"/>
+
+  <!-- 深藍的底板 -->
+  <rect x="-172" y="-278" width="344" height="556" rx="10" fill="url(#panel)"/>
+  <rect x="-166" y="-272" width="332" height="544" rx="7" fill="none" stroke="#434c61" stroke-width="2"/>
+
+  <!-- 米色的板子 -->
+  <path d="M-141.5,-266 H141.5 V286 L0,323 L-141.5,286Z" fill="url(#board)" stroke="#7c6346" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M-134,-258.5 H134 V280.5 L0,315.5 L-134,280.5Z" fill="none" stroke="#bea583" stroke-width="1.5" stroke-linejoin="round" opacity=".8"/>
+
+  <!-- 上方的菱形紋飾 -->
+  <path d="M0,-252 L9,-238 L0,-224 L-9,-238Z" fill="none" stroke="#bca385" stroke-width="2" opacity=".6"/>
+
+  <!-- 一圈淡淡的圓紋：外圈實線、內圈點線，圓心在徽章中心下面一點；上下左右各一顆小星 -->
+  <g transform="translate(0 -50)" fill="none" stroke="#9c8464" opacity=".75">
+    <circle r="129" stroke-width="1.6"/>
+    <circle r="113" stroke-width="1.4" stroke-dasharray=".1 5.5" stroke-linecap="round"/>
+  </g>
+  <g fill="#9c8464" opacity=".9">
+    <use href="#star" transform="translate(0 -179) scale(.75)"/>
+    <use href="#star" transform="translate(0 79) scale(.75)"/>
+    <use href="#star" transform="translate(-129 -50) scale(.75)"/>
+    <use href="#star" transform="translate(129 -50) scale(.75)"/>
+  </g>
+
+  <!-- 徽章後面倒三角的暗影（圓角，比板子暗一點點） -->
+  <path d="M-86,-118 C-40,-124 40,-124 86,-118 C100,-116 104,-106 98,-96 C70,-44 36,8 9,42 C4,48 -4,48 -9,42 C-36,8 -70,-44 -98,-96 C-104,-106 -100,-116 -86,-118Z"
+        fill="#9a8161" opacity=".7"/>
+
+  <!-- 「＋」徽章：先畫外圈四角星和圓的描邊，再蓋上兩者的底色，只留下合起來的外緣 -->
+  <g transform="translate(0 -60)" stroke-linejoin="round">
+    <use href="#outer" fill="none" stroke="#8b694c" stroke-width="6"/>
+    <circle r="66" fill="none" stroke="#8a6d52" stroke-width="5"/>
+    <use href="#outer" fill="#c2ad86"/>
+    <circle r="66" fill="#c3a986"/>
+    <use href="#inner" fill="#8f6f56" stroke="#e5d4ad" stroke-width="3.5"/>
+    <path d="M-6.5,-40 H6.5 V-6.5 H42 V6.5 H6.5 V40 H-6.5 V6.5 H-42 V-6.5 H-6.5Z" fill="url(#cross)"/>
+  </g>
+
+  <!-- 文字下面淡淡的垂飾：小菱形、兩層往下收的尖角 -->
+  <g fill="none" stroke="#9c8464" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".7">
+    <path d="M0,166 L9,180 L0,194 L-9,180Z"/>
+    <path d="M-30,196 Q-18,199 -14,211 L0,252 L14,211 Q18,199 30,196"/>
+    <path d="M-15,206 L0,238 L15,206"/>
+  </g>
+
+  <!-- 綠色小菱形 -->
+  <path d="M0,291 L8.5,303 L0,315 L-8.5,303Z" fill="#596a4b" stroke="#8b7656" stroke-width="1.5"/>
+
+  <!-- 外圍淡金的細框、上方兩角的小三角、下方的折線（和 deck-box.svg 一樣） -->
+  <g fill="none" stroke="#dbc796" stroke-width="1" opacity=".5"><path d="M-180-270H180V265L0 320-180 265Z M-176-266H176V261L0 315-176 261Z"/><path d="M-160-245H-130L-145-230Z M160-245H130L145-230Z M-145 230 0 285 145 230"/></g>
+</svg>

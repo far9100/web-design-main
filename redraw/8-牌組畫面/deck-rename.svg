@@ -1,5 +1,0 @@
-<!-- 編輯牌組左上角牌組名稱後面的「改名」圖示：白色的方框和鉛筆 -->
-<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
-  <path d="M10.5,3 H5 Q3,3 3,5 V17 Q3,19 5,19 H17 Q19,19 19,17 V11.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M8.6,13.4 L9.6,9.6 L17.4,1.8 L20.2,4.6 L12.4,12.4Z" fill="#fff"/>
-</svg>

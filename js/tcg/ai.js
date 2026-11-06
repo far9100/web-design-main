@@ -41,3 +41,22 @@ function aiAction(g, who) {
   }
   return { type: 'end' };
 }
+
+/* 重擲（擲骰後）：1–3 點的全部重擲——元素骰每顆算 4 點（js/tcg/engine.js 的 ELEMENT_POINTS），普通攻擊點數平均 > 4 才是重擊。
+   事件骰子：朝上是空白面的才重擲（有貼紙的面都算有用）。
+   事件骰子擲到的裝備貼紙（初擲、重擲都會撕下來）：照 defaultEquipTarget 裝上；撕掉的面是空白面，也會再重擲 */
+function aiReroll(g, who) {
+  const p = g.players[who];
+  aiEquip(g, who);
+  const blank = (p.eventDice || []).map((die, i) => (die.faces[die.face] ? -1 : i)).filter(i => i >= 0);
+  if (blank.length) rerollEventDice(g, who, blank);
+  const values = p.dice.filter(v => v < ELEMENT_POINTS);
+  const fresh = values.length ? reroll(g, who, values) : [];
+  aiEquip(g, who);
+  return fresh;
+}
+
+function aiEquip(g, who) {
+  const p = g.players[who];
+  while (p.equipQueue && p.equipQueue.length) resolveEquip(g, who, defaultEquipTarget(g, who, p.equipQueue[0].id));
+}

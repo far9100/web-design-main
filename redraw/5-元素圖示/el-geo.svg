@@ -1,4 +1,0 @@
-<!-- 元素圖示：岩（說明文字裡的彩色圖示、骰子面、角色的元素標籤都用這張；要白色的版本由 css 轉色） -->
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="-16 -16 32 32" fill="#f3c445" stroke="#f3c445">
-  <path stroke="none" fill-rule="evenodd" d="M0,-15 L13,-7.5 L13,7.5 L0,15 L-13,7.5 L-13,-7.5Z M0,-9.5 L8.2,-4.7 L8.2,4.7 L0,9.5 L-8.2,4.7 L-8.2,-4.7Z"/><path stroke="none" d="M0,-5 L4.3,-2.5 L4.3,2.5 L0,5 L-4.3,2.5 L-4.3,-2.5Z"/>
-</svg>

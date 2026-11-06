@@ -1,0 +1,13 @@
+<!-- 不能出戰的牌組：橫過牌組盒的深色帶（364×58），兩端淡出、上下各一條淡淡的亮線；驚嘆號和字另外疊上去 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="364" height="58" viewBox="0 0 364 58" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2b3346" stop-opacity=".55"/>
+      <stop offset=".1" stop-color="#2b3346" stop-opacity=".92"/>
+      <stop offset=".9" stop-color="#2b3346" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#2b3346" stop-opacity=".55"/>
+    </linearGradient>
+  </defs>
+  <rect width="364" height="58" fill="url(#band)"/>
+  <path d="M0,.5 H364 M0,57.5 H364" stroke="#96a2be" stroke-opacity=".4" stroke-width="1"/>
+</svg>

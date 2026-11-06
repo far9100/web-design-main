@@ -2,10 +2,10 @@
 
 產生方式（正常速度，不加速）：
 ```
-node --experimental-websocket reference/full-match-nodes.mjs docs/full-match-compare/raw
-python reference/full-match-compare.py <錄影畫面資料夾>
-node --experimental-websocket reference/full-match-skills.mjs <錄影畫面資料夾>
-python reference/full-match-readme.py
+node --experimental-websocket tools/full-match-nodes.mjs docs/full-match-compare/raw
+python tools/full-match-compare.py <錄影畫面資料夾>
+node --experimental-websocket tools/full-match-skills.mjs <錄影畫面資料夾>
+python tools/full-match-readme.py
 ```
 
 評定（照審查第 28 項）：**有功能**＝功能做出來、畫面沒比；**外觀近似**＝和錄影逐項比過，差異寫明；**同局面已對照**＝前置條件照錄影設定，數值和畫面一起比過。

@@ -1,29 +1,52 @@
-<!-- 角色牌左上角的生命值：金色的水滴（尖端朝上），外面包一圈米白的托（左右兩個尖角往上翹、右下有一個小尾巴）。
-     座標是 1920×1080 畫面上的 px（影片 105.5 秒我方第一張角色牌的位置），數字由網頁疊上去 -->
-<svg xmlns="http://www.w3.org/2000/svg" width="66" height="79" viewBox="644 618 66 79">
+<!-- 角色牌左上角的生命值（照原版的生命值徽章重畫）：香檳金的水滴（尖端朝上），左右兩側各貼一道珍珠白的月牙——
+     兩道月牙的尖角在水滴兩肩往上翹出去；左邊那道沿著左緣繞過底部，尾巴從右下甩出去；右邊那道沿著右緣到右下收掉。
+     水滴有深棕的細外框、內緣一圈暗一點的斜面、中間偏上亮一點，尖端往下一道淡淡的反光。
+     座標是卡寬 164px 時的 px（css/tcg/card.css 的 .card__hp：6.6em × 7.9em），數字由網頁疊上去。
+     受傷時蓋上去的紅色水滴（hp-hit.svg）用同一個水滴、同樣的月牙 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="66" height="79" viewBox="0 0 66 79">
   <defs>
-    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#a48a5c"/>
-      <stop offset=".35" stop-color="#cbb07a"/>
-      <stop offset=".75" stop-color="#dcc38c"/>
-      <stop offset="1" stop-color="#c9ad74"/>
+    <path id="drop" d="M33,2 C36.5,8.5 44,15.5 50.5,22.5 C58.5,31 63.5,40 63.5,50 C63.5,64 50,74.5 33,74.5
+                       C16,74.5 2.5,64 2.5,50 C2.5,40 7.5,31 15.5,22.5 C22,15.5 29.5,8.5 33,2Z"/>
+    <clipPath id="inside"><use href="#drop"/></clipPath>
+    <radialGradient id="gold" gradientUnits="userSpaceOnUse" cx="31" cy="34" r="44">
+      <stop offset="0" stop-color="#e2d3ae"/>
+      <stop offset=".42" stop-color="#c9b38a"/>
+      <stop offset=".78" stop-color="#aa8f66"/>
+      <stop offset="1" stop-color="#937753"/>
+    </radialGradient>
+    <linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="44">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
     </linearGradient>
-    <linearGradient id="cream" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f6f0e6"/>
-      <stop offset=".6" stop-color="#ebe2d4"/>
-      <stop offset="1" stop-color="#d6c8b2"/>
+    <linearGradient id="pearl-l" gradientUnits="userSpaceOnUse" x1="4" y1="20" x2="30" y2="78">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".5" stop-color="#f2eee7"/>
+      <stop offset="1" stop-color="#cbc1b2"/>
     </linearGradient>
+    <linearGradient id="pearl-r" gradientUnits="userSpaceOnUse" x1="62" y1="20" x2="50" y2="68">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".55" stop-color="#eee9e1"/>
+      <stop offset="1" stop-color="#c9bfb0"/>
+    </linearGradient>
+    <!-- 月牙：左邊那道從左肩的尖角沿左緣繞過底部，尾巴甩到右下；右邊那道從右肩的尖角沿右緣到右下 -->
+    <path id="moon-l" d="M19,7.5 C13,16 5,30 2.2,44 C0.5,56 5,68.5 17,73.5 C24,76.5 32,77 40,78.3
+                         C33,75.6 26,73.5 20.5,71 C11,66.5 7.8,57 8.5,46 C9.2,35 13.5,22 19,7.5Z"/>
+    <path id="moon-r" d="M47,7.5 C53,16 61,29 63.8,43 C65.3,51.5 63.5,60 58.5,66.5
+                         C60,59 60.2,51 58,43.5 C55.5,33 51.5,21 47,7.5Z"/>
   </defs>
-  <g stroke="#5b4a39" stroke-width="1.3" stroke-linejoin="round">
-    <!-- 米白的托：外緣從左邊的尖角往下繞到右邊的尖角，內緣藏在水滴下面 -->
-    <path d="M664.5,626.3 C659,633 650,642 646.5,652 C644,660 645,670 650,677.5 C656,685 665,689.5 675,691.5
-             C679,692.3 682,693.4 685.3,695.6 C686,692.5 687.6,690 690,688 C698,683 705,674 707.5,664
-             C709,655 706,645 699,637.5 C696,634 692.3,630.5 688.6,626.4 C690.6,631.5 692.6,635.5 694.2,640
-             L676,662 L661.4,637.6 C662.6,634 663.6,630.2 664.5,626.3Z" fill="url(#cream)"/>
-    <!-- 金色的水滴 -->
-    <path d="M678,619.5 C681,624 686,628 690,632 C696,639 699.5,648 699.5,658 C699.5,672 690,684 676,684
-             C662,684 653,673 653,660 C653,648 660,638 667,631 C671,627 675,623.5 678,619.5Z" fill="url(#gold)"/>
+
+  <!-- 水滴：香檳金，內緣一圈暗一點的斜面、再往內一圈淡淡的亮線；中間偏上亮，尖端往下一道反光 -->
+  <use href="#drop" fill="url(#gold)"/>
+  <g clip-path="url(#inside)">
+    <use href="#drop" fill="none" stroke="#76593a" stroke-width="7.5" opacity=".45"/>
+    <use href="#drop" fill="none" stroke="#f4e8c8" stroke-width="1.2" opacity=".55" transform="translate(33 46) scale(.84) translate(-33 -46)"/>
+    <path d="M33,5 C35.5,11 40.5,17.5 42.5,25 C44,31.5 40,37 33,38.5 C26,37 22,31.5 23.5,25 C25.5,17.5 30.5,11 33,5Z" fill="url(#shine)"/>
   </g>
-  <!-- 水滴上淡淡的反光 -->
-  <path d="M676,627 C672,633 664,641 661,651 C664,645 670,638 676,633Z" fill="#fff" opacity=".25"/>
+  <use href="#drop" fill="none" stroke="#5c452e" stroke-width="1.2" stroke-linejoin="round"/>
+
+  <!-- 兩道月牙：珍珠白，深棕細邊 -->
+  <g stroke="#6b5640" stroke-width=".8" stroke-linejoin="round">
+    <use href="#moon-l" fill="url(#pearl-l)"/>
+    <use href="#moon-r" fill="url(#pearl-r)"/>
+  </g>
 </svg>

@@ -1,6 +1,6 @@
 /* ============================================================
    七聖召喚：對局的流程和操作
-     VS 載入 → 發牌、初始手牌（替換）→ 收進手牌 → 選出戰角色 → 回合開始 → 擲骰 → 重擲骰子 →
+     VS 載入 → 選出戰角色 → 回合開始 → 擲骰 → 重擲骰子 →
      行動階段（雙方輪流行動，直到都宣布回合結束）→ 結束階段 → 下一回合… → 對局勝利／失敗（或中途放棄）
    規則由 js/tcg/engine.js 決定（角色的技能在 js/tcg/chars/），對局本身的畫面和操作在 js/tcg/battle.js；
    這個檔案是各個畫面（VS、換牌、選角色、擲骰、選單、失敗）的演出。註解裡括號中的秒數是參考影片的時間點。
@@ -13,27 +13,27 @@ const $tcg = selector => tcgRoot.querySelector(selector);
    OVERLAYS 是疊在上面、另外開關的，不受畫面切換影響 */
 const PHASE_PARTS = {
   vs:       ['board', 'vs'],
-  deal:     ['board', 'vs', 'decks', 'hand', 'firstTag', 'mulligan'],   // VS 還蓋在上面，0.3 秒後才收掉
-  mulligan: ['board', 'decks', 'oppHand', 'hand', 'dim', 'firstTag', 'peek', 'mulligan'],
-  replace:  ['board', 'decks', 'oppHand', 'hand', 'mulligan'],
-  handoff:  ['board', 'decks', 'oppHand', 'hand'],
-  pick:     ['board', 'decks', 'oppHand', 'firstTag', 'log', 'menu', 'fields', 'hand', 'deploy'],
-  deployed: ['board', 'decks', 'oppHand', 'log', 'menu', 'fields', 'hand'],
-  turn:     ['board', 'decks', 'oppHand', 'fields', 'hand'],
+  // 右上角的牌局紀錄鈕（log）暫時不顯示：紀錄還沒做完；鈕、紀錄面板、程式都還在，要恢復就把 'log' 加回 pick、deployed、action
+  // 行動牌和抓牌拿掉之後：下面這些畫面不再顯示牌堆（decks）、手牌（hand、oppHand）
+  handoff:  ['board'],
+  pick:     ['board', 'firstTag', 'menu', 'fields', 'deploy', 'plates'],
+  deployed: ['board', 'menu', 'fields'],
+  turn:     ['board', 'fields'],
   roll:     ['board', 'dim', 'diceStage'],
   reroll:   ['board', 'dim', 'reroll'],
-  action:   ['board', 'decks', 'oppHand', 'log', 'menu', 'rail', 'fields', 'hand'],
+  action:   ['board', 'menu', 'rail', 'fields'],
 };
-const OVERLAYS = ['detail', 'turnBanner', 'tcgMenu', 'confirm', 'defeat', 'blackout', 'gameLog', 'pickScreen', 'victory', 'draft', 'loading'];
+const OVERLAYS = ['detail', 'turnBanner', 'tcgMenu', 'confirm', 'goals', 'defeat', 'blackout', 'gameLog', 'pickScreen', 'victory', 'draft', 'loading'];
 const ACTION_UI = ['plates', 'counts', 'turnBtn', 'skills'];     // 行動階段開頭演完才淡入（104.4）
 
 /* 版面上固定的位置（舞台座標）。骰子的座標是骰子的中心 */
 const LAYOUT = {
   vsOwn: [266, 446, 627], vsOpp: [1129, 1309, 1490],
-  mulligan: [280, 569, 858, 1147, 1436],                         // 初始手牌五格的左緣（卡寬 204）
-  stack: { x: 728, step: 74, y: 528 },                           // 收進手牌前疊成的一小疊（32.6）
   diceGrid: { x: [630, 850, 1072, 1292], y: [392, 648] },        // 2×4 的格子（擲骰時骰子停在哪裡由物理決定，見 js/tcg/dice.js）
-  keepColumn: [[1594, 154], [1617, 236], [1640, 318], [1663, 400], [1686, 482], [1709, 564], [1732, 646], [1755, 728]],
+  eventGrid: { x: 1530, y: [392, 648] },                         // 事件骰子：2×4 格子右邊的一欄（flyEventDice）
+  eventShift: 120,      // 有事件骰子時，格子和事件骰子那一欄一起往左移這麼多，整組（570～1590 → 450～1470）才在畫面正中間（960）
+  /* 重擲時沒選到的骰子暫時直直排在桌面右邊（中心點）：上下間隔 110，比骰子（keepSize 92，加上側面）大，不會疊在一起 */
+  keepColumn: Array.from({ length: 8 }, (_, j) => [1660, 154 + 110 * j]),
   keepSize: 92,                                                  // 重擲時沒選到的骰子，暫時排在右上那一列的大小
   generate: { step: 246, y: 369, w: 206 },                       // 生成好幾張牌時排成一排（97.2）
   center: { x: 855, y: 360, w: 210 },                            // 生成一張牌時放在中間（99.4）
@@ -45,8 +45,9 @@ const LAYOUT = {
 
 /* VS 畫面底下的元素圖示亮起來的時間（秒，從 VS 出現算起）：火、水、風、雷、草、冰、岩 */
 const VS_ICONS = ['pyro', 'hydro', 'anemo', 'electro', 'dendro', 'cryo', 'geo'];
-const VS_LIGHT = [.8, 1.6, 2.0, 2.4, 2.4, 3.6, 3.6];
-const VS_TIME = 4500;                                            // VS 畫面停留多久（毫秒）
+const VS_LIGHT = [.8, 1.6, 2.0, 2.4, 2.4, 3.6, 3.6];               // 照錄影的 4.5 秒算的比例，實際照 vsTime() 縮放
+const VS_TIME = 4500;                                            // 錄影裡 VS 畫面停留多久（毫秒）
+const vsTime = () => 500 + Math.floor(Math.random() * 501);      // 實際停留：0.5–1 秒隨機（不需要真的載入，快一點）
 const DEAL_UNDER_VS = 150;                                       // 最後這幾毫秒，牌已經在 VS 底下開始發了
 
 /* 畫面這邊的狀態（規則上的狀態在 BATTLE.g，見 js/tcg/battle.js） */
@@ -161,7 +162,7 @@ function renderRail(fresh = []) {
   const icons = S.dice.map((value, k) => {
     const i = isFresh[k] ? -1 : pool.findIndex(icon => Number(icon.dataset.value) === value);
     if (i >= 0) return pool.splice(i, 1)[0];
-    const icon = railDie(value);
+    const icon = railDie(value, k);
     if (isFresh[k]) icon.classList.add('is-new');
     return icon;
   });
@@ -213,28 +214,43 @@ function showTip(id) {
 
 function hideTip() {
   tipCard = null;
+  tipPinned = false;
   $tcg('.tip-slot').replaceChildren();
 }
 
 let tipCard = null;                 // 現在顯示說明的是哪一張
+let tipPinned = false;              // 點過的召喚物、支援、出戰狀態：說明釘住（不跟著滑鼠收起來），裡面的底線字才點得到
 
-/* 滑鼠移到行動牌上：卡牌說明；移到狀態小圖示、召喚物、支援上：那個狀態的說明（js/tcg/battle.js 的 entityTip） */
-const TIP_TARGETS = '.hand .card, .mulligan .card, .chip, .card--zone, .skills .skill';
+/* 滑鼠移到行動牌上：卡牌說明；移到狀態小圖示、召喚物、支援上：那個狀態的說明（js/tcg/battle.js 的 entityTip）。
+   技能鈕移上去沒有說明（照 2026-11-05 01-08-27 錄影），點下去進入預覽才在左上角列出。
+   點召喚物、支援、出戰狀態：說明釘住，再點一次或點別的地方才收起來（角色牌上的狀態點了是打開角色詳情，那裡也列著） */
+const TIP_TARGETS = '.hand .card, .chip, .card--zone';
+const PIN_TARGETS = '.card--zone, .combat .chip';
 
 tcgRoot.addEventListener('mousemove', event => {
+  if (tipPinned) return;
   const card = event.target.closest(TIP_TARGETS);
   if (card === tipCard) return;
   tipCard = card;
-  if (card && card.classList.contains('skill')) $tcg('.tip-slot').replaceChildren(skillTip(card));
-  else if (card && card.dataset.name) $tcg('.tip-slot').replaceChildren(entityTip(card));
+  if (card && card.dataset.name) $tcg('.tip-slot').replaceChildren(entityTip(card));
   else if (card && TCG.cards[card.dataset.id] && !card.classList.contains('is-down')) showTip(card.dataset.id);
   else hideTip();
 });
 
 tcgRoot.addEventListener('mouseout', event => {
+  if (tipPinned) return;
   const card = event.target.closest(TIP_TARGETS);
   if (card && card === tipCard && !card.contains(event.relatedTarget)) { tipCard = null; hideTip(); }
 });
+
+function pinTip(node) {
+  const again = tipPinned && tipCard === node;
+  hideTip();
+  if (again) return;
+  tipCard = node;
+  tipPinned = true;
+  $tcg('.tip-slot').replaceChildren(entityTip(node));
+}
 
 /* seat 是場上的哪一位（{ who, idx }），有的話角色詳情下面列出他身上的狀態 */
 function openDetail(id, seat) {
@@ -251,26 +267,58 @@ function closeDetail() {
   showPart('detail', false);
 }
 
-/* 規則解釋：列出第 index 個技能的關鍵字；index 是 null 就關掉 */
-function showRules(index) {
-  const box = $tcg('.char-detail');
-  box.querySelector('.rule-sheet')?.remove();
-  if (index === null) return;
-  const skill = TCG.characters[box.dataset.id].skills[index];
-  const words = skillKeywords(skill);
-  if (!words.length) return;
-  const sheet = ruleSheet(words);
-  sheet.dataset.skill = index;
-  box.append(sheet);
+/* 點說明裡的底線字（角色詳情的技能和狀態、技能預覽、釘住的說明、挑選卡牌的說明都一樣）：
+   旁邊打開「規則解釋」，列出那一段說明裡所有的底線字，點的那一個標亮、捲到看得到；
+   同一段再點別的底線字就換標亮的那一個，再點標亮中的那一個就收起來（挑選卡牌的規則解釋一直開著，只換標亮）。
+   規則解釋裡的底線字：把那個字的說明加進同一張規則解釋（接在點的那一段後面；已經有就直接標亮）。
+   規則解釋放在哪裡由 CSS 決定（css/tcg/panels.css 的 .rule-sheet） */
+const RULE_HOSTS = '.char-detail, .draft, .tip-slot, .pick-screen__detail';
+const RULE_SOURCES = '.skill-row, .status-list__row, .draft__head';
+
+/* 是不是同一段說明（技能預覽換骰子時整欄會重畫，重畫過的也算同一段）：技能列看第幾個技能、狀態列看哪一個狀態 */
+const ruleKey = source => source.matches('.skill-row') ? `skill:${source.dataset.index}`
+  : source.matches('.status-list__row') ? `status:${source.dataset.uid}` : source;
+
+function clickKeyword(kw) {
+  const word = kw.dataset.keyword;
+  if (!word || !TCG.keywords[word]) return;
+  const inRules = kw.closest('.rule-sheet');
+  if (inRules) { focusRule(inRules, word, kw.closest('.rule')); return; }
+  const host = kw.closest(RULE_HOSTS);
+  if (!host) return;
+  const source = kw.closest(RULE_SOURCES) || kw.closest('.sheet');
+  const fixed = host.matches('.pick-screen__detail');
+  let sheet = host.querySelector(':scope > .rule-sheet');
+  if (sheet && (fixed || sheet._key === ruleKey(source))) {
+    if (!fixed && sheet.dataset.focus === word) sheet.remove();
+    else focusRule(sheet, word);
+    return;
+  }
+  sheet?.remove();
+  sheet = ruleSheet(keywordsIn(source));
+  sheet._key = ruleKey(source);
+  host.append(sheet);
+  placeRuleSheet(sheet, host);
+  focusRule(sheet, word);
 }
 
-/* 點技能說明裡的底線字：規則解釋沒開就打開那個技能的；已經開著同一個技能的就關掉；開著別的技能的就換過來 */
-function clickKeyword(keyword) {
-  const row = keyword.closest('.skill-row');
-  if (!row) return;                 // 規則解釋裡的底線字：不做事
-  const index = Number(row.dataset.index);
-  const sheet = $tcg('.rule-sheet');
-  showRules(sheet && Number(sheet.dataset.skill) === index ? null : index);
+/* 規則解釋接在技能面板（角色詳情）、說明欄（技能預覽）的右邊。這兩個面板會跟著技能名變寬（css/tcg/panels.css 的 .char-sheet），
+   所以照面板現在的右緣放；間距和原本一樣（角色詳情 19、技能預覽 14）。釘住的說明照 CSS 的位置 */
+function placeRuleSheet(sheet, host) {
+  const panel = host.querySelector(':scope > .char-sheet, :scope > .draft__info');
+  if (!panel) return;
+  const gap = host.matches('.draft') ? 14 : 19;
+  sheet.style.left = `${panel.offsetLeft + panel.offsetWidth + gap}px`;
+}
+
+/* Esc：先收起點底線字打開的規則解釋（挑選卡牌的不算）；有收起來就回傳 true */
+function closeRuleSheet() {
+  for (const sheet of tcgRoot.querySelectorAll('.char-detail > .rule-sheet, .draft > .rule-sheet, .tip-slot > .rule-sheet')) {
+    if (sheet.parentElement.classList.contains('is-off')) continue;
+    sheet.remove();
+    return true;
+  }
+  return false;
 }
 
 function addLog(text) {
@@ -296,7 +344,7 @@ function closeLog() {
 /* ------------------------------------------------------------
    1. VS 載入（6.2–10.6）
    ------------------------------------------------------------ */
-function renderVs() {
+function renderVs(total = VS_TIME) {
   fillPlate($tcg('.vs__plate--own'), TCG.players.own, '正在準備牌局…');
   fillPlate($tcg('.vs__plate--opp'), TCG.players.opp, '正在準備牌局…');
   const cards = $tcg('.vs__cards');
@@ -311,7 +359,7 @@ function renderVs() {
   $tcg('.vs__tip').textContent = TCG.tips.length ? TCG.tips[S.tip % TCG.tips.length] : '';
   $tcg('.vs__progress').replaceChildren(...VS_ICONS.map((element, i) => {
     const img = elementIcon(element);
-    img.style.setProperty('--at', `${VS_LIGHT[i]}s`);
+    img.style.setProperty('--at', `${(VS_LIGHT[i] * total / VS_TIME).toFixed(3)}s`);   // 亮起來的時間跟著縮放
     return img;
   }));
 }
@@ -320,194 +368,16 @@ function renderVs() {
 async function showVs(again) {
   const vs = $tcg('.vs');
   setPhase('vs');
-  renderVs();
+  const total = vsTime();
+  renderVs(total);
   if (again) {
     vs.classList.add('is-bare');
     await wait(200);
     vs.classList.remove('is-bare');
-    await wait(VS_TIME - DEAL_UNDER_VS - 200);
+    await wait(total - DEAL_UNDER_VS - 200);
   } else {
-    await wait(VS_TIME - DEAL_UNDER_VS);
+    await wait(total - DEAL_UNDER_VS);
   }
-}
-
-/* ------------------------------------------------------------
-   2. 發牌（10.6–13.2）和初始手牌
-   ------------------------------------------------------------ */
-function mulliganCard({ id, uid }, slot) {
-  const card = actionCard(id, { width: 204, mark: 'replace' });
-  card.style.left = `${LAYOUT.mulligan[slot]}px`;
-  card.dataset.slot = slot;
-  card.dataset.uid = uid;
-  return card;
-}
-
-/* 引擎的手牌照 sort 排（初始手牌、換牌畫面用） */
-const sortedHand = () => [...BATTLE.g.players[0].hand].sort((a, b) => sortKey(a.id) - sortKey(b.id));
-
-function mulliganTag(slot) {
-  const tag = make('p', 'mulligan__tag', null, '替換');
-  tag.style.left = `${LAYOUT.mulligan[slot]}px`;
-  tag.dataset.slot = slot;
-  return tag;
-}
-
-/* VS 一淡出就開始發牌：牌桌沒有暗幕，右上只有「我方先手」；
-   發完（12.0）才出現暗幕、標題、確定鈕、眼睛鈕，對方的五張同時從對方牌堆飛到上方 */
-async function dealOpening() {
-  const screen = $tcg('.mulligan');
-  const box = $tcg('.mulligan__cards');
-  screen.classList.add('is-dealing');
-  box.replaceChildren();
-  setPhase('deal');
-  const hand = sortedHand();
-  const cards = hand.map(mulliganCard);
-  box.append(...cards, ...hand.map((card, i) => mulliganTag(i)));
-  const deck = deckBox('own');
-  wait(DEAL_UNDER_VS).then(() => showPart('vs', false)).catch(ignoreStop);
-  await Promise.all(cards.map((card, i) => dealCard(card, { from: deck, delay: i * 200, duration: 450 })));
-  await wait(250);
-  setPhase('mulligan');
-  screen.classList.remove('is-dealing');
-  dealOppHand();
-}
-
-async function dealOppHand() {
-  renderOppHand(BATTLE.g.players[1].hand.length);
-  const deck = deckBox('opp');
-  await Promise.all([...$tcg('.opp-hand').children].map((card, i) =>
-    done(flyCenter(card, deck, { rotate: -90, delay: i * 240, duration: 480 }))));
-}
-
-/* 取消替換：中間一個三角形，外圍金色的迴轉箭頭轉一下，一起消失 */
-function unmarkFx(card) {
-  const box = make('span', 'card__unmark', card.querySelector('.card__face'));
-  for (const [name, className] of [['unmark-core', 'card__unmark-core'], ['unmark', 'card__unmark-arrows']]) {
-    const img = make('img', className, box);
-    img.src = `icons/tcg/${name}.svg`;
-    img.alt = '';
-  }
-  box.addEventListener('animationend', event => { if (event.target === box) box.remove(); });
-}
-
-async function chooseMulligan() {
-  const screen = $tcg('.mulligan');
-  const box = $tcg('.mulligan__cards');
-  const toggle = event => {
-    const card = event.target.closest('.card');
-    if (!card || screen.classList.contains('is-dealing')) return;
-    const tag = box.querySelector(`.mulligan__tag[data-slot="${card.dataset.slot}"]`);
-    const marked = card.classList.toggle('is-marked');
-    tag?.classList.toggle('is-on', marked);
-    if (!marked) unmarkFx(card);
-  };
-  box.addEventListener('click', toggle);
-  try {
-    await waitClick($tcg('.mulligan .pill'));
-  } finally {
-    box.removeEventListener('click', toggle);
-  }
-  hideTip();
-  addLog('替換起始手牌');
-  screen.classList.add('is-dealing');            // 按下確定：暗幕、標題、按鈕、右上的標籤和眼睛鈕立刻消失（28.8）
-  setPhase('replace');
-  await replaceCards();
-}
-
-/* 替換（28.8–31.2）：換掉的牌原地翻面、飛回牌堆；同時上方對方也在替換。
-   新牌和發牌時一樣飛進來，手牌照 sort 重新排，留下的牌滑到新的位置 */
-async function replaceCards() {
-  const box = $tcg('.mulligan__cards');
-  const cards = [...box.querySelectorAll('.card')];
-  const marked = cards.filter(card => card.classList.contains('is-marked'));
-  box.querySelectorAll('.mulligan__tag').forEach(tag => tag.remove());
-  const opp = replaceOpp();
-  if (!marked.length) {
-    await Promise.all([wait(400), opp]);
-    return;
-  }
-  for (const card of marked) {
-    card.classList.remove('is-marked');
-    card.classList.add('is-down');
-  }
-  await wait(420);
-  const deck = deckBox('own');
-  await Promise.all(marked.map((card, i) => done(flyCenterTo(card, deck, { rotate: -90, delay: i * 70, duration: 420, fade: true }))));
-  marked.forEach(card => card.remove());
-
-  /* 新的手牌：留下的牌 ＋ 引擎抓到的牌（換掉的放回牌庫洗勻再抓），照 sort 排 */
-  redraw(BATTLE.g, 0, marked.map(card => Number(card.dataset.uid)), VIDEO_PROFILE.enabled ? {order:VIDEO_PROFILE.redraw} : undefined);
-  takeEvents(BATTLE.g);
-  const kept = cards.filter(card => !marked.includes(card));
-  const fresh = [];
-  sortedHand().forEach((entry, slot) => {
-    let card = kept.find(el => Number(el.dataset.uid) === entry.uid);
-    if (card) {
-      card.style.left = `${LAYOUT.mulligan[slot]}px`;
-      card.dataset.slot = slot;
-    } else {
-      card = mulliganCard(entry, slot);
-      box.append(card);
-      fresh.push(card);
-    }
-  });
-  await Promise.all([...fresh.map((card, i) => dealCard(card, { from: deck, delay: 150 + i * 200 })), opp]);
-  await wait(1050);                 // 換好的手牌停一下才收進手牌（31.0–32.0）
-}
-
-async function replaceOpp() {
-  const p = BATTLE.g.players[1];
-  const replay = typeof VIDEO_PROFILE !== 'undefined' && VIDEO_PROFILE.enabled;
-  const selected = replay ? p.hand.slice(-3) : p.hand.filter(card => !CARD_RULES[card.id].legend && cardCost(card) >= 3).slice(-3);
-  const count = selected.length;
-  if (!count) return;
-  redraw(BATTLE.g, 1, selected.map(card => card.uid));
-  takeEvents(BATTLE.g);
-  const deck = deckBox('opp');
-  const leaving = [...$tcg('.opp-hand').children].slice(-count);
-  await Promise.all(leaving.map((card, i) => done(flyCenterTo(card, deck, { rotate: -90, delay: i * 80, duration: 420, fade: true }))));
-  const arriving = leaving.map(card => {
-    const fresh = backCard(165);
-    fresh.style.setProperty('--i', card.style.getPropertyValue('--i'));
-    card.replaceWith(fresh);
-    return fresh;
-  });
-  await wait(250);
-  await Promise.all(arriving.map((card, i) => done(flyCenter(card, deck, { rotate: -90, delay: i * 100, duration: 450 }))));
-}
-
-/* 收進手牌（32.0–33.2）：五張由左到右依序往下滑、疊成一小疊，再一起沉進底部的手牌 */
-async function cardsToHand() {
-  hideTip();                        // 卡片從滑鼠底下移走時不會有 mouseout，說明要自己收掉
-  const els = [...$tcg('.mulligan__cards').querySelectorAll('.card')].sort((a, b) => a.dataset.slot - b.dataset.slot);
-  const from = els.map(stageBox);
-  $tcg('.mulligan__cards').replaceChildren();
-  setPhase('handoff');
-  $tcg('.hand').replaceChildren();
-  BATTLE.view = viewOf(BATTLE.g);
-  const cards = syncHand().sort((a, b) => parseFloat(a.style.left) - parseFloat(b.style.left));
-  const n = cards.length;
-  const sinkAt = n * 80 + 250;
-  const total = sinkAt + n * 40 + 450;
-  const ease = 'cubic-bezier(.3, 0, .2, 1)';
-  await Promise.all(cards.map((card, i) => {
-    const to = stageBox(card);
-    const at = box => `translate(${box.x - to.x}px, ${box.y - to.y}px) scale(${box.w / to.w})`;
-    const stack = { x: LAYOUT.stack.x + i * LAYOUT.stack.step, y: LAYOUT.stack.y, w: 204 };
-    const t0 = i * 80;
-    const t1 = t0 + 250;
-    const t2 = sinkAt + i * 40;
-    const t3 = t2 + 450;
-    return done(card.animate([
-      { transformOrigin: '0 0', transform: at(from[i]), offset: 0 },
-      { transformOrigin: '0 0', transform: at(from[i]), offset: t0 / total, easing: ease },
-      { transformOrigin: '0 0', transform: at(stack), offset: t1 / total },
-      { transformOrigin: '0 0', transform: at(stack), offset: t2 / total, easing: ease },
-      { transformOrigin: '0 0', transform: 'none', offset: t3 / total },
-      { transformOrigin: '0 0', transform: 'none', offset: 1 },
-    ], { duration: total, fill: 'backwards' }));
-  }));
-  await wait(150);
 }
 
 /* ------------------------------------------------------------
@@ -515,6 +385,7 @@ async function cardsToHand() {
    ------------------------------------------------------------ */
 async function pickActive() {
   setPhase('pick');
+  renderPlates('選擇出戰角色…', '選擇出戰角色…');   // 選出戰角色時名牌就在左側標註玩家：對方左上、我方左下
   buildFields();
   BATTLE.view = viewOf(BATTLE.g);
   syncFields();
@@ -582,16 +453,198 @@ async function startRound() {
   await phaseBar('擲骰階段', 850);
 }
 
+/* ------------------------------------------------------------
+   事件骰子上的裝備貼紙（js/tcg/engine.js 的 EQUIPS，2026-11-06）：引擎一擲到就撕下來放進 equipQueue，
+   畫面上還沒撕的（擲骰、飛進格子的時候）先畫回去
+   ------------------------------------------------------------ */
+const ownEquipQueue = () => (BATTLE.view && BATTLE.view.players[0].equipQueue) || [];
+
+/* 我方第 k 顆事件骰子六面的貼紙（畫面用）：equipQueue 裡還沒在畫面上撕的先畫回去 */
+function shownEventFaces(k) {
+  const die = ownEventDice()[k];
+  if (!die) return null;
+  const faces = [...die.faces];
+  for (const x of ownEquipQueue()) if (x.die === k) faces[x.face] = x.id;
+  return faces;
+}
+
+/* ------------------------------------------------------------
+   事件骰子擲到裝備貼紙（初擲、重擲的骰子飛進格子之後各一次）：照擲到的順序一張一張處理——
+   貼紙從那顆事件骰子上撕下來（那一面變空白）、飛到畫面中間，接著是「挑選卡牌」畫面（和技能的挑選同一個畫面，.pick-screen；
+   2026-11-06 使用者：照原版挑選卡牌的樣子，換成我方三張角色牌）：
+     兩位以上能裝 → 點一張（只留那一張，左邊是這件裝備的說明；「其他選項」回去），按確定；
+     只有一位（天賦一定是）→ 那一張亮起來，一下子就自動裝上；沒有角色能裝 → 三張都變暗、寫原因，這張貼紙作廢。
+   不能裝的變暗、名字下面寫原因；已經有同一種裝備的寫「將替換」。選完交給引擎（js/tcg/engine.js 的 resolveEquip）；
+   入場時的效果進入行動階段才發動
+   ------------------------------------------------------------ */
+const EQUIP_KINDS = { weapon: '武器', artifact: '聖遺物', talent: '天賦' };
+
+async function peelQueue(eventGrid) {
+  if (!ownEquipQueue().length) return;
+  const screen = $tcg('.reroll');
+  const step = screen.dataset.step;
+  screen.dataset.step = 'equip';
+  try {
+    while (ownEquipQueue().length) {
+      const item = ownEquipQueue()[0];
+      await peelOne(item, eventGrid.find(node => node && Number(node.dataset.event) === item.die));
+    }
+  } finally {
+    screen.dataset.step = step;
+  }
+}
+
+/* 挑選畫面左邊的說明：裝備的名字、種類（裝備牌・武器・法器）、效果、最後一行灰色的裝備限制；要換掉舊裝備的話再一行 */
+function equipPickTip(def, old) {
+  const tip = make('div', 'sheet card-tip equip-tip');
+  make('div', 'sheet__name', tip, def.name);
+  make('div', 'sheet__kind', tip, ['裝備牌', EQUIP_KINDS[def.kind], def.weapon].filter(Boolean).join('　'));
+  richBlock('card-tip__text', def.text || '', tip);
+  const rule = def.kind === 'weapon' ? `（「${def.weapon}」角色才能裝備。角色最多裝備1件「武器」）`
+    : def.kind === 'artifact' ? '（角色最多裝備1件「聖遺物」）' : '（天賦只能裝備在這位角色身上）';
+  make('div', 'equip-tip__rule', tip, rule);
+  if (old) make('div', 'equip-tip__swap', tip, `將替換：${old.name}`);
+  return tip;
+}
+
+async function peelOne(item, die) {
+  const def = EQUIPS[item.id];
+  const reroll = $tcg('.reroll');
+  const g = BATTLE.g;
+  const targets = equipTargets(g, 0, item.id);
+  const chars = g.players[0].chars;
+  const oldOf = idx => chars[idx].equips.find(e => e.def.slot === def.kind) || null;
+
+  /* 撕：事件骰子朝畫面那一面上斜著貼的那張卡撕起來，轉正、放大飛到畫面中間；那一面變空白，下面的字寫「空白」 */
+  const from = die ? stageBox(die) : { x: 900, y: 440, w: 120, h: 120 };
+  const to = { x: 960 - 102, y: 330, w: 204, h: 350 };
+  const ghost = make('img', 'reroll__equip-ghost', reroll);
+  ghost.src = def.card;
+  const k0 = from.w * .79 / to.h;                    // 在骰面上：卡的長邊是那一面的 79%（css/tcg/fx.css 的 .die3d__sticker）
+  Object.assign(ghost.style, { left: `${to.x}px`, top: `${to.y}px`, width: `${to.w}px`, height: `${to.h}px` });
+  const face = die && die.querySelector(`.die3d__face[data-value="${item.face + 1}"]`);
+  if (face) paintEventFace(face, null);
+  const caption = die && die.querySelector('.die3d__caption');
+  if (caption) {
+    caption.textContent = '空白';
+    caption.title = '這一面的貼紙撕下來了，沒有效果';
+  }
+  const dx = from.x + from.w / 2 - (to.x + to.w / 2);
+  const dy = from.y + from.h / 2 - (to.y + to.h / 2);
+  await done(ghost.animate([
+    { transform: `translate(${dx}px, ${dy}px) rotate(45deg) scale(${k0})` },
+    { offset: .4, transform: `translate(${dx * .6}px, ${dy * .6 - 40}px) rotate(18deg) scale(${(k0 + 1) / 2})` },
+    { transform: 'none' },
+  ], { duration: 460, easing: 'cubic-bezier(.3, .7, .3, 1)', fill: 'forwards' }));
+  await wait(260);
+
+  /* 挑選卡牌：三張我方角色牌排在中間（和技能的挑選一樣的位置、大小），名字下面一行小字（不能裝的原因、將替換） */
+  const screen = $tcg('.pick-screen');
+  const box = screen.querySelector('.pick-screen__cards');
+  const ok = screen.querySelector('.pick-screen__ok');
+  const back = screen.querySelector('.pick-screen__back');
+  const detail = screen.querySelector('.pick-screen__detail');
+  const sub = screen.querySelector('.pick-screen__sub');
+  const subText = sub.textContent;
+  const overview = i => 960 - (chars.length * 260) / 2 + i * 260 + 28;
+  const views = BATTLE.view.players[0].chars;
+  box.replaceChildren(...chars.map((ch, idx) => {
+    const card = charCard(ch.path, { width: 204, energy: ch.energy, mark: null });
+    card.querySelector('.card__hp b').textContent = String(ch.hp);   // 現在的生命值
+    const gear = make('div', 'card__equips', card.querySelector('.card__face'));   // 身上現有的裝備（和牌桌上一樣）
+    if (views[idx]) gear.replaceChildren(...equipOrder(views[idx].equips).map(equipBadge));
+    const label = make('span', 'pick-screen__label', card, ch.name);
+    const old = oldOf(idx);
+    const reason = !ch.alive ? '已被擊倒' : def.kind === 'weapon' && ch.weapon !== def.weapon ? `不能裝備${def.weapon}`
+      : def.kind === 'talent' && ch.path !== def.character ? '不是這位角色的天賦' : '';
+    const note = reason || (old && targets.includes(idx) ? `將替換：${old.name}` : '');
+    if (note) make('small', 'pick-screen__note', label, note);
+    card.classList.toggle('is-off', !targets.includes(idx));
+    card.dataset.option = idx;
+    card.style.left = `${overview(idx)}px`;
+    return card;
+  }));
+  sub.textContent = !targets.length ? `沒有角色能裝備「${def.name}」，這張貼紙作廢`
+    : targets.length === 1 ? `「${def.name}」裝備給${chars[targets[0]].name}` : `請選擇要裝備「${def.name}」的角色`;
+  let picked = -1;
+  const focus = i => {
+    picked = i;
+    screen.classList.toggle('is-focus', i >= 0);
+    for (const c of box.children) {
+      const on = Number(c.dataset.option) === i;
+      c.classList.toggle('is-picked', on);
+      c.style.left = `${on ? 1080 : overview(Number(c.dataset.option))}px`;   // 聚焦：牌移到右半邊，左邊是裝備的說明
+    }
+    detail.replaceChildren(...(i >= 0 ? [equipPickTip(def, oldOf(i))] : []));
+    ok.setAttribute('aria-disabled', String(i < 0));
+    back.hidden = i < 0 || targets.length < 2;
+  };
+  focus(-1);
+  screen.classList.add('is-equip');
+  screen.classList.toggle('is-equip-auto', targets.length < 2);
+  reroll.classList.add('is-behind');                 // 重擲的格子先退到後面（原版挑選時牌桌上只留選項）
+  tcgRoot.classList.add('is-picking');
+  showPart('pickScreen', true);
+  ghost.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.9)' }], { duration: 220, fill: 'forwards' });
+
+  let idx = null;
+  const choose = event => {
+    const card = event.target.closest('.card');
+    if (!card || card.classList.contains('is-off')) return;
+    if (!(screen.classList.contains('is-focus') && card.classList.contains('is-picked'))) focus(Number(card.dataset.option));
+  };
+  const unfocus = () => focus(-1);
+  try {
+    if (!targets.length) {
+      await wait(1500);
+    } else if (targets.length === 1) {
+      await wait(450);
+      for (const c of box.children) c.classList.toggle('is-picked', Number(c.dataset.option) === targets[0]);
+      await wait(800);
+      idx = targets[0];
+    } else {
+      box.addEventListener('click', choose);
+      back.addEventListener('click', unfocus);
+      await waitClick(ok, () => picked >= 0);
+      idx = picked;
+    }
+    /* 裝上：那張角色牌閃一下 */
+    if (idx != null) {
+      const card = [...box.children].find(c => Number(c.dataset.option) === idx);
+      if (card) await done(card.animate([{ filter: 'brightness(1.9)' }, { filter: 'none' }], { duration: 420, easing: 'ease-out' }));
+    }
+  } finally {
+    box.removeEventListener('click', choose);
+    back.removeEventListener('click', unfocus);
+    showPart('pickScreen', false);
+    screen.classList.remove('is-focus', 'is-equip', 'is-equip-auto');
+    tcgRoot.classList.remove('is-picking');
+    reroll.classList.remove('is-behind');
+    detail.replaceChildren();
+    sub.textContent = subText;
+    back.hidden = true;
+    ghost.remove();
+  }
+  resolveEquip(g, 0, idx);
+  takeEvents(g);
+  BATTLE.view = viewOf(g);
+  addLog(idx != null ? `裝備：${def.name} → ${chars[idx].name}` : `裝備貼紙作廢：${def.name}`);
+  await wait(200);
+}
+
 /* 擲骰：黑畫面的時候把整把骰子的物理先算好（js/tcg/dice.js）。黑畫面一淡出，骰子已經在聚光燈上方的空中
    往下掉（86.2），落下、彈跳、互撞、滾一滾停住；下方中央的框飾發金光。回傳停下來的骰子（照 S.dice 的順序） */
 async function rollDice() {
   const stage = $tcg('.dice-stage');
+  const events = ownEventDice();                    // 我方的事件骰子跟著一起丟（排在最後面）
   let roll;
   await blackout(() => {
     setPhase('roll');
     stage.replaceChildren();
     stage.classList.add('is-lit');
-    roll = prepareRoll(stage, S.dice, { settle: [1.4, 1.8] });
+    roll = prepareRoll(stage, [...S.dice, ...events.map(die => die.face + 1)],
+      { settle: [1.4, 1.8], stickers: [...S.dice.map(() => null), ...events.map((die, k) => shownEventFaces(k))],
+        frames: [...S.dice.map((value, i) => dieLookAt('normal', i).frame), ...events.map((die, k) => dieLookAt('event', k).frame)] });
   }, 0, { early: true });
   stage.classList.remove('is-thrown');
   void stage.offsetWidth;
@@ -602,12 +655,14 @@ async function rollDice() {
 }
 
 /* 2×4 的格子：一欄一欄排（每欄先上後下） */
+const gridShift = () => (ownEventDice().length ? -LAYOUT.eventShift : 0);   // 有事件骰子：整組往左移，見 LAYOUT.eventShift
+
 function gridSpot(k) {
-  return [LAYOUT.diceGrid.x[Math.floor(k / 2)], LAYOUT.diceGrid.y[k % 2]];
+  return [LAYOUT.diceGrid.x[Math.floor(k / 2)] + gridShift(), LAYOUT.diceGrid.y[k % 2]];
 }
 
 function gridDie(value, k) {
-  const die = makeDie(value, DIE_SIZE.grid);
+  const die = makeDie(value, DIE_SIZE.grid, null, dieLookAt('normal', k).frame);
   const [x, y] = gridSpot(k);
   die.style.left = `${x}px`;
   die.style.top = `${y}px`;
@@ -631,6 +686,44 @@ function flyIntoGrid(sources) {
   ]))).then(() => grid);
 }
 
+/* ------------------------------------------------------------
+   事件骰子（貼的是裝備貼紙，js/tcg/engine.js 的 EQUIPS）：重擲畫面在 2×4 格子右邊排成一欄，下面寫朝上那面的貼紙；和元素骰一起選要不要重擲
+   ------------------------------------------------------------ */
+const ownEventDice = () => (BATTLE.view && BATTLE.view.players[0].eventDice) || [];
+
+function eventGridDie(die, k) {
+  const faces = shownEventFaces(k) || die.faces;      // 擲到的貼紙還沒在畫面上撕：先照樣貼著
+  const node = makeDie(die.face + 1, DIE_SIZE.grid, faces, dieLookAt('event', k).frame);
+  node.style.left = `${LAYOUT.eventGrid.x + gridShift()}px`;
+  node.style.top = `${LAYOUT.eventGrid.y[k]}px`;
+  node.dataset.event = k;
+  const id = faces[die.face];
+  const caption = make('span', 'die3d__caption', node, id ? EQUIPS[id].name : '空白');
+  caption.title = id ? EQUIPS[id].text : '這一面沒有貼紙，沒有效果';
+  return node;
+}
+
+/* 事件骰子飛到右邊那一欄、同時轉正：sources[k] 是第 k 顆要從哪顆骰子（擲骰停下來的）飛過來，null 是留在原地（current[k]） */
+function flyEventDice(sources, current = []) {
+  const box = $tcg('.reroll__events');
+  const list = ownEventDice();
+  const jobs = [];
+  const nodes = list.map((die, k) => {
+    if (!sources[k]) return current[k];
+    const from = rolledBox(sources[k]);
+    const node = eventGridDie(die, k);
+    if (current[k]) current[k].remove();
+    box.append(node);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      sources[k].style.visibility = 'hidden';
+      if (sources[k].roll) sources[k].roll.shadow.style.visibility = 'hidden';
+    }));
+    jobs.push(done(flyFrom(node, from, { duration: 250, delay: 80 + k * 10 })), straightenDie(node, die.face + 1, sources[k].rows, { duration: 250, delay: 80 + k * 10 }));
+    return node;
+  });
+  return Promise.all(jobs).then(() => nodes);
+}
+
 /* 重擲骰子（88.0–93.6） */
 async function chooseReroll(rolled) {
   const screen = $tcg('.reroll');
@@ -640,24 +733,31 @@ async function chooseReroll(rolled) {
   setPhase('reroll');
   stage.classList.remove('is-lit');
 
-  /* 骰子照順序飛進格子（88.0–88.2），0.2 秒後才出現標題、說明、確定鈕、右上的標籤和眼睛鈕 */
+  /* 骰子照順序飛進格子（88.0–88.2），0.2 秒後才出現標題、說明、確定鈕、右上的標籤和眼睛鈕；事件骰子飛到右邊那一欄 */
+  const count = S.dice.length;
+  const events = ownEventDice();
+  screen.classList.toggle('has-events', events.length > 0);
   const order = sortedOrder(S.dice);
   S.dice = order.map(i => S.dice[i]);
-  let grid = await flyIntoGrid(order.map(i => rolled[i]));
+  let [grid, eventGrid] = await Promise.all([
+    flyIntoGrid(order.map(i => rolled[i])),
+    flyEventDice(events.map((_, k) => rolled[count + k])),
+  ]);
   stage.replaceChildren();
+  await peelQueue(eventGrid);                        // 事件骰子擲到裝備貼紙：撕下來、選要裝在誰身上
   screen.dataset.step = 'choose';
   showPart('firstTag', true);
   showPart('peek', true);
 
-  const box = $tcg('.reroll__dice');
+  const boxes = [$tcg('.reroll__dice'), $tcg('.reroll__events')];
   const toggle = event => {
     if (screen.dataset.step === 'choose') event.target.closest('.die3d')?.classList.toggle('is-picked');
   };
-  box.addEventListener('click', toggle);
+  boxes.forEach(box => box.addEventListener('click', toggle));
   try {
-    await waitClick($tcg('.reroll .pill'));
+    await waitClick($tcg('.reroll > .pill'));
   } finally {
-    box.removeEventListener('click', toggle);
+    boxes.forEach(box => box.removeEventListener('click', toggle));
   }
   screen.dataset.step = 'rolling';
   showPart('firstTag', false);
@@ -665,10 +765,11 @@ async function chooseReroll(rolled) {
   addLog('重擲骰子');
 
   const picked = grid.filter(die => die.classList.contains('is-picked'));
+  const pickedEvents = eventGrid.filter(die => die.classList.contains('is-picked'));
   await wait(150);
-  if (picked.length) {
-    /* 選到的骰子炸成金色光點；沒選到的暫時飛到右上排成一列（90.6） */
-    for (const die of picked) {
+  if (picked.length || pickedEvents.length) {
+    /* 選到的骰子炸成金色光點；沒選到的暫時飛到右上排成一列（90.6）；沒選到的事件骰子留在原地 */
+    for (const die of [...picked, ...pickedEvents]) {
       const b = stageBox(die);
       swirl(b.x + b.w / 2, b.y + b.h / 2);
       die.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(.6)' }], { duration: 180, fill: 'forwards' });
@@ -685,23 +786,30 @@ async function chooseReroll(rolled) {
     showPart('diceStage', true);
     stage.classList.add('is-lit');
     await wait(150);
-    const values = rerollValues(picked.map(old => S.dice[Number(old.dataset.index)]));
+    const values = picked.length ? rerollValues(picked.map(old => S.dice[Number(old.dataset.index)])) : [];
     picked.forEach((old, j) => { S.dice[Number(old.dataset.index)] = values[j]; });
-    const roll = prepareRoll(stage, values, { settle: [1, 1.35] });
+    const indices = pickedEvents.map(die => Number(die.dataset.event));
+    const faces = indices.length ? rerollEventFaces(indices) : [];
+    const after = ownEventDice();
+    const roll = prepareRoll(stage, [...values, ...faces.map(face => face + 1)],
+      { settle: [1, 1.35], stickers: [...values.map(() => null), ...indices.map(k => shownEventFaces(k))],
+        frames: [...picked.map(old => dieLookAt('normal', Number(old.dataset.index)).frame), ...indices.map(k => dieLookAt('event', k).frame)] });
     stage.classList.remove('is-thrown');
     void stage.offsetWidth;
     stage.classList.add('is-thrown');
     await roll.play();
     await wait(100);
 
-    /* 全部骰子照新的順序飛回格子（92.6–92.8） */
+    /* 全部骰子照新的順序飛回格子（92.6–92.8）；重擲的事件骰子飛回右邊那一欄 */
     const sources = grid.map(die => (picked.includes(die) ? roll.dice[picked.indexOf(die)] : die));
     const next = sortedOrder(S.dice);
     S.dice = next.map(i => S.dice[i]);
     stage.classList.remove('is-lit');
-    grid = await flyIntoGrid(next.map(i => sources[i]));
+    const eventSources = after.map((_, k) => (indices.includes(k) ? roll.dice[values.length + indices.indexOf(k)] : null));
+    [grid, eventGrid] = await Promise.all([flyIntoGrid(next.map(i => sources[i])), flyEventDice(eventSources, eventGrid)]);
     stage.replaceChildren();
     showPart('diceStage', false);
+    await peelQueue(eventGrid);                      // 重擲的事件骰子又擲到裝備貼紙
   }
 
   /* 擲骰結果（93.0）：骰子一落定，標題和下面的提示就淡入 */
@@ -718,6 +826,7 @@ async function enterAction() {
   await wait(200);
   await blackout(() => {
     $tcg('.reroll__dice').replaceChildren();
+    $tcg('.reroll__events').replaceChildren();
     screen.dataset.step = 'arrive';
     S.dice = [...BATTLE.g.players[0].dice];
     renderRail();
@@ -746,11 +855,6 @@ function showBanner(side, id, skill, type) {
   banner.classList.add('is-on');
   clearTimeout(bannerTimers[side]);
   bannerTimers[side] = setTimeout(() => banner.classList.remove('is-on'), 1000);
-}
-
-/* 角色牌發動被動技能：金色光弧旋進卡牌、一亮、金環擴散（js/tcg/attack-fx.js 的 afxGolden，照錄影 48.9–49.9） */
-function flare(card) {
-  afxGolden(card);
 }
 
 /* 卡牌飛進手牌：先飛到自己那一格的正上方（已經縮成手牌的大小），停一下，再落進去 */
@@ -783,7 +887,7 @@ function startMyTurn() {
 function toggleMenu(on = !isOn('tcgMenu')) {
   showPart('tcgMenu', on);
   tcgRoot.classList.toggle('is-menu', on);   // 齒輪鈕亮起來
-  if (on) closeDetail();
+  if (on) { closeDetail(); hideTip(); }      // 打開選單：角色詳情、釘住的說明都收起來
 }
 
 let countdownTimer = 0;
@@ -804,9 +908,11 @@ async function defeat({ title = '對局失敗', tips = TCG.defeatTips } = {}) {
   motes(false);
   await wait(250);
 
-  /* 我方名牌的位置先亮起來，再炸開：金色光芒往右上散開，橘色光點灑滿左半邊（111.2–112.4） */
-  const plate = stageBox($tcg('.plate--own .plate__avatar'));
-  const x = plate.x + plate.w / 2;
+  /* 我方名牌的位置先亮起來，再炸開：金色光芒往右上散開，橘色光點灑滿左半邊（111.2–112.4）。
+     選出戰角色時就投降的話名牌還沒填，沒有頭像：改用名牌本身，頭像是名牌最左邊 80px 寬、上下置中的那一塊 */
+  const avatarNode = $tcg('.plate--own .plate__avatar');
+  const plate = stageBox(avatarNode || $tcg('.plate--own'));
+  const x = plate.x + (avatarNode ? plate.w / 2 : 40);
   const y = plate.y + plate.h / 2;
   glowAt('flash flash--ember', x, y);       // 先亮起一團橘光，往右拉出一道光（111.2–111.4）
   await wait(350);
@@ -860,7 +966,7 @@ tcgRoot.addEventListener('click', event => {
   if (act === 'settings') { toggleMenu(false); return openSettings(); }
   if (act === 'surrender') { toggleMenu(false); return showPart('confirm', true); }
   if (act === 'cancel') return showPart('confirm', false);
-  if (act === 'yes') return defeat().catch(ignoreStop);
+  if (act === 'yes') { S.surrendered = true; return defeat().catch(ignoreStop); }
   if (act === 'quit') return quitMatch();
   if (act === 'retry') return restartMatch();
   if (act === 'victoryToggle') return toggleVictoryView();
@@ -873,12 +979,17 @@ tcgRoot.addEventListener('click', event => {
   if (isOn('tcgMenu') && !event.target.closest('.tcg-menu')) toggleMenu(false);
   if (event.target.closest('.game-log')) return;
 
-  /* 角色詳情：點技能列展開／收起（可以同時展開好幾個），點說明裡的底線字開關規則解釋 */
+  /* 說明面板：點底線字開關規則解釋（clickKeyword）；角色詳情點技能列、狀態列展開／收起（可以同時展開好幾個） */
   const keyword = event.target.closest('.kw');
   if (keyword) return clickKeyword(keyword);
-  const row = event.target.closest('.skill-row__head');
+  const row = event.target.closest('.skill-row__head, .status-list__head');
   if (row) return row.parentElement.classList.toggle('is-open');
   if (event.target.closest('.sheet')) return;
+
+  /* 召喚物、支援、出戰狀態：釘住它的說明（再點一次收起來）；點別的地方就收起來 */
+  const pin = event.target.closest(PIN_TARGETS);
+  if (pin && pin.dataset.name) return pinTip(pin);
+  if (tipPinned) hideTip();
 
   /* 點角色牌：選出戰角色時，我方的牌會被選起來；不管哪個畫面都會打開角色詳情 */
   const card = event.target.closest('.field .card');
@@ -891,7 +1002,9 @@ tcgRoot.addEventListener('click', event => {
 
 /* Esc：先關掉最上面的東西；什麼都沒開時打開選單 */
 function tcgEscape() {
-  if (typeof cancelDraft === 'function' && cancelDraft()) return;     // 先取消正在預備的操作（js/tcg/battle.js）
+  if (closeRuleSheet()) return;                                       // 先收起點底線字打開的規則解釋
+  if (typeof cancelDraft === 'function' && cancelDraft()) return;     // 再取消正在預備的操作（js/tcg/battle.js）
+  if (tipPinned) { hideTip(); return; }                               // 釘住的說明
   if (isOn('confirm')) showPart('confirm', false);
   else if (isOn('gameLog')) closeLog();
   else if (isOn('tcgMenu')) toggleMenu(false);
@@ -913,7 +1026,7 @@ function resetMatch() {
   cancelInput();
   Object.assign(S, { hand: [], dice: [], oppDice: 8, picked: -1, log: [], giveUpAt: 0 });
   for (const name of OVERLAYS) showPart(name, false);
-  tcgRoot.querySelectorAll('.field, .hand, .status-zone, .supports--opp, .summons--own, .summons--opp, .combat--own, .combat--opp, .skills, .opp-hand, .dice-rail__list, .mulligan__cards, .reroll__dice, .dice-stage, .tip-slot, .char-detail, .pick-screen__cards')
+  tcgRoot.querySelectorAll('.field, .hand, .status-zone, .supports--opp, .summons--own, .summons--opp, .combat--own, .combat--opp, .skills, .opp-hand, .dice-rail__list, .reroll__dice, .reroll__events, .dice-stage, .tip-slot, .char-detail, .pick-screen__cards')
     .forEach(box => { box.replaceChildren(); delete box.dataset.key; });
   tcgRoot.classList.remove('is-my-turn', 'is-peek', 'is-menu');
   $tcg('.reroll').dataset.step = 'arrive';
@@ -936,9 +1049,7 @@ async function playMatch(again = false) {
   await setupBattle();              // 決定雙方角色、載入規則檔和卡圖，開一局（js/tcg/battle.js）
   if (mine !== run) return;
   await showVs(again);
-  await dealOpening();
-  await chooseMulligan();
-  await cardsToHand();
+  setPhase('handoff');              // 行動牌和抓牌拿掉了：VS 之後不發牌、不換牌，直接選出戰角色
   await pickActive();
   await firstRound();
   await battleLoop();
@@ -947,6 +1058,7 @@ async function playMatch(again = false) {
 /* 第一回合：回合開始的橫幅 → 擲骰 → 重擲 → 進入行動階段（「戰鬥開始時」的效果在這裡發動） */
 async function firstRound() {
   rollPhase(BATTLE.g);
+  aiReroll(BATTLE.g, 1);                            // 對手重擲：1–3 點的重擲（js/tcg/ai.js）
   takeEvents(BATTLE.g);
   BATTLE.view = viewOf(BATTLE.g);
   S.dice = [...BATTLE.g.players[0].dice];
@@ -960,27 +1072,31 @@ async function firstRound() {
 /* 由 js/flow.js 呼叫：onExit 是「退出挑戰」後要做的事 */
 function startMatch(onExit) {
   S.onExit = onExit;
+  S.surrendered = false;
   setView('tcg');
   playMatch().catch(ignoreStop);
 }
 
 function restartMatch() {
+  S.surrendered = false;
   playMatch(true).catch(ignoreStop);
 }
 
+/* 退出挑戰：onExit 會知道這局是不是中途放棄的（放棄的話對話從頭開始，見 js/flow.js 的 choose） */
 function quitMatch() {
+  const surrendered = S.surrendered;
+  S.surrendered = false;
   resetMatch();
   setPhase('vs');
-  if (S.onExit) S.onExit();
+  if (S.onExit) S.onExit({ surrendered });
 }
 
 /* 退出挑戰時的白色載入畫面：淡入 → 收掉這一局（真的做完才往下）→ 回到對話 → 淡出。不硬等錄影的秒數 */
 async function quitWithLoading() {
   const node = $tcg('.loading');
-  /* 07:04：中間的徽記、「七聖召喚」和一則小提示、下面一條線中間是七個元素圖示、右下角 UID */
+  /* 07:04：中間的徽記、「七聖召喚」和一則小提示、下面一條線中間是七個元素圖示。*/
   node.querySelector('.loading__tip').textContent = TCG.tips.length ? TCG.tips[(S.tip + 1) % TCG.tips.length] : '';
   node.querySelector('.loading__icons').replaceChildren(...VS_ICONS.map(elementIcon));
-  node.querySelector('.loading__uid').textContent = `UID: ${TCG.uid}`;
   showPart('loading', true);
   await done(node.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 250, fill: 'forwards' }));
   quitMatch();
@@ -996,13 +1112,12 @@ function openSettings() {
   setView('settings', $tcg('[data-act="menu"]'), 'tcg');
 }
 
-document.querySelector('.uid').textContent = `UID: ${TCG.uid}`;
 
 /* ------------------------------------------------------------
    網址後面加 ?phase=名稱 可以直接跳到某個畫面（比對影片用），之後照常往下演；跳過的步驟交給規則引擎做
    （不換牌、我方選第一位出戰、不重擲）：
      vs        VS 載入（和從對話進來一樣）
-     mulligan  發牌、初始手牌
+     mulligan  （發牌、換牌已經拿掉，和 pick 一樣）
      pick      選出戰角色
      reroll    擲骰、重擲骰子
      opening   進入行動階段（戰鬥開始時的效果）
@@ -1024,11 +1139,6 @@ function jumpTo(phase) {
     await setupBattle();
     if (mine !== run) return;
     const g = BATTLE.g;
-    if (!from('mulligan')) {                       // 跳過換牌：起手的 5 張直接放進手牌
-      S.log.push('替換起始手牌');
-      BATTLE.view = viewOf(g);
-      syncHand();
-    }
     if (!from('pick')) {                           // 跳過選出戰角色：我方第一位、對方 AI 選
       S.log.push('選擇出戰角色');
       act(g, 0, { type: 'active', to: 0 });
@@ -1039,13 +1149,13 @@ function jumpTo(phase) {
       syncFields();
     }
     if (from('vs')) await showVs(false);
-    if (from('mulligan')) { await dealOpening(); await chooseMulligan(); await cardsToHand(); }
-    if (from('pick')) { if (!from('mulligan')) setPhase('handoff'); await pickActive(); }
+    if (from('pick')) { setPhase('handoff'); await pickActive(); }
     if (from('reroll')) {
       if (!from('pick')) setPhase('turn');
       await firstRound();
     } else {                                       // 跳過擲骰：直接進入行動階段
       rollPhase(g);
+      aiReroll(g, 1);
       takeEvents(g);
       BATTLE.view = viewOf(g);
       S.dice = [...g.players[0].dice];

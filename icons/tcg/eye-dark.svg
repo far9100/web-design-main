@@ -1,0 +1,17 @@
+<!-- 卡牌詳情的眼睛鈕（深色底）：icons/eye.svg 換色，白色圖示、缺口是鈕的底色 #2b3542 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="-20 -20 40 40" fill="#f1f1ef" stroke="#f1f1ef" stroke-width="0">
+  <defs>
+    <clipPath id="eye-upper"><path d="M-28.2,28.31 28.34,-28.29 0.04,-56.55 -56.5,0.04Z"/></clipPath>
+    <clipPath id="eye-lower"><path d="M-25.97,30.54 30.57,-26.06 58.87,2.21 2.33,58.81Z"/></clipPath>
+  </defs>
+  <!-- 斜線左上：實心的半隻眼睛，上面一道虹膜的弧線 -->
+  <path clip-path="url(#eye-upper)"
+        d="M-13.2,-0.04A14.46,14.46 0 0 1 13.58,-0.04A14.46,14.46 0 0 1 -13.2,-0.04Z"/>
+  <path clip-path="url(#eye-upper)" fill="none" stroke="#2b3542" stroke-width="2.38"
+        d="M-4.33,2.47A5.33,5.33 0 0 1 2.64,-4.51"/>
+  <!-- 斜線右下：較淡的另一半，中間挖掉瞳孔 -->
+  <path opacity="0.37" clip-path="url(#eye-lower)" fill-rule="evenodd"
+        d="M-13.2,-0.04A14.46,14.46 0 0 1 13.58,-0.04A14.46,14.46 0 0 1 -13.2,-0.04Z
+           M-5.04,0.4a5.62,5.62 0 1 0 11.23,0a5.62,5.62 0 1 0 -11.23,0Z"/>
+  <path fill="none" stroke-width="2.66" stroke-linecap="round" d="M8.53,-8.49 -8.42,8.48"/>
+</svg>

@@ -1,0 +1,7 @@
+<!-- 編輯牌組下面那一排：已經在牌組裡的角色牌下面那一條「已選」（卡寬 161 時 156×51），下面兩角圓；字另外疊上去 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="156" height="51" viewBox="0 0 156 51" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="strip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9a27b"/><stop offset="1" stop-color="#a28b66"/></linearGradient>
+  </defs>
+  <path d="M0,0 H156 V43.8 A7,7.2 0 0 1 149,51 H7 A7,7.2 0 0 1 0,43.8Z" fill="url(#strip)"/>
+</svg>

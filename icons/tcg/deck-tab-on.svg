@@ -1,0 +1,4 @@
+<!-- 編輯牌組上方選到的分頁：米白的圓底（64×64）；分頁圖示另外疊上去 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <circle cx="32" cy="32" r="32" fill="#ece5d8"/>
+</svg>

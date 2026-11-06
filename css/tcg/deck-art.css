@@ -1,0 +1,71 @@
+/* ============================================================
+   七聖召喚：牌組畫面原本用 CSS 畫的部分，換成重畫的向量圖（icons/tcg/deck-*.svg）
+   字、圖示、卡圖仍由網頁疊上去。
+   要放在 refinements.css 後面，才蓋得過那裡改的膠囊鈕、頭像框
+   ============================================================ */
+
+/* 右上角的圓鈕：米白的底、金棕的邊 */
+.deck-round { background: url("../../icons/tcg/deck-round.svg") center / 100% 100%; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+.deck-round--big { background-image: url("../../icons/tcg/deck-round-big.svg"); box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+
+/* 膠囊鈕：外框和米白的膠囊是一張圖，按下去換成淡黃的那張 */
+/* 牌組畫面的膠囊鈕（編輯牌組、選擇、篩選、保存）：和其他膠囊鈕一樣是 icons/tcg/pill-frame.svg（css/tcg/refinements.css） */
+
+/* 牌組盒抬起或選到：金邊和淡金光是放在牌組盒後面的一張圖，淡入淡出 */
+.dbox__box { filter: none; }
+.dbox.is-hover .dbox__box,
+.dbox.is-selected .dbox__box,
+.dbox.is-sorting .dbox__box { filter: none; }
+
+.dbox::before {
+  content: "";
+  position: absolute;
+  left: -200px;
+  top: -290px;
+  width: 400px;
+  height: 640px;
+  background: url("../../icons/tcg/deck-box-lit.svg") center / 100% 100%;
+  opacity: 0;
+  transition: opacity .15s;
+  pointer-events: none;
+}
+
+.dbox.is-hover::before,
+.dbox.is-selected::before,
+.dbox.is-sorting::before { opacity: 1; }
+
+/* 不能出戰的深色帶、黃色驚嘆號 */
+.dbox__warn { background: url("../../icons/tcg/deck-warn-band.svg") center / 100% 100%; box-shadow: none; }
+.dbox__warn::before { content: ""; background: url("../../icons/tcg/deck-warn-mark.svg") center / 100% 100%; }
+
+/* 編輯牌組的頭像：框、減號。空位是原本的框；放了角色就和那張角色牌的卡框一樣（銅、銀、金、閃耀，tools/draw-rings.py 畫的；
+   js/tcg/decks.js 的 fillDeckSlot 寫 data-frame）。頭像不會傾斜，所以沒有卡框那種隨角度的光影 */
+.deck-slot__ring {
+  background: url("../../icons/tcg/deck-slot-ring.svg") center / 100% 100%;
+  -webkit-mask: none;
+  mask: none;
+  box-shadow: none;
+  filter: none;
+}
+
+.deck-slot[data-frame="bronze"] .deck-slot__ring { background-image: url("../../icons/tcg/deck-slot-ring-bronze.svg"); }
+.deck-slot[data-frame="silver"] .deck-slot__ring { background-image: url("../../icons/tcg/deck-slot-ring-silver.svg"); }
+.deck-slot[data-frame="gold"] .deck-slot__ring { background-image: url("../../icons/tcg/deck-slot-ring-gold.svg"); }
+.deck-slot[data-frame="shiny"] .deck-slot__ring { background-image: url("../../icons/tcg/deck-slot-ring-shiny.svg"); }
+.deck-slot[data-frame] .deck-slot__ring { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .45)); }
+.deck-slot__minus { border-radius: 0; background: url("../../icons/tcg/deck-slot-minus.svg") center / 100% 100%; box-shadow: none; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .4)); }
+.deck-slot__minus::before { display: none; }
+
+/* 已選的那一條 */
+.deck-pool__picked span { border-radius: 0; background: url("../../icons/tcg/deck-picked.svg") center / 100% 100%; }
+
+/* 向上拖動的提示條：長條和兩端的小星是一張圖（圖比長條四邊各多 1px 的深色細邊） */
+.deck-hint__band { inset: -1px; border-radius: 0; background: url("../../icons/tcg/deck-hint-band.svg") center / 100% 100%; box-shadow: none; }
+.deck-hint__band::before,
+.deck-hint__band::after { display: none; }
+
+/* 上方的分頁：選到的米白圓底、金色底線 */
+.deck-tab.is-on { background: url("../../icons/tcg/deck-tab-on.svg") center / 100% 100%; }
+.deck-tabs__line { background: url("../../icons/tcg/deck-tab-line.svg") center / 100% 100%; }
+
+/* 牌組畫面的確認框（出戰牌組、牌組未達出戰要求）：用彈出確認框的共用模板，見 css/tcg/panels.css 的 .tcg-dialog */

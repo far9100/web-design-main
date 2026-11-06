@@ -42,4 +42,4 @@ Edit this screenshot into a clean 16:9 landscape game dialogue SCENE BACKGROUND 
 附帶字型：Noto Sans TC，可變字重，Google Fonts官方儲存庫：
 https://github.com/google/fonts/tree/main/ofl/notosanstc
 
-專案內 fonts/NotoSansTC.ttf、fonts/OFL.txt。保留本機漢儀文黑優先順序；沒有該字型時使用開源替代字型。
+專案內 fonts/noto-sans-tc.ttf、fonts/OFL.txt。保留本機漢儀文黑優先順序；沒有該字型時使用開源替代字型。

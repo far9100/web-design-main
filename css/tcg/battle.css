@@ -5,21 +5,21 @@
    ============================================================ */
 
 /* ------------------------------------------------------------
-   角色牌：上面是附著的元素，下緣是狀態和裝備，中間偏下是形態之類的字
+   角色牌：上面是附著的元素，下面是狀態，左邊是裝備，中間偏下是形態之類的字
    ------------------------------------------------------------ */
-.card__aura {
+.card__aura {                       /* 附著的元素：2026-11-06 使用者要放大 50%（3em → 4.5em），下緣位置不變 */
   position: absolute;
   z-index: 3;
   left: 50%;
-  top: -3.6em;
+  top: -5.1em;
   display: flex;
   gap: .4em;
   transform: translateX(-50%);
 }
 
 .card__aura img {
-  width: 3em;
-  height: 3em;
+  width: 4.5em;
+  height: 4.5em;
   filter: drop-shadow(0 0 .4em rgba(255, 255, 255, .7));
   animation: aura-in .3s ease-out;
 }
@@ -28,16 +28,21 @@
   from { transform: scale(1.8); opacity: 0; }
 }
 
+/* 卡片下方的狀態分兩排（2026-11-06 使用者的截圖，卡寬 16.4em）：
+   上排是角色狀態（只影響這一張）：壓在卡片下緣上，圓心在卡片下緣往上 2.5em；
+   下排是陣營出戰狀態（影響整個隊伍）：只在出戰角色下面（.combat），圓心在卡片下緣往下 2.4em。
+   兩排都是第一顆的圓心離卡片左緣 2.2em、圓心間隔 4em、一排最多四格（js/tcg/battle.js 的 chipRow：第五個起第四格換成「…」）。
+   .chip 是 3.2em 的圓 */
 .card__statuses {
   position: absolute;
   z-index: 3;
-  left: .3em;
-  right: .3em;
-  bottom: -1.4em;
+  left: .6em;
+  top: calc(100% - 4.1em);
   display: flex;
-  flex-wrap: wrap-reverse;
-  gap: .3em;
+  gap: .8em;
 }
+
+.card__statuses:not(:empty) ~ .card__tag { bottom: 5.4em; }   /* 有角色狀態時，中間的標記往上讓開 */
 
 .card__tag {
   position: absolute;
@@ -101,11 +106,26 @@
   min-width: 1.5em;
   padding: 0 .2em;
   border-radius: .75em;
-  background: #f4ead2;
-  color: #3a2f22;
-  font: 700 1.05em/1.5em var(--num-font, sans-serif);
+  background: #1f1d22;                /* 照原版：深色的小圓、白色的數字（幾層、幾次） */
+  box-shadow: 0 0 0 .08em rgba(255, 255, 255, .18);
+  color: #fff;
+  font: 700 1.05em/1.5em var(--num-font);
   text-align: center;
 }
+
+/* 「…」：一排放不下時的第四格（米白半透明的圓、三個白點），右下角是裡面收了幾個效果 */
+.chip--more {
+  background: radial-gradient(circle at 50% 38%, rgba(246, 236, 214, .62), rgba(214, 196, 160, .42));
+  box-shadow: 0 0 0 .18em rgba(236, 222, 192, .5), 0 .15em .4em rgba(0, 0, 0, .35);
+  cursor: default;
+}
+.chip__dots {
+  width: 1.9em;
+  height: .56em;
+  background: radial-gradient(circle, #fff 0 .2em, transparent .23em) 0 50% / .63em .56em repeat-x;
+  filter: drop-shadow(0 .05em .1em rgba(0, 0, 0, .35));
+}
+.more-tip__name { margin-top: 8px; color: #f3dfae; }
 
 .chip__label {
   position: absolute;
@@ -119,17 +139,20 @@
   transform: translateX(-50%);
 }
 
-/* 出戰狀態：出戰角色下方（對方是上方）的一排小圖示 */
+/* 陣營出戰狀態：出戰角色牌的正下方（對方也是卡片下緣那一邊、朝中線）。卡片 1em = 10px：
+   我方出戰角色牌往上 40px，下緣在 632 − 40 + 282 = 874；對方往下 40px，下緣在 165 + 40 + 282 = 487；再往下 .8em。
+   left 由 js 照出戰角色給（卡片左緣），裡面再空 .6em */
 .combat {
   position: absolute;
   display: flex;
-  gap: 8px;
+  gap: .8em;
+  padding-left: .6em;
   font-size: 10px;
   transition: left .25s cubic-bezier(.3, 0, .2, 1);
 }
 
-.combat--own { top: 922px; }
-.combat--opp { top: 126px; }
+.combat--own { top: 882px; }
+.combat--opp { top: 495px; }
 
 /* ------------------------------------------------------------
    召喚物（角色右邊，2×2）、支援（角色左邊，2×2）
@@ -171,7 +194,7 @@
   background: radial-gradient(circle at 50% 35%, #fff7e2, #e6cf9d);
   box-shadow: 0 0 0 .2em #5b4632, 0 .2em .4em rgba(0, 0, 0, .5);
   color: #3a2f22;
-  font: 700 1.8em/1.67em var(--num-font, sans-serif);
+  font: 700 1.8em/1.67em var(--num-font);
   text-align: center;
 }
 
@@ -227,7 +250,7 @@
   border-radius: 13px;
   background: #3fa35a;
   color: #fff;
-  font: 700 18px/26px var(--num-font, sans-serif);
+  font: 700 18px/26px var(--num-font);
   text-align: center;
 }
 
@@ -240,48 +263,23 @@
   color: #f5e8c8;
 }
 
+/* 切換角色鈕：點了後臺角色時，技能鈕收起來，這顆出現在最右邊那顆技能鈕的位置。
+   圓盤、圖示、下面的骰子和技能鈕共用 .skill 的樣式（js/tcg/battle.js 的 syncSwitch 填骰子） */
 .switch-btn {
   position: absolute;
-  left: 1430px;
+  right: 44px;
   top: 905px;
   display: none;
-  flex-direction: column;
-  align-items: center;
-  width: 104px;
+  padding: 0;
   border: 0;
   background: none;
+  font: inherit;
   cursor: pointer;
 }
 
 .switch-btn.is-on { display: flex; }
-.switch-btn.is-locked { opacity: .55; cursor: default; }
-
-.switch-btn__disc {
-  display: grid;
-  place-items: center;
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 42%, #c08a5a, #8a5a34 64%, #6e4528);
-  box-shadow: 0 0 0 3px #ad815e, 0 0 0 6px #4e3a2d, 0 4px 8px rgba(0, 0, 0, .45);
-  color: #fff5dc;
-  font-size: 20px;
-  line-height: 1.15;
-  text-align: center;
-}
-
-.switch-btn:not(.is-locked):hover .switch-btn__disc { transform: scale(1.06); }
-
-.switch-btn__cost {
-  margin-top: 8px;
-  min-width: 30px;
-  height: 30px;
-  border-radius: 6px;
-  background: #f1ece2;
-  color: #3a2f22;
-  font: 700 20px/30px var(--num-font, sans-serif);
-  text-align: center;
-}
+.switch-btn.is-locked { cursor: default; }
+.tcg.is-switching .skills { visibility: hidden; }
 
 /* ------------------------------------------------------------
    跳字：傷害（元素的顏色，由 JS 設定）、治療、元素反應、技能名稱
@@ -295,8 +293,10 @@
   text-shadow: 0 0 6px rgba(0, 0, 0, .9), 0 2px 2px rgba(0, 0, 0, .8);
 }
 
-.pop--damage { font: 700 64px/1 var(--num-font, sans-serif); }
-.pop--heal { font: 700 56px/1 var(--num-font, sans-serif); color: #8ff07b; }
+/* 傷害、治療的數字：和生命值同一種字（網頁內建的 Noto Sans TC 粗體，css/tcg/card.css 的 .card__hp b）。
+   （2026-11-06 起全專案統一同一套字，--num-font 也是這套） */
+.pop--damage { font: 800 64px/1 var(--font); }
+.pop--heal { font: 800 56px/1 var(--font); color: #8ff07b; }
 .pop--reaction { font-size: 34px; color: #fff; letter-spacing: 2px; text-shadow: 0 0 10px rgba(255, 230, 160, .95), 0 2px 2px #000; }
 
 .pop--skill {
@@ -306,8 +306,6 @@
   color: #f7dfa6;
   font-size: 28px;
 }
-
-.pop--burst { color: #ffd36a; }
 
 /* ------------------------------------------------------------
    挑選：選項排在中間
@@ -334,31 +332,18 @@
   filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .5));
 }
 
-/* 角色詳情下面：這位角色身上目前的狀態 */
+/* 狀態列（角色詳情下面這位角色身上的狀態、技能預覽的陣營出戰狀態，js/tcg/battle.js 的 statusRow）：
+   分段標題是置中的灰色小字（照錄影 05:34 的「陣營出戰狀態」）；名字和技能名一樣大、說明和技能說明一樣大（css/tcg/panels.css 的 --tip-*） */
 .status-list {
   margin-top: 12px;
   padding-top: 10px;
   border-top: 1px solid rgba(255, 255, 255, .18);
 }
 
-.status-list__title { margin-bottom: 6px; color: #e8cf98; font-size: 15px; }
+.status-list__title { margin: 2px 0 8px; color: #9ea6b1; font-size: var(--tip-small); text-align: center; }
 .status-list__row { margin-bottom: 8px; }
-.status-list__row b { color: #fff; font-size: 15px; }
-.status-list__text { font-size: 14px; opacity: .85; }
-
-/* 挑選召喚物時，卡牌下面的說明 */
-.pick-screen__text {
-  position: absolute;
-  left: -8px;
-  right: -8px;
-  top: calc(100% + 10px);
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: rgba(20, 22, 30, .85);
-  color: #eee;
-  font-size: 15px;
-  line-height: 1.45;
-}
+.status-list__name { color: #ece5d8; font-size: var(--tip-head); font-weight: 400; line-height: 1.3; }   /* 不寫成 .status-list__row b：圖示右下角的數字也是 b */
+.status-list__text { margin-top: 6px; font-size: var(--tip-body); }
 
 /* 賦能是牌上的條件標記；即使萬能骰模式費用不變，也要能辨識。 */
 .hand .card__empower {

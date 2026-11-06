@@ -1,5 +1,5 @@
 /* ============================================================
-   讀劇本：把 dialogue.js 的文字拆成一句一句的台詞和選項；
+   讀劇本：把 data/dialogue.js 的文字拆成一句一句的台詞和選項；
    排字：把台詞裡的全形標點包成 span，寬度由 css/base.css 調整
    ============================================================ */
 /* 全形標點對應的 class（寬度寫在 css/base.css 的 .comma、.bang…） */
@@ -22,7 +22,7 @@ const OPTION_ACTIONS = { '對局': 'match', '牌組': 'decks' };
 /* 名字後面括號裡的小字，例如「憂愁的女子（克洛琳德飾）」：羊皮紙樣式會把它放到名字上方的木牌 */
 const NOTED = /^(.+?)\s*[（(]([^（()）]+)[）)]$/;
 
-/* 把 dialogue.js 的文字拆成台詞清單。
+/* 把 data/dialogue.js 的文字拆成台詞清單。
    每句是 { who, text, options, box, deck }；選項是 { text, lines, icon, action }，lines 是選了它才會演的台詞。
    deck 是右上角要顯示的牌組名稱（劇本裡「牌組：」那一行設定，寫「牌組：」不加名稱就是不顯示） */
 function parseScript(source) {

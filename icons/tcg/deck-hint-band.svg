@@ -1,0 +1,12 @@
+<!-- 拖動角色牌時畫面中間的提示條（860×50）：深藍灰的圓角長條、內側灰藍細線、外側深色細邊、兩端灰色的小四角星；
+     綠色箭頭（deck-hint-up.svg）和字另外疊上去 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="862" height="52" viewBox="-1 -1 862 52">
+  <defs>
+    <polygon id="star" points="6,0 7.44,4.56 12,6 7.44,7.44 6,12 4.56,7.44 0,6 4.56,4.56" fill="#7d8597"/>
+  </defs>
+  <rect x="0" y="0" width="860" height="50" rx="25" fill="#303848" fill-opacity=".96"/>
+  <rect x="-.5" y="-.5" width="861" height="51" rx="25.5" fill="none" stroke="#141820" stroke-opacity=".6" stroke-width="1"/>
+  <rect x=".75" y=".75" width="858.5" height="48.5" rx="24.25" fill="none" stroke="#5a6479" stroke-width="1.5"/>
+  <use href="#star" x="14" y="19"/>
+  <use href="#star" x="834" y="19"/>
+</svg>

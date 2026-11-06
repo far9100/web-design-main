@@ -308,18 +308,19 @@ function clearFx() {
    card-main 的卡在畫面正中，所以拿滑鼠和「畫面中心」比；這張卡在左邊，改成和「卡片中心」比：
    滑鼠在卡片中心 = 不傾斜，離中心約一張卡寬（高）的 0.9 倍就傾斜到最大，再遠也不會更斜。
    滑鼠停著不動 TILT_IDLE 毫秒之後慢慢回正（和 card-main 一樣），回正後就停止每幀更新；
-   每幀逼近目標角度，同時設定 --px/--py（分層卡圖位移）、--mx/--my（光點位置）、--hyp（傾斜程度），
+   每幀逼近目標角度，同時設定 --px/--py（分層卡圖位移）、--mx/--my（閃耀卡框的彩虹鍍膜亮點位置）、--hyp（傾斜程度）、
+   --shine（彩虹鍍膜的亮度：一動就是 1，停下來後 SHINE_FADE 毫秒內降到 0），
    傾斜量也記在 card._tilt，銀框以上的卡框照它打光（js/tcg/card-art.js）。
    卡片被換掉（不在畫面上）或被藏起來時就不再理會滑鼠
    ------------------------------------------------------------ */
 const TILT_MAX = 20;
 const TILT_IDLE = 1500;
+const SHINE_FADE = 2500;           // 閃耀卡的彩虹鍍膜：一動就亮，停下來後這麼久內慢慢消失（和 card-main 一樣）
 
 function tiltCard(card) {
   card.classList.add('is-tilt');
   const inner = card.querySelector('.card__inner');
   card.prepend(make('div', 'card__shadow'));
-  make('div', 'card__glare', card.querySelector('.card__face'));
   let rx = 0, ry = 0, aimX = 0, aimY = 0, lastMove = -1e9, frame = 0;
 
   const step = now => {
@@ -338,6 +339,7 @@ function tiltCard(card) {
     card.style.setProperty('--my', (50 - py * 45).toFixed(2));
     const hyp = Math.min(1, Math.hypot(rx, ry) / TILT_MAX);
     card.style.setProperty('--hyp', hyp.toFixed(3));
+    card.style.setProperty('--shine', Math.max(0, 1 - (now - lastMove) / SHINE_FADE).toFixed(3));
     card._tilt = { rx, ry, px, py, hyp };
     frame = settled ? 0 : requestAnimationFrame(step);
   };

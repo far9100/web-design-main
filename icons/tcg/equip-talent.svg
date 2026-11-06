@@ -1,0 +1,26 @@
+<!-- 裝備格：天賦（三顆四角星）
+     座標：圓心 (45,45)、外框外緣半徑 43；右邊的尖角指向卡牌（css/tcg/full-match.css 的 .equip-badge）。由 tools/draw-equip-badges.py 產生 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="98" height="90" viewBox="0 0 98 90">
+  <defs>
+    <linearGradient id="band" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9c9ad"/>
+      <stop offset="1" stop-color="#c7b393"/>
+    </linearGradient>
+    <radialGradient id="disc" gradientUnits="userSpaceOnUse" cx="43" cy="40" r="37.6">
+      <stop offset="0" stop-color="#f4eee3"/>
+      <stop offset=".72" stop-color="#efe6d5"/>
+      <stop offset="1" stop-color="#e2d5bd"/>
+    </radialGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5d5482"/>
+      <stop offset="1" stop-color="#544a74"/>
+    </linearGradient>
+  </defs>
+  <!-- 外框（深棕）和淺棕那一圈，連同右邊的尖角 -->
+  <path d="M82.07,26.11C85.09,32.04 88.47,41.67 93.46,44.17C88.47,47.08 86.06,54.41 83.57,60.58A41.6,41.6 0 1 1 82.07,26.11Z" fill="url(#band)" stroke="#94806a" stroke-width="2.8" stroke-linejoin="miter" stroke-miterlimit="12"/>
+  <!-- 米白的圓底，內緣一圈淡淡的陰影 -->
+  <circle cx="45" cy="45" r="35.6" fill="url(#disc)"/>
+  <circle cx="45" cy="45" r="35" fill="none" stroke="#b9a483" stroke-opacity=".35" stroke-width="1.2"/>
+  <g stroke="#cfc6be" stroke-width="1.9" stroke-linecap="round"><path d="M45.46,24.65L54.71,30.2"/><path d="M56.56,38.52L50.09,44.08"/></g>
+  <g fill="url(#ink)"><path d="M39.91,29.27Q47.31,45.94 63.04,53.79Q47.31,61.63 39.91,78.3Q32.51,61.63 16.79,53.79Q32.51,45.94 39.91,29.27Z"/><path d="M64.42,20.21Q68.36,30.15 76.73,34.83Q68.36,39.5 64.42,49.44Q60.49,39.5 52.12,34.83Q60.49,30.15 64.42,20.21Z"/><path d="M42.23,11.79Q44.53,17.08 49.44,19.56Q44.53,22.05 42.23,27.33Q39.92,22.05 35.01,19.56Q39.92,17.08 42.23,11.79Z"/></g>
+</svg>

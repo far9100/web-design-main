@@ -94,7 +94,7 @@
   color: #3b4354;
 }
 
-.pill:hover { filter: brightness(1.06); transform: scale(1.03); transition-duration: .05s; }
+/* 滑鼠放上去：照原版，按鈕不放大、不變亮，只換外框（外圈亮白的描邊和金色光暈，css/tcg/refinements.css 的 pill-frame-hover.svg） */
 .pill:active { transform: scale(.97); }
 .pill:active::after { background: linear-gradient(#ffe9a8, #f2d27a); }
 
@@ -152,7 +152,7 @@
   left: 0;
   top: 445px;
   width: 100%;
-  font-family: "Georgia", "Times New Roman", serif;
+  font-family: var(--font);
   font-size: 168px;
   font-weight: 700;
   line-height: 1;
@@ -201,7 +201,7 @@
   height: 40px;
   filter: brightness(0) invert(1) drop-shadow(0 1px 2px rgba(0, 0, 0, .5));
   opacity: .22;
-  animation: vs-light .2s linear forwards;
+  animation: vs-light .08s linear forwards;           /* VS 只停 0.5–1 秒（js/tcg/phases.js 的 vsTime），亮得快一點 */
   animation-delay: var(--at);
 }
 
@@ -209,61 +209,9 @@
   to { opacity: 1; }
 }
 
-/* ------------------------------------------------------------
-   初始手牌：五張卡一排，點一下標記替換
-   ------------------------------------------------------------ */
-.mulligan .card {
-  --w: 204;
-  top: 362px;
-  transition: transform .15s, filter .15s, left .3s cubic-bezier(.3, 0, .2, 1);
-}
+.reroll > .pill { left: 788px; top: 910px; }
 
-.mulligan .card:hover { transform: translateY(-8px); filter: brightness(1.06) drop-shadow(0 0 8px rgba(255, 240, 200, .5)); }
-
-.mulligan .card__mark { width: 13.5em; height: 13.5em; }   /* 替換的叉叉比打勾大（replace.svg 168×168，一單位 1px） */
-
-.mulligan__tag {                    /* 卡片下面的「替換」：紅色的光暈 */
-  position: absolute;
-  isolation: isolate;               /* 光暈（z-index: -1）留在字的後面，不會掉到整個畫面的底下 */
-  top: 735px;
-  width: 204px;
-  font-size: 22px;
-  text-align: center;
-  color: #f3d6cf;
-  opacity: 0;
-  transition: opacity .12s;
-  pointer-events: none;
-}
-
-.mulligan__tag::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: -1;
-  width: 150px;
-  height: 26px;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(200, 40, 30, .75), transparent);
-}
-
-.mulligan__tag.is-on { opacity: 1; }
-
-.mulligan .pill,
-.reroll .pill { left: 788px; top: 910px; }
-
-/* 發牌、替換的時候：標題和按鈕先藏起來，不能按 */
-.mulligan > :not(.mulligan__cards) { transition: opacity .25s; }
-
-.mulligan.is-dealing > :not(.mulligan__cards) {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.mulligan.is-dealing .card { pointer-events: none; }
-
-/* 右上角的眼睛鈕（.is-peek）：暫時藏起初始手牌、重擲骰子的畫面，看底下的牌桌；再點一下回來 */
+/* 右上角的眼睛鈕（.is-peek）：暫時藏起重擲骰子的畫面，看底下的牌桌；再點一下回來 */
 .tcg.is-peek .board__dim,
 .tcg.is-peek .screen { opacity: 0; pointer-events: none; }
 .tcg.is-peek [data-act="peek"] { background: #f3dc98; }
@@ -335,10 +283,51 @@
 .reroll[data-step="result"] .screen__title { top: 180px; }
 .reroll:not([data-step="choose"]):not([data-step="result"]) .screen__title,
 .reroll:not([data-step="choose"]) .screen__sub,
-.reroll:not([data-step="choose"]) .pill,
+.reroll:not([data-step="choose"]) > .pill,
 .reroll:not([data-step="result"]) .reroll__msg { opacity: 0; pointer-events: none; }
 .reroll[data-step="out"] > * { opacity: 0; transition-duration: .25s; }
 .reroll:not([data-step="choose"]) .reroll__dice { pointer-events: none; }
+
+/* 擲到裝備貼紙（data-step="equip"，js/tcg/phases.js 的 peelQueue）：貼紙從骰子上撕下來飛到畫面中間，接著是挑選卡牌畫面
+   （.pick-screen.is-equip，css/tcg/full-match.css）；挑選的時候重擲的格子退到後面（.is-behind） */
+.reroll.is-behind > * { opacity: 0; pointer-events: none; }
+.reroll.is-behind > .reroll__equip-ghost { opacity: 1; }
+
+.reroll__equip-ghost {              /* 從骰子上撕下來、飛到面板上的貼紙（在 .reroll 這一層） */
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(255, 222, 140, .8)) drop-shadow(0 6px 10px rgba(0, 0, 0, .45));
+}
+
+/* 事件骰子：格子右邊一欄，上面一行「事件骰子」，和格子之間一條淡淡的分隔線；和元素骰一起點選要重擲的。
+   有事件骰子時格子和這一欄一起往左移 120（js/tcg/phases.js 的 LAYOUT.eventShift），整組在畫面正中間：
+   這一欄的中心是 1530 − 120 = 1410，分隔線在格子右緣（1172 + 60）和這一欄左緣（1410 − 60）的正中間（1291）。
+   我方沒有事件骰子時整欄不顯示（比對錄影的 profile、完整對局的情境） */
+.reroll__events-title {
+  position: absolute;
+  left: 1310px;
+  top: 282px;
+  width: 200px;
+  font-size: 24px;
+  text-align: center;
+  color: #f3e3bd;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .5);
+}
+
+.reroll__events-title::before {
+  content: "";
+  position: absolute;
+  left: -19px;
+  top: 6px;
+  width: 1px;
+  height: 470px;
+  background: linear-gradient(transparent, rgba(243, 227, 189, .35) 20%, rgba(243, 227, 189, .35) 80%, transparent);
+}
+
+.reroll:not(.has-events) .reroll__events-title { display: none; }
+.reroll:not([data-step="choose"]):not([data-step="result"]) .reroll__events-title { opacity: 0; }
+.reroll:not([data-step="choose"]) .reroll__events { pointer-events: none; }
 
 /* ------------------------------------------------------------
    對局失敗
@@ -415,7 +404,7 @@
 .defeat .pill { top: 882px; width: 424px; height: 76px; }
 .defeat .pill--quit { left: 519px; }
 .defeat .pill--retry { left: 977px; }
-.defeat .pill__icon { width: 46px; height: 46px; }
+.defeat .pill { --icon-left: 33px; --icon-size: 40px; --tip: 60px; }   /* 高 76 */
 
 /* 進場：「對局失敗」先出現在畫面正中間，1.4 秒後往上移到最後的位置，
    同時提示、倒數和按鈕淡入（.is-full，由 js/tcg/phases.js 的 defeat 加上） */

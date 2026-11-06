@@ -1,0 +1,7 @@
+<!-- 編輯牌組頭像的框（直徑 180、寬 9px）：上淺下深的金棕色；頭像另外放在框裡面 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
+  <defs>
+    <linearGradient id="ring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b5a185"/><stop offset="1" stop-color="#846e4c"/></linearGradient>
+  </defs>
+  <circle cx="90" cy="90" r="85.625" fill="none" stroke="url(#ring)" stroke-width="8.75"/>
+</svg>

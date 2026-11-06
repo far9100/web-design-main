@@ -1,0 +1,7 @@
+<!-- 牌組畫面右上角的圓鈕（48×48，更改牌組外觀縮成 45×45）：深棕細邊、金棕的寬邊、淺金細線、米白的底；圖示另外疊上去 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <circle cx="24" cy="24" r="24" fill="#5f4a35"/>
+  <circle cx="24" cy="24" r="22.5" fill="#a98a5f"/>
+  <circle cx="24" cy="24" r="18" fill="#e3d5b8"/>
+  <circle cx="24" cy="24" r="16.5" fill="#ece6d9"/>
+</svg>

@@ -34,9 +34,10 @@ const optionTemplate = stage.querySelector('#option-template');
 const deckName = stage.querySelector('.deck-name');
 
 const script = typeof DIALOGUE_SCRIPT === 'string' ? parseScript(DIALOGUE_SCRIPT) : [];
+const opening = [...script];        // 整份劇本：放棄對局後從頭再演一次
 const queue = script.length ? script : [{       // 還沒演到的台詞，由前往後取用
   who: '',
-  text: '讀不到對話內容。請確認 dialogue.js 和 index.html 在同一個資料夾，且劇本前後的 ` 符號都還在。',
+  text: '讀不到對話內容。請確認 data/dialogue.js 還在，且劇本前後的 ` 符號都還在。',
   options: [],
 }];
 if (timingNotice) queue.unshift({ who: '', text: timingNotice, options: [] });   // 設定有問題：開場先說明
@@ -210,7 +211,8 @@ function next() {
 }
 
 /* 選了某個選項：記進回顧，選項立刻消失，隔一下再演它底下的回應，然後接回後面的台詞。
-   「對局」的選項：先進入七聖召喚（js/tcg/phases.js），退出挑戰回到對話後才演回應。
+   「對局」的選項：先進入七聖召喚（js/tcg/phases.js），退出挑戰回到對話後才演回應；
+   中途放棄對局的話不演回應，回到劇本的第一句重新開始。
    「牌組」的選項：打開牌組列表（js/tcg/decks.js），關掉後回到這一句，選項重新出現 */
 function choose(option) {
   shown.push({ choice: option.text });
@@ -229,8 +231,9 @@ function choose(option) {
   queue.unshift(...option.lines);
   if (option.action === 'match') {
     refresh();
-    startMatch(() => {
+    startMatch(({ surrendered } = {}) => {
       setView('hud');
+      if (surrendered && opening.length) queue.splice(0, queue.length, ...opening);
       hintAt = performance.now() + HINT_DELAY;
       if (queue.length) showAfter(CHOICE_GAP);
       else refresh();

@@ -4,8 +4,8 @@
 
 產生方式（正常速度，不加速）：
 ```
-node --experimental-websocket reference/fx-probe.mjs <輸出> normal,skill,skill2,burst,jburst,lburst,moonfx,golden,play,oppplay,summon,status,elements,borders,throws,bursts
-python reference/fx-report.py <輸出> <錄影畫面根資料夾>
+node --experimental-websocket tools/fx-probe.mjs <輸出> normal,skill,skill2,burst,jburst,lburst,moonfx,golden,play,oppplay,summon,status,elements,borders,throws,bursts
+python tools/fx-report.py <輸出> <錄影畫面根資料夾>
 ```
 每張對照圖上排是錄影、下排是本專案，從同一個起點每 1/15 或 0.1 秒並排；`*.webp` 是本專案正常速度的短片。
 這台機器同時有別的程式在跑，screencast 一秒常常只有 10–25 格（忙的時候更少），所以攻擊類的情境錄了三次、各自對齊後合在一起：影格最多的那一次為主，附近沒有才取別次最接近的那一格（圖上紅字「約 +0.54s」表示那一格附近沒有錄到、用的是哪一刻）。

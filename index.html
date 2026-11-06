@@ -5,11 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>桌上劇團</title>
 
-<!-- 字型：本機有 Noto Sans SC 粗體就直接用，沒有才從 Google Fonts 載入 -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@700&display=swap">
-
 <!-- 樣式：照畫面上的區塊分成幾個檔案，順序不要調換（設定互相衝突時，後面的檔案會蓋過前面的） -->
 <link rel="stylesheet" href="css/base.css">      <!-- 設定（背景圖、色票）、舞台、畫面狀態 -->
 <link rel="stylesheet" href="css/dialogue.css">  <!-- 二、對話欄（含「換下一句」的提示、羊皮紙樣式） -->
@@ -26,7 +21,9 @@
 
 <script src="js/stage.js"></script>              <!-- 舞台縮放：要在畫面出現之前執行，所以放在這裡 -->
 <link rel="stylesheet" href="css/tcg/refinements.css">
+<link rel="stylesheet" href="css/tcg/deck-art.css">   <!-- 七聖召喚：牌組畫面重畫的向量圖（換掉原本 CSS 畫的部分） -->
 <link rel="stylesheet" href="css/tcg/full-match.css"> <!-- 七聖召喚：操作確認、支付面板、預覽、勝利頁、擊倒紅印（完整對局補齊） -->
+<link rel="stylesheet" href="css/tcg/goals.css">      <!-- 七聖召喚：對局選單的「挑戰目標」視窗 -->
 </head>
 
 <body>
@@ -38,11 +35,11 @@
   <!-- 平常的介面：隱藏介面或開啟面板時，這一整層會淡出 -->
   <div class="hud">
 
-    <!-- 二、對話欄：名字、台詞由 js/flow.js 依 dialogue.js 的內容填入 -->
+    <!-- 二、對話欄：名字、台詞由 js/flow.js 依 data/dialogue.js 的內容填入 -->
     <section class="dialogue" aria-label="對話" aria-live="polite">
       <div class="dialogue__shade"></div>
-      <img class="dialogue__tab" src="images/scroll-tab.png" alt="">       <!-- 以下三項只有羊皮紙樣式會顯示 -->
-      <img class="dialogue__scroll" src="images/scroll.png" alt="">
+      <img class="dialogue__tab" src="images/scroll-tab.svg" alt="">       <!-- 以下三項只有羊皮紙樣式會顯示 -->
+      <img class="dialogue__scroll" src="images/scroll.svg" alt="">
       <p class="dialogue__note"></p>
       <p class="dialogue__name"></p>
       <div class="dialogue__body">
@@ -65,7 +62,7 @@
         <img class="dialogue__frame" src="icons/next-frame.svg" alt="">      <!-- 框疊在小三角上面 -->
         <img class="spark__ring" src="icons/spark-ring.svg" alt="">          <!-- 光圈：點下去換句時才看得到 -->
         <img class="dialogue__lit" src="icons/next-frame.svg" alt="">        <!-- 點下去時讓框亮起來：同一張框再疊一次 -->
-        <img class="dialogue__arrow" src="images/scroll-next.png" alt="">    <!-- 羊皮紙樣式用的箭頭 -->
+        <img class="dialogue__arrow" src="images/scroll-next.svg" alt="">    <!-- 羊皮紙樣式用的箭頭 -->
       </div>
     </section>
 
@@ -124,7 +121,7 @@
   </div>
 
   <!-- ============================================================
-       七聖召喚的對局：由 js/tcg/phases.js 依 tcg-data.js 的內容填入、切換畫面。
+       七聖召喚的對局：由 js/tcg/phases.js 依 data/tcg-data.js 的內容填入、切換畫面。
        每樣東西都有 .part 和 data-part，phases.js 依目前的畫面決定哪些要顯示
        ============================================================ -->
   <section class="tcg" aria-label="七聖召喚">
@@ -166,10 +163,10 @@
       <span class="deploy-btn__label">出戰角色</span>
       <span class="deploy-btn__disc"><img src="icons/tcg/deploy.svg" alt=""></span>
     </button>
-    <!-- 點了後臺角色才出現：切換到那位角色，下面是要花幾顆骰子 -->
-    <button class="switch-btn part" type="button" data-part="skills" aria-label="切換角色">
-      <span class="switch-btn__disc">切換<br>角色</span>
-      <span class="switch-btn__cost"></span>
+    <!-- 點了後臺角色才出現：技能鈕收起來，右下角只剩這顆（和技能鈕同樣的圓盤），下面是要花幾顆骰子 -->
+    <button class="switch-btn skill part" type="button" data-part="skills" aria-label="切換角色">
+      <span class="skill__disc"><img src="icons/tcg/switch.svg" alt=""></span>
+      <span class="skill__cost"></span>
     </button>
 
     <!-- 初始手牌、重擲骰子時讓整張牌桌（連同上面的東西）變暗的一層 -->
@@ -183,14 +180,6 @@
       <button class="round tcg-round tcg-round--big part" type="button" data-part="menu" data-act="menu" aria-label="選單"><img src="icons/tcg/gear.svg" alt=""></button>
     </div>
 
-    <!-- 初始手牌 -->
-    <div class="screen mulligan part" data-part="mulligan">
-      <h2 class="screen__title">初始手牌</h2>
-      <p class="screen__sub">請選擇要替換的手牌</p>
-      <div class="mulligan__cards"></div>
-      <button class="pill" type="button"><span class="pill__icon"></span><span class="pill__text">確定</span></button>
-    </div>
-
     <!-- 擲骰：聚光燈下滾動的骰子 -->
     <div class="dice-stage part" data-part="diceStage"></div>
 
@@ -199,11 +188,14 @@
       <h2 class="screen__title">重擲骰子</h2>
       <p class="screen__sub">請選擇要重擲的骰子</p>
       <div class="reroll__dice"></div>
+      <!-- 事件骰子：格子右邊一欄（js/tcg/phases.js 的 flyEventDice），沒有事件骰子時整欄不顯示 -->
+      <p class="reroll__events-title">事件骰子</p>
+      <div class="reroll__events"></div>
       <p class="reroll__msg">擲骰結束，即將進入行動階段</p>
       <button class="pill" type="button"><span class="pill__icon"></span><span class="pill__text">確定</span></button>
     </div>
 
-    <!-- 挑選：技能要玩家從幾張牌裡選一張時 -->
+    <!-- 挑選：技能要玩家從幾張牌裡選一張時；事件骰子擲到武器、聖遺物、天賦時，選要裝在哪位角色身上（三張我方角色牌，js/tcg/phases.js 的 peelOne） -->
     <div class="screen pick-screen part is-off" data-part="pickScreen">
       <h2 class="screen__title">挑選卡牌</h2>
       <p class="screen__sub pick-screen__sub">請選擇一張卡牌</p>
@@ -242,9 +234,22 @@
       <button type="button" data-act="settings">設定</button>
       <button type="button" data-act="surrender">放棄對局</button>
     </nav>
-    <div class="confirm part is-off" data-part="confirm" role="dialog" aria-label="放棄對局">
+    <!-- 挑戰目標：選單的「挑戰目標」打開（js/tcg/goals.js、css/tcg/goals.css）。每個目標一列：名字、進度、狀態（進行中／已完成／未達成）；
+         原版每列還有獎勵的卡，這裡不放（獎勵另外在勝利頁） -->
+    <div class="goals part is-off" data-part="goals" role="dialog" aria-label="挑戰目標">
+      <div class="goals__box">
+        <img class="goals__frame" src="icons/tcg/goals-frame.svg" alt="">   <!-- 深藍灰底、飾線、淡紋章、金色飾角 -->
+        <h2 class="goals__title">挑戰目標</h2>
+        <button class="goals__close" type="button" data-act="goalsClose" aria-label="關閉"><img src="icons/tcg/goals-close.svg" alt=""></button>
+        <ul class="goals__list"></ul>
+        <p class="goals__note">完成挑戰目標以獲得獎勵</p>
+      </div>
+    </div>
+    <!-- 彈出的確認框都用同一個模板（.tcg-dialog，css/tcg/panels.css）：外框 icons/tcg/dialog-frame.svg、粗體標題、
+         兩條飾線中間置中的說明、兩顆深藍灰膠囊鈕（取消、確認） -->
+    <div class="confirm tcg-dialog part is-off" data-part="confirm" role="dialog" aria-label="放棄對局">
       <div class="confirm__box">
-        <img class="confirm__frame" src="icons/tcg/confirm-frame.svg" alt="">   <!-- 飾線、飾角、中間的紋章 -->
+        <img class="confirm__frame" src="icons/tcg/dialog-frame.svg" alt="">   <!-- 飾線、飾角、中間的紋章 -->
         <p class="confirm__title">放棄對局</p>
         <p class="confirm__text">確定要放棄目前對局嗎？</p>
         <button class="confirm__btn confirm__btn--no" type="button" data-act="cancel"><span>取消</span></button>
@@ -280,16 +285,16 @@
       <button class="pill pill--retry" type="button" data-act="victoryRetry"><span class="pill__icon"><img src="icons/tcg/retry.svg" alt=""></span><span class="pill__text">再次挑戰</span></button>
     </div>
 
-    <!-- 操作確認（01:27、04:26）：左邊固定的說明欄（技能說明、陣營出戰狀態、預計結果）、右邊的骰子抽屜和確認圓鈕、
+    <!-- 操作確認（01:27、04:26）：左邊固定的說明欄（技能說明、陣營出戰狀態）、右邊的骰子抽屜和確認圓鈕、
          中間的說明條、右上角的 ×（取消）。整層不擋點擊，只有裡面的東西可以點 -->
     <div class="draft part is-off" data-part="draft" role="dialog" aria-label="確認操作">
-      <section class="draft__info">
+      <section class="sheet draft__info">           <!-- 和角色詳情同一種面板（css/tcg/panels.css 的 .sheet） -->
         <div class="draft__head"></div>
         <div class="draft__status"></div>
-        <ul class="draft__preview"></ul>
       </section>
       <p class="draft__hint" hidden></p>
       <div class="draft__drawer">
+        <button class="draft__fold" type="button" data-draft="fold" aria-label="收合骰子">›</button>
         <p class="draft__need"></p>
         <ol class="draft__dice"></ol>
         <p class="draft__note"></p>
@@ -326,13 +331,12 @@
       <p class="loading__title">七聖召喚</p>
       <p class="loading__tip"></p>
       <div class="loading__line"><span class="loading__icons"></span></div>
-      <p class="loading__uid"></p>
     </div>
   </section>
 
   <!-- ============================================================
-       七聖召喚的牌組：對話選「先調整一下牌組…」（dialogue.js 的「選項（牌組）」）打開。
-       牌組列表、編輯牌組的內容由 js/tcg/decks.js 依 tcg-decks.js 填入
+       七聖召喚的牌組：對話選「先調整一下牌組…」（data/dialogue.js 的「選項（牌組）」）打開。
+       牌組列表、編輯牌組的內容由 js/tcg/decks.js 依 data/tcg-decks.js 填入
        ============================================================ -->
   <section class="decks" aria-label="牌組">
 
@@ -340,7 +344,6 @@
     <div class="deck-screen deck-list">
       <div class="deck-title"><img src="icons/tcg/deck-title.svg" alt=""><h2>牌組列表</h2></div>
       <div class="deck-list__track"><div class="deck-list__row"></div></div>
-      <button class="deck-round deck-round--new" type="button" data-act="new" aria-label="新增牌組"><img src="icons/tcg/deck-new.svg" alt=""></button>
       <button class="deck-round deck-round--help" type="button" data-act="help" aria-label="說明"><img src="icons/tcg/deck-help.svg" alt=""></button>
       <button class="deck-round deck-round--big deck-round--close" type="button" data-act="close" aria-label="關閉"><img src="icons/tcg/close.svg" alt=""></button>
       <p class="deck-list__hint"><img src="icons/tcg/deck-mouse.svg" alt="">長按牌組排序</p>
@@ -348,7 +351,7 @@
       <button class="pill pill--deck pill--choose" type="button" data-act="choose"><span class="pill__icon"></span><span class="pill__text">選擇</span></button>
     </div>
 
-    <!-- 編輯牌組：data-tab 是目前的分頁（chars 角色牌、actions 行動牌） -->
+    <!-- 編輯牌組：data-tab 是目前的分頁（chars 角色牌、dice 事件骰子；事件骰子分頁取代了已經拿掉的行動牌分頁） -->
     <div class="deck-screen deck-edit" data-tab="chars">
       <img class="deck-edit__frame" src="icons/tcg/deck-editor.svg" alt="">
       <div class="deck-title">
@@ -357,43 +360,111 @@
       </div>
       <kbd class="deck-key deck-key--q">Q</kbd>
       <button class="deck-tab deck-tab--chars" type="button" data-tab="chars" aria-label="角色牌"><img class="on" src="icons/tcg/tab-chars-on.svg" alt=""><img class="off" src="icons/tcg/tab-chars-off.svg" alt=""></button>
-      <button class="deck-tab deck-tab--actions" type="button" data-tab="actions" aria-label="行動牌"><img class="on" src="icons/tcg/tab-actions-on.svg" alt=""><img class="off" src="icons/tcg/tab-actions-off.svg" alt=""><span class="deck-tab__warn">!</span></button>
+      <button class="deck-tab deck-tab--dice" type="button" data-tab="dice" aria-label="事件骰子"><img class="on" src="icons/tcg/tab-dice-on.svg" alt=""><img class="off" src="icons/tcg/tab-dice-off.svg" alt=""><span class="deck-tab__warn">!</span></button>
       <kbd class="deck-key deck-key--e">E</kbd>
       <span class="deck-tabs__line"></span>
       <span class="deck-count deck-count--chars"><img src="icons/tcg/tab-chars-off.svg" alt=""><b></b></span>
-      <span class="deck-count deck-count--actions"><img src="icons/tcg/tab-actions-off.svg" alt=""><b></b></span>
-      <button class="deck-round deck-round--more" type="button" data-act="more" aria-label="更多"><img src="icons/tcg/deck-more.svg" alt=""></button>
+      <span class="deck-count deck-count--dice"><img src="icons/tcg/tab-dice-off.svg" alt=""><b></b></span>
       <button class="deck-round deck-round--big deck-round--close" type="button" data-act="close" aria-label="關閉"><img src="icons/tcg/close.svg" alt=""></button>
 
-      <!-- 角色牌分頁：三個頭像；行動牌分頁：牌組裡的行動牌 -->
+      <!-- 角色牌分頁：三個頭像（往下拖到分隔線以下放開就移出牌組）；事件骰子分頁：一次看一顆骰子（按住拖曳轉動，
+           點骰子上的貼紙、或按著貼紙往下拖就撕下來），左右箭頭和下面的小點換骰子，
+           下面那一排是貼紙（點一下打開貼紙詳情，往上拖到骰子上才貼上）。骰子、箭頭、小點由 js/tcg/decks.js 的 buildDeckDice 做。
+           右上的「更改牌組外觀」在事件骰子分頁變成「更改骰子外觀」（js/tcg/decks.js 的 setDeckTab 換字） -->
       <div class="deck-slots"></div>
       <p class="deck-look">更改牌組外觀</p>
       <button class="deck-round deck-round--small deck-round--look" type="button" data-act="look" aria-label="更改牌組外觀"><img src="icons/tcg/deck-look.svg" alt=""></button>
-      <div class="deck-acts"><div class="deck-acts__row"></div></div>
-      <p class="deck-warn">包含無法出戰的卡牌</p>
+      <div class="deck-dice"></div>
+      <p class="deck-dice__note"></p>
 
       <!-- 下面那一排：可以放進牌組的卡；拖著卡的時候中間出現提示 -->
       <div class="deck-hint"><img src="icons/tcg/deck-hint-up.svg" alt=""><div class="deck-hint__band">向上拖動卡牌以加入牌組</div></div>
       <div class="deck-pool"><div class="deck-pool__row"></div></div>
       <button class="pill pill--filter" type="button" data-act="filter"><span class="pill__icon"><img src="icons/tcg/deck-filter.svg" alt=""></span><span class="pill__text">篩選</span></button>
-      <button class="pill pill--save" type="button" data-act="save"><span class="pill__icon"></span><span class="pill__text">保存</span><kbd class="pill__key">F</kbd></button>
+      <button class="pill pill--save" type="button" data-act="save"><span class="pill__icon"></span><span class="pill__text">保存</span></button>
       <div class="deck-drag"></div>
     </div>
 
-    <!-- 牌組未達出戰要求：編輯牌組按關閉或保存，而牌組不能出戰時 -->
-    <div class="confirm deck-confirm" role="dialog" aria-label="牌組未達出戰要求">
+    <!-- 牌組外觀設置：編輯牌組按「更改牌組外觀」打開。左邊分頁（牌盒、卡背）、中間預覽（牌盒上放一張卡背）、
+         右邊可以選的牌盒（鎖住的是卡牌商店才買得到的）、選到的名稱和描述、全部替換／替換。內容由 js/tcg/decks.js 依 data/card-boxes.js 填入。
+         事件骰子分頁按「更改骰子外觀」也是這一頁（data-mode="dice"）：分頁是邊框、底圖（普通骰子和事件骰子一起換），中間放一顆可以拖著轉的骰子 -->
+    <div class="deck-screen deck-look-screen" data-tab="box">
+      <div class="deck-look__bar"></div>
+      <div class="deck-title"><img src="icons/tcg/deck-title.svg" alt=""><h2 class="deck-look__title">牌組外觀設置</h2></div>
+      <p class="deck-look__note"></p>   <!-- 右上的說明：牌組外觀沒有；骰子外觀寫正在改哪一顆（js/tcg/decks.js） -->
+      <button class="deck-round deck-round--big deck-round--close" type="button" data-act="look-close" aria-label="返回"><img src="icons/tcg/deck-back.svg" alt=""></button>
+      <div class="deck-look__tabs">
+        <button class="is-on" type="button" data-act="look-tab" data-look="box">牌盒</button>
+        <button type="button" data-act="look-tab" data-look="back">卡背</button>
+      </div>
+      <div class="deck-look__preview"><img class="deck-look__cardback" src="icons/tcg/card-back.svg" alt=""><div class="deck-look__die"></div></div>
+      <div class="deck-look__grid"></div>
+      <div class="deck-look__info"><h3 class="deck-look__name"></h3><p class="deck-look__desc"></p></div>
+      <button class="deck-look__btn deck-look__btn--all" type="button" data-act="look-all">全部替換</button>
+      <button class="deck-look__btn deck-look__btn--one" type="button" data-act="look-use">替換</button>
+    </div>
+
+    <!-- 卡牌詳情：編輯牌組點下面那一排的角色牌、或上面的頭像（左邊放大的牌、右邊分頁和技能；兩側箭頭換上一張、下一張；
+         關閉鈕左邊的眼睛鈕：藏起說明、卡片移到正中間，再點一下回來）。
+         事件骰子分頁點貼紙也是這個（data-kind="sticker"，照原版行動牌的詳情）：左邊放大的卡，右邊名稱、標籤、效果，下面已加入幾面、移除、加入 -->
+    <div class="deck-detail" role="dialog" aria-label="卡牌詳情" data-page="card">
+      <div class="deck-detail__card"></div>
+      <div class="deck-detail__panel">
+        <div class="deck-detail__tabs">
+          <button class="is-on" type="button" data-act="detail-tab" data-page="card">卡牌</button>
+          <button type="button" data-act="detail-tab" data-page="skin">外觀</button>
+          <button type="button" data-act="detail-tab" data-page="story">故事</button>
+        </div>
+        <div class="deck-detail__head">
+          <img class="deck-detail__el" src="" alt="">
+          <h3 class="deck-detail__name"></h3>
+          <div class="deck-detail__tags"></div>
+        </div>
+        <div class="deck-detail__line"></div>
+        <div class="deck-detail__skills"></div>
+        <!-- 貼紙詳情（照原版行動牌的詳情）：已加入幾面、移除（從骰子上撕下一面）、加入（貼到現在這顆骰子） -->
+        <div class="deck-detail__usage">已加入：<b></b></div>
+        <button class="deck-detail__btn deck-detail__btn--remove" type="button" data-act="sticker-remove"><i>−</i><span>移除</span></button>
+        <button class="deck-detail__btn deck-detail__btn--add" type="button" data-act="sticker-add"><i>+</i><span>加入</span></button>
+        <!-- 外觀分頁：三種牌面（縮圖）、選到的牌面名稱、使用／購買 -->
+        <div class="deck-skins">
+          <div class="deck-skins__row"></div>
+          <p class="deck-skins__name"></p>
+          <div class="deck-skins__line"></div>
+          <button class="deck-skins__btn" type="button" data-act="skin-use"><span class="pill__icon"></span><span class="deck-skins__label"></span></button>
+          <p class="deck-skins__toast" aria-live="polite"></p>
+        </div>
+      </div>
+      <button class="deck-detail__peek" type="button" data-act="detail-peek" aria-label="隱藏說明" aria-pressed="false"><img class="off" src="icons/tcg/eye-dark.svg" alt=""><img class="on" src="icons/tcg/eye-dark-on.svg" alt=""></button>
+      <button class="deck-detail__close" type="button" data-act="detail-close" aria-label="關閉"></button>
+      <button class="deck-detail__arrow deck-detail__arrow--prev" type="button" data-act="detail-prev" aria-label="上一張"></button>
+      <button class="deck-detail__arrow deck-detail__arrow--next" type="button" data-act="detail-next" aria-label="下一張"></button>
+    </div>
+
+    <!-- 牌組未達出戰要求：編輯牌組按關閉或保存，而牌組不能出戰時（彈出確認框的共用模板 .tcg-dialog，見 css/tcg/panels.css） -->
+    <div class="confirm tcg-dialog deck-dialog deck-confirm" role="dialog" aria-label="牌組未達出戰要求">
       <div class="confirm__box">
-        <img class="confirm__frame" src="icons/tcg/confirm-frame.svg" alt="">
+        <img class="confirm__frame" src="icons/tcg/dialog-frame.svg" alt="">
         <p class="confirm__title">牌組未達出戰要求</p>
         <button class="deck-confirm__close" type="button" data-act="stay" aria-label="繼續編輯"><img src="icons/tcg/deck-close-grey.svg" alt=""></button>
-        <p class="confirm__text">目前牌組未滿足出戰要求，是否保存？<span class="deck-confirm__why"></span></p>
+        <p class="confirm__text">目前牌組未滿足出戰要求<br>是否保存修改<span class="deck-confirm__why"></span></p>
         <button class="confirm__btn confirm__btn--no" type="button" data-act="discard"><span>放棄修改</span></button>
         <button class="confirm__btn confirm__btn--yes" type="button" data-act="keep"><span>保存修改</span></button>
       </div>
     </div>
+
+    <!-- 出戰牌組：牌組列表選到不能出戰的牌組按「選擇」時（照原版）。取消：留在牌組列表；確認：打開這一組的編輯牌組 -->
+    <div class="confirm tcg-dialog deck-dialog deck-choose" role="dialog" aria-label="出戰牌組">
+      <div class="confirm__box">
+        <img class="confirm__frame" src="icons/tcg/dialog-frame.svg" alt="">
+        <p class="confirm__title">出戰牌組</p>
+        <p class="confirm__text">目前牌組未滿足出戰要求<br>是否更改牌組</p>
+        <button class="confirm__btn confirm__btn--no" type="button" data-act="choose-cancel"><span>取消</span></button>
+        <button class="confirm__btn confirm__btn--yes" type="button" data-act="choose-edit"><span>確認</span></button>
+      </div>
+    </div>
   </section>
 
-  <p class="uid"></p>
 
   <!-- 對話回顧：清單鈕開啟，內容由 js/ui.js 填入 -->
   <section class="panel review" aria-label="對話回顧">
@@ -456,28 +527,39 @@
 
 <!-- 程式：直接雙擊打開網頁時，瀏覽器不允許用 import 載入其他程式檔，所以拆成幾個一般的 script。
      後面的檔案會用到前面的檔案定義的東西，順序不要調換 -->
-<script src="dialogue.js"></script>          <!-- 對話內容：要改台詞請編輯這個檔案 -->
-<script src="timing.js"></script>            <!-- 換句時間：要調整每句停多久請編輯這個檔案 -->
+<script src="data/dialogue.js"></script>          <!-- 對話內容：要改台詞請編輯這個檔案 -->
+<script src="data/timing.js"></script>            <!-- 換句時間：要調整每句停多久請編輯這個檔案 -->
 <script src="js/parse.js"></script>          <!-- 讀劇本、全形標點排字 -->
-<script src="js/timing-setup.js"></script>   <!-- 檢查 timing.js，有問題的部分改用預設值 -->
+<script src="js/timing-setup.js"></script>   <!-- 檢查 data/timing.js，有問題的部分改用預設值 -->
 <script src="js/flow.js"></script>           <!-- 出字、換句、選項 -->
-<script src="tcg-data.js"></script>          <!-- 七聖召喚的內容：要改角色、手牌、對局流程請編輯這個檔案 -->
-<script src="effects/effects.js"></script>   <!-- 卡片（照 card-main）：特效登記處 EFFECTS、工具 FX -->
-<script src="effects/sparkles.js"></script>  <!-- 卡片：一閃一閃的星芒（gen: 'sparkles'） -->
-<script src="effects/frame.js"></script>     <!-- 卡片：卡框（effects/frames/）和隨角度打光 -->
+<script src="data/tcg-data.js"></script>          <!-- 七聖召喚的內容：要改角色、手牌、對局流程請編輯這個檔案 -->
+<script src="js/card/effects.js"></script>   <!-- 卡片（照 card-main）：特效登記處 EFFECTS、工具 FX -->
+<script src="js/card/sparkles.js"></script>  <!-- 卡片：一閃一閃的星芒（gen: 'sparkles'） -->
+<script src="js/card/frame.js"></script>     <!-- 卡片：卡框（images/frames/）和隨角度打光 -->
 <script src="js/tcg/render.js"></script>     <!-- 七聖召喚：做出卡片、徽章、說明面板 -->
 <script src="js/tcg/card-art.js"></script>   <!-- 七聖召喚：卡圖和卡框（art/ 底下每張卡的 card.js） -->
 <script src="js/tcg/fx.js"></script>         <!-- 七聖召喚：等待、飛行動畫、光效 -->
 <script src="js/tcg/dice.js"></script>       <!-- 七聖召喚：3D 骰子（1～6 點） -->
 <script src="js/tcg/engine.js"></script>     <!-- 七聖召喚：規則引擎（角色的技能在 js/tcg/chars/，打開對局時才載入） -->
+<script src="js/tcg/equip/common.js"></script>    <!-- 七聖召喚：事件骰子的裝備貼紙——共用的小工具（改寫規則） -->
+<script src="js/tcg/equip/weapons.js"></script>   <!-- 七聖召喚：事件骰子的裝備貼紙——武器 -->
+<script src="js/tcg/equip/artifacts.js"></script> <!-- 七聖召喚：事件骰子的裝備貼紙——聖遺物 -->
+<script src="data/equipment-cards.js"></script>        <!-- 裝備牌的清單（tools/fetch-equipment.py 產生） -->
+<script src="js/tcg/equip/talents-1.js"></script>  <!-- 七聖召喚：事件骰子的裝備貼紙——天賦（第 1 組） -->
+<script src="js/tcg/equip/talents-2.js"></script>  <!-- 七聖召喚：事件骰子的裝備貼紙——天賦（第 2 組） -->
+<script src="js/tcg/equip/talents-3.js"></script>  <!-- 七聖召喚：事件骰子的裝備貼紙——天賦（第 3 組） -->
+<script src="js/tcg/equip/talents-4.js"></script>  <!-- 七聖召喚：事件骰子的裝備貼紙——天賦（第 4 組） -->
+<script src="js/tcg/equip/catalog.js"></script>   <!-- 七聖召喚：事件骰子的裝備貼紙——還沒寫效果的卡先登記（天賦、還沒做到的武器、聖遺物） -->
 <script src="js/tcg/action-cards.js"></script> <!-- 七聖召喚：行動牌的規則 -->
 <script src="js/tcg/ai.js"></script>         <!-- 七聖召喚：對手的 AI -->
 <script src="js/tcg/phases.js"></script>     <!-- 七聖召喚：對局的流程和各個畫面 -->
 <script src="js/tcg/battle.js"></script>     <!-- 七聖召喚：照規則打一局的畫面和操作 -->
 <script src="js/tcg/attack-fx.js"></script>  <!-- 七聖召喚：攻擊（八種元素的投射物、命中、邊框）、角色效果發動的金光 -->
-<script src="card-index.js"></script>        <!-- 所有角色牌的清單（reference/make-card-index.py 產生） -->
-<script src="tcg-decks.js"></script>         <!-- 七聖召喚的牌組：要改牌組請編輯這個檔案 -->
+<script src="data/card-index.js"></script>        <!-- 所有角色牌的清單（tools/make-card-index.py 產生） -->
+<script src="data/tcg-decks.js"></script>         <!-- 七聖召喚的牌組：要改牌組請編輯這個檔案 -->
+<script src="data/card-boxes.js"></script>        <!-- 牌盒清單：牌組外觀設置用（tools/fetch-card-boxes.py 產生） -->
 <script src="js/tcg/content.js"></script>
+<script src="js/tcg/goals.js"></script>      <!-- 七聖召喚：對局選單的「挑戰目標」視窗 -->
 <script src="js/tcg/decks.js"></script>      <!-- 七聖召喚：牌組列表、編輯牌組 -->
 <script src="js/ui.js"></script>             <!-- 切換畫面、對話回顧、滑鼠和按鍵、音量；最後開場 -->
 </body>

@@ -1,9 +1,11 @@
 /* ============================================================
-   設定：換背景圖只要改 --bg-image 這一行
+   設定：換背景圖只要改 --bg-image（恰斯卡的場景寫在 :root，雅珂達的場景寫在下面的 .stage[data-scene="jahoda"]）
    （網址是從這個 css 資料夾算起的，放在 index.html 旁邊的圖片要寫成 ../檔名）
+   --bg-image 一定要寫在這個檔案：url() 寫在 CSS 變數裡時，Chrome 照「用到它的檔案」（這裡的 .scene）算相對路徑，
+   寫在別的資料夾的 css（例如 css/tcg/）會算到專案外面，雙擊打開網頁時背景就載不到
    ============================================================ */
 :root {
-  --bg-image: url("../background.jpg");
+  --bg-image: url("../images/dialogue-chasca.png");
 
   --cream: #ebe4d8;        /* 圓形按鈕底色 */
   --slate: #3b4354;        /* 回顧裡「選項」標籤的字 */
@@ -21,22 +23,15 @@
   --ink: #495267;          /* 設定面板裡的深色字 */
   --veil: rgba(24, 39, 54, .9);   /* 面板蓋在畫面上的底色 */
 
-  --font: "HYWenHei-85W", "汉仪文黑-85W", "UI Sans Local", "Noto Sans SC",
-          "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+  /* 實際用的字型由 css/tcg/refinements.css 的 --font 蓋過（整個專案統一用 fonts/noto-sans-tc.ttf） */
+  --font: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
 
   /* 圖示都是 icons/ 資料夾裡的 .svg 檔，顏色寫在各個檔案裡，改上面的色票不會連動 */
   --knob: url("../icons/knob.svg");   /* 音量滑桿的菱形滑塊 */
   --row-pattern: url("../icons/row-pattern.svg");   /* 音量列左端的花紋 */
 }
 
-/* 遊戲字型的字形與標點位置接近簡體黑體，所以優先找本機的 Noto Sans SC 粗體 */
-@font-face {
-  font-family: "UI Sans Local";
-  font-weight: 700;
-  src: local("Noto Sans SC Bold"), local("NotoSansSC-Bold"),
-       local("Noto Sans CJK SC Bold"), local("NotoSansCJKsc-Bold"),
-       local("Source Han Sans SC Bold"), local("SourceHanSansSC-Bold");
-}
+.stage[data-scene="jahoda"] { --bg-image: url("../images/dialogue-jahoda.png"); }   /* ?scene=jahoda、?profile=full（js/tcg/content.js） */
 
 /* ============================================================
    舞台：固定 1920×1080，由 js/stage.js 等比縮放到視窗大小
@@ -47,7 +42,12 @@ body { background: #000; overflow: hidden; }
 
 /* 滑鼠游標：整個畫面都用遊戲的樣式（icons/cursor.svg），移到按鈕上也不會換成手指。
    圖檔後面的兩個數字是箭頭尖端在圖裡的位置 */
-html { cursor: url("../icons/cursor.svg") 1 1, auto; }
+html {
+  cursor: url("../icons/cursor.svg") 1 1, auto;
+  /* 相鄰的全形標點（「。（」「」）」等）不要被瀏覽器各縮成半格；
+     遊戲字型的標點位置不適合縮，縮了會疊在一起（例如「+1。（每回合1次）」） */
+  text-spacing-trim: space-all;
+}
 
 .stage {
   position: absolute;

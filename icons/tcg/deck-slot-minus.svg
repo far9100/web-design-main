@@ -1,0 +1,5 @@
+<!-- 編輯牌組頭像左上角的紅色減號（43×43）：移出牌組 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="43" height="43" viewBox="0 0 43 43">
+  <rect width="43" height="43" rx="10" fill="#f24d43"/>
+  <rect x="9" y="17.5" width="25" height="8" rx="4" fill="#fff"/>
+</svg>

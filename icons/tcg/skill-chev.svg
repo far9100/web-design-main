@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 技能列右邊展開鈕的箭頭（照原版截圖）：往下的石板藍箭頭，上緣兩端是尖翼、中間凸起一點，裡面一個深一點的小 v。
+       圓底是 CSS 的背景色（css/tcg/panels.css 的 .skill-row__chev）；展開時整個上下翻過來（往上） -->
+  <path d="M10 27.5L37.5 37.5L50 29L62.5 37.5L90 27.5L50 74Z" fill="#8d9db3" stroke="#2a323d" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M42 44.5L50 47.5L58 44.5L50 53Z" fill="#66768d"/>
+</svg>

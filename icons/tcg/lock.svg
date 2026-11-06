@@ -1,0 +1,6 @@
+<!-- 牌面外觀「尚未購買」的鎖（白色）：上面一個 U 形鎖環，下面圓角的鎖身，中間鑰匙孔是透明的 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="48" viewBox="0 0 40 48">
+  <path d="M10,22 V14 A10,10 0 0 1 30,14 V22" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <path fill="#fff" fill-rule="evenodd" d="M7,20 H33 A4,4 0 0 1 37,24 V41 A5,5 0 0 1 32,46 H8 A5,5 0 0 1 3,41 V24 A4,4 0 0 1 7,20 Z
+    M20,27 A3.6,3.6 0 0 0 18.2,33.7 L17.4,39.5 H22.6 L21.8,33.7 A3.6,3.6 0 0 0 20,27 Z"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- 元素爆發的技能圖示框（照原版截圖）：和 skill-frame.svg 一樣的圓框，後面多一塊四邊往內凹的方形底，
+       四個角從圓框的斜角露出來（四邊的中間藏在圓框後面） -->
+  <path d="M1.5 1.5Q50 24 98.5 1.5Q76 50 98.5 98.5Q50 76 1.5 98.5Q24 50 1.5 1.5Z" fill="#3a4148" stroke="#4a525a" stroke-width="1"/>
+  <circle cx="50" cy="50" r="49.5" fill="#363e45"/>
+  <circle cx="50" cy="50" r="48" fill="#20252b"/>
+  <circle cx="50" cy="50" r="43.5" fill="#445463"/>
+  <g fill="#1f252a">
+    <circle cx="50" cy="38" r="28.5"/>
+    <circle cx="62" cy="50" r="28.5"/>
+    <circle cx="50" cy="62" r="28.5"/>
+    <circle cx="38" cy="50" r="28.5"/>
+  </g>
+</svg>

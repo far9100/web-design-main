@@ -1,0 +1,65 @@
+[
+  {
+    "file": "mondstadt.png",
+    "name": "蒙德",
+    "name_en": "Mondstadt",
+    "entry_page_id": "10442",
+    "url": "https://act-webstatic.hoyoverse.com/event-static-hoyowiki-admin/2026/03/12/4979a0a970490964b16a091bd2475dc2_8488303326241448495.png",
+    "desc": "不止的青風吹息，撥弄弦琴奏響幽音，\n風花多情的絮談也被吹散，翩然跌落清泉的心底。",
+    "source": "初始獲得"
+  },
+  {
+    "file": "liyue.png",
+    "name": "璃月",
+    "name_en": "Liyue",
+    "entry_page_id": "10443",
+    "url": "https://act-webstatic.hoyoverse.com/event-static-hoyowiki-admin/2026/03/12/431edde86ab628cf6e63c57bce6e45f3_9156724724120993237.png",
+    "desc": "如月之恆，如日之升。\n地山磐石，品物咸亨。",
+    "source": "牌手等級提升至3的等級獎勵中獲得"
+  },
+  {
+    "file": "inazuma.png",
+    "name": "稻妻",
+    "name_en": "Inazuma",
+    "entry_page_id": "10444",
+    "url": "https://act-webstatic.hoyoverse.com/event-static-hoyowiki-admin/2026/03/12/465db597d1d53c6772e7a1f7b9573fc0_8223675881859341371.png",
+    "desc": "紫電須臾逝，鳴神獨彷徨。\n癡夢逢又別，世事皆無常。",
+    "source": "牌手等級提升至5的等級獎勵中獲得"
+  },
+  {
+    "file": "sumeru.png",
+    "name": "須彌",
+    "name_en": "Sumeru",
+    "entry_page_id": "10445",
+    "url": "https://act-webstatic.hoyoverse.com/event-static-hoyowiki-admin/2026/03/12/fd6ccf91d4c2f9316e75bca191f7ad7d_7136910369252038522.png",
+    "desc": "慧草啊，不要悲傷！\n熾風的苦旅也有盡頭。\n慈雨會降下，百花會綻放…\n聽啊，聽那染綠鄉園的曲調又被唱響。",
+    "source": "牌手等級提升至7的等級獎勵中獲得"
+  },
+  {
+    "file": "fontaine.png",
+    "name": "楓丹",
+    "name_en": "Fontaine",
+    "entry_page_id": "10446",
+    "url": "https://act-webstatic.hoyoverse.com/event-static-hoyowiki-admin/2026/03/12/a6f560bf6aef5bdf60d1e6edd8c198be_4640311088315000010.png",
+    "desc": "明澈之水彌永流淌，隨著細雨飄落至大陸的每個角落。有限的罪惡終會消逝，而世界的戲劇永無落幕之刻。",
+    "source": "卡牌商店購買獲得"
+  },
+  {
+    "file": "natlan.png",
+    "name": "納塔",
+    "name_en": "Natlan",
+    "entry_page_id": "10447",
+    "url": "https://act-webstatic.hoyoverse.com/event-static-hoyowiki-admin/2026/03/12/5a627a6ffdc5e97f398c06fce06e0fca_5450057436435545143.png",
+    "desc": "正如永恆的活火流轉不息，鬥爭與變化才是萬有之王。",
+    "source": "卡牌商店購買獲得"
+  },
+  {
+    "file": "nod-krai.png",
+    "name": "挪德卡萊",
+    "name_en": "Nod-Krai",
+    "entry_page_id": "10448",
+    "url": "https://act-webstatic.hoyoverse.com/event-static-hoyowiki-admin/2026/03/12/75b613e1de2230eef4db25fc4bab0e05_8710896571997682252.png",
+    "desc": "新月撫過植被的嫩芽，將潮汐般的行跡紋上它們的枝杈。",
+    "source": "卡牌商店購買獲得"
+  }
+]

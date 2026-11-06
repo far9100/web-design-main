@@ -1,6 +1,7 @@
 /* ============================================================
    七聖召喚：3D 骰子（正方體，六面是 1～6 點）
-   骰面的圖放在 images/dice/（1.png～6.png，說明見那裡的 放骰子圖的地方.txt），沒放的那面用 images/dice/預設/ 的。
+   骰面 = 邊框 + 圖（和卡牌一樣）：邊框是 images/dice/frames/frame-{bronze,silver,gold,shiny}.svg（和卡框同一套，tools/draw-frames.py 畫的），
+   圖放在 images/dice/（1.png～6.png，說明見那裡的 README.txt），沒放的那面用 images/dice/default/ 的。
    擲骰：用剛體物理（重力、彈跳、摩擦、滾動、骰子互撞）把整把骰子一直算到全部停下來，
    再把每 1/60 秒的位置和方向變成 WAAPI 的關鍵影格播出來。
    要停在幾點：算完才知道每顆最後是哪一面朝上，再把整顆骰子「哪一面貼哪張圖」轉一下
@@ -13,7 +14,7 @@
 const DIE_ART = {};
 
 for (let n = 1; n <= 6; n++) {
-  DIE_ART[n] = `images/dice/預設/${n}.svg`;
+  DIE_ART[n] = `images/dice/default/${n}.svg`;
   const types = ['png', 'jpg', 'webp', 'svg'];
   const next = () => {
     const src = `images/dice/${n}.${types.shift()}`;
@@ -23,6 +24,41 @@ for (let n = 1; n <= 6; n++) {
     img.src = src;
   };
   next();
+}
+
+/* ------------------------------------------------------------
+   骰子的外觀分兩部分（和卡牌的「卡框 + 卡圖」一樣）：邊框、底圖。每一顆骰子各自有一組，存在牌組裡（js/tcg/decks.js 的「更改骰子外觀」：
+   看著哪一顆骰子打開就是改那一顆，「全部替換」是同一種的骰子全部一起換——事件骰子全部、或普通骰子全部）。
+   DIE_LOOKS 是我方每一顆骰子現在的外觀（對局開始時換成我方牌組的，js/tcg/battle.js）：第 i 顆普通骰子用 normal[i]、第 k 顆事件骰子用 event[k]
+   （對局裡的骰子比牌組裡的多時，從頭輪流用）。對手的骰子用預設的 DEFAULT_DIE_LOOK。
+   邊框：四種，和卡框一樣（銅、銀、金、璀璨）；body 是骰子的「肉」：從圓角的縫看進去的顏色，用那種框最外圈的深色。
+   底圖：目前只有預設一款（普通骰子米白的底、點數畫在上面：images/dice/default/；事件骰子深紫色的底、中間貼貼紙：images/dice/event/face.svg），
+   之後有新的底圖加在 DIE_BASES
+   ------------------------------------------------------------ */
+const DIE_FRAMES = {
+  bronze: { name: '銅框', body: '#4a2610' },
+  silver: { name: '銀框', body: '#3c404e' },
+  gold: { name: '金框', body: '#5e3f10' },
+  shiny: { name: '璀璨框', body: '#59618f' },
+};
+const DIE_BASES = {
+  default: { name: '預設底圖', desc: '普通骰子是米白色的底，點數畫在上面；事件骰子是深紫色的底，中間貼貼紙。' },
+};
+const DEFAULT_DIE_LOOK = { frame: 'gold', base: 'default' };
+const DIE_LOOKS = { normal: [], event: [] };
+const dieLookAt = (kind, i = 0) => {
+  const list = DIE_LOOKS[kind] || [];
+  return list.length ? list[i % list.length] : DEFAULT_DIE_LOOK;
+};
+const dieFrameOf = name => (DIE_FRAMES[name] ? name : DEFAULT_DIE_LOOK.frame);
+const dieFrameSrc = name => `images/dice/frames/frame-${name}.svg`;
+
+/* 一般骰子第 value 面：邊框疊在點數的圖上面。回傳 CSS 的 background-image、background-size。
+   frame 是 false：只有圖（立體骰子的邊框畫在每一面的畫布上，會隨角度變化，見下面的 dieFrameLoop） */
+function dieFaceArt(value, frame = dieLookAt('normal').frame) {
+  const art = `url("${DIE_ART[value]}")`;
+  return frame === false ? { image: art, size: 'cover' }
+    : { image: `url("${dieFrameSrc(dieFrameOf(frame))}"), ${art}`, size: '100% 100%, cover' };
 }
 
 /* 骰子的大小（邊長，px）：擲骰時、重擲骰子的格子裡 */
@@ -82,6 +118,14 @@ function faceCss(face) {
   return `${matrixCss([0, 1, 2].map(i => [face.x[i], y[i], face.n[i]]))} translateZ(calc(var(--size) / 2))`;
 }
 
+/* 骰子的「肉」：裡面一顆邊長 90% 的正方體，六面各和外面那一面平行（從圓角的縫看進去才不會是空的）。
+   不用穿過中心的十字板子：擲骰時所有骰子在同一個 3D 空間，Chrome 會沿著每一片板子所在的（無限大的）平面把其他的面切開來排前後，
+   穿過中心的板子會把每一面從正中間切開，骰面中間出現一條條虛線；和面平行的板子不會切到面 */
+function coreCss(face) {
+  const y = cross(face.n, face.x);
+  return `${matrixCss([0, 1, 2].map(i => [face.x[i], y[i], face.n[i]]))} translateZ(calc(var(--size) * .45)) scale(.9)`;
+}
+
 /* 正方體轉 90 度倍數的 24 種方向（每一列只有一個 ±1、而且不是鏡像） */
 const CUBE_TURNS = [];
 for (const [i, j, k] of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) {
@@ -120,23 +164,218 @@ function faceShade(rows, face) {
 /* ------------------------------------------------------------
    做骰子
    ------------------------------------------------------------ */
+/* 事件骰子的骰面的底：邊框、深色的底（images/dice/event/face.svg）。回傳 CSS 的 background-image、background-size。
+   frame 是 false：沒有邊框（立體骰子，邊框畫在畫布上）。貼紙不是背景，是 paintEventFace 放上去的那張卡 */
+const EVENT_FACE = 'images/dice/event/face.svg';
+function eventFaceArt(frame = dieLookAt('event').frame) {
+  const layers = [[`url("${EVENT_FACE}")`, 'cover']];
+  if (frame !== false) layers.unshift([`url("${dieFrameSrc(dieFrameOf(frame))}")`, '100% 100%']);
+  return { image: layers.map(l => l[0]).join(', '), size: layers.map(l => l[1]).join(', ') };
+}
+
+/* 事件骰子的一面（node 是 .die3d__face）：深色的底，貼了裝備貼紙（js/tcg/engine.js 的 EQUIPS，2026-11-06）的話
+   上面斜著貼那張長方形的卡（.die3d__sticker，轉 45 度剛好放得進那一面；在邊框的畫布下面）。id 是 null 就是空白面 */
+function paintEventFace(node, id) {
+  const art = eventFaceArt(false);
+  node.style.backgroundImage = art.image;
+  node.style.backgroundSize = art.size;
+  node.classList.toggle('has-equip', Boolean(id));
+  let card = node.querySelector('.die3d__sticker');
+  if (id && !card) {
+    card = make('img', 'die3d__sticker');
+    card.alt = '';
+    node.insertBefore(card, node.querySelector('.die3d__frame') || node.firstChild);
+  }
+  if (card) {
+    card.hidden = !id;
+    if (id) card.src = equipIcon(id);
+  }
+}
+
 /* 一顆骰子：size 是邊長（px），value 那面正對畫面。
-   裡面三片十字交叉的板子是骰子的「肉」：面的四角有圓弧，從縫看進去才不會是空的 */
-function makeDie(value, size = DIE_SIZE.grid) {
-  const die = make('div', 'die3d');
+   裡面三片十字交叉的板子是骰子的「肉」：面的四角有圓弧，從縫看進去才不會是空的。
+   stickers 是事件骰子六面的裝備貼紙（第 k 面 = 點數 k+1 那面；null 是空白面），不寫就是一般的點數骰子。
+   frame 是邊框（DIE_FRAMES 的 key），不寫就用我方第一顆那一種骰子的（DIE_LOOKS）。
+   每一面：背景是圖（點數、或事件骰子的底），貼紙是斜著貼的卡（paintEventFace），上面一張畫布畫邊框（.die3d__frame，隨角度變化，見 dieFrameLoop），最上面是陰影 */
+function makeDie(value, size = DIE_SIZE.grid, stickers = null, frame = null) {
+  const die = make('div', stickers ? 'die3d die3d--event' : 'die3d');
   die.style.setProperty('--size', `${size}px`);
   const body = make('div', 'die3d__body', die);
-  for (let k = 0; k < 3; k++) make('div', `die3d__core die3d__core--${k}`, body);
+  die._body = body;
+  die._frames = [];
+  for (const face of DIE_FACES) make('div', 'die3d__core', body).style.transform = coreCss(face);   // 「肉」：裡面一顆小一點的正方體
   for (const face of DIE_FACES) {
     const node = make('div', 'die3d__face', body);
     node.dataset.value = face.value;
     node.style.transform = faceCss(face);
-    node.style.backgroundImage = `url("${DIE_ART[face.value]}")`;
+    const art = stickers ? eventFaceArt(false) : dieFaceArt(face.value, false);
+    node.style.backgroundImage = art.image;
+    node.style.backgroundSize = art.size;
+    die._frames.push({ face, cv: make('canvas', 'die3d__frame', node), done: null });
     make('i', 'die3d__shade', node);
+    if (stickers && stickers[face.value - 1]) paintEventFace(node, stickers[face.value - 1]);
   }
+  setDieFrame(die, dieFrameOf(frame || dieLookAt(stickers ? 'event' : 'normal').frame));
   turnDie(die, value, straightRows(value));
+  liveDice.add(die);
   return die;
 }
+
+/* 換骰子的邊框（骰子外觀設置的「替換」）：「肉」的顏色跟著換，畫布下一幀照新的框重畫 */
+function setDieFrame(die, frame) {
+  die.dataset.frame = frame;
+  die.style.setProperty('--die-body', DIE_FRAMES[frame].body);
+}
+
+/* ------------------------------------------------------------
+   邊框的光影：和卡框同一套（js/card/frame.js 的 drawFrame、MATERIALS 的參數），只是框換成骰子的正方形，強度另外加重（DIE_BOOST）——
+     銅框：只有圖，不隨角度變化（和銅框的卡一樣）
+     銀、金、璀璨：迎光的一側變亮、背光的一側變暗；方塊一深一淺，一道道明暗隨角度滑過去；一道斜的反光隨角度掃過；
+                  角度對上的方塊整格亮起來、亮點閃一下；璀璨框整個染成亮銀帶藍，轉動時再鍍一層彩虹（和閃耀卡一樣，見 drawDieFrame）
+     所有變化都只在邊框的像素上，骰面的圖（點數、貼紙）不變（卡片也是只有框在變，插圖不跟著框變）
+   卡片看的是「卡傾斜了多少」（滑鼠讓它轉，js/tcg/fx.js 的 tiltCard）；骰子沒有滑鼠傾斜，看的是每一面現在朝哪裡：
+   那一面的右方往畫面裡（外）偏多少就是左右傾斜、下方往畫面外（裡）偏多少就是上下傾斜，和卡片轉 rotateY、rotateX 的方向一樣。
+   卡片最多斜 20 度；骰子的面常常斜 50 度左右（斜放的骰子看得到三面），所以斜到 DIE_TILT_MAX 度才算傾斜到底。
+   骰子轉動、擲骰滾動時每一面各自跟著變；停著不動時，方塊的明暗、亮點也會像卡片一樣慢慢流動、閃
+   ------------------------------------------------------------ */
+const DIE_TILT_MAX = 50;
+const DIE_FRAME_GEO = {
+  w: 200, h: 200,                                     // images/dice/frames/ 的框（tools/draw-frames.py 的 DIE：飾物照卡片的大小畫，邊長 200，所以框比卡片粗）
+  tiles: frameTiles(200, 200, [50, 50, 50, 50]),      // 四邊對稱：離外緣 50 以內（四角的飾物最大到 46）
+  glints: frameGlints(200, 200, [[15, 15], [185, 15], [15, 185], [185, 185]]),
+  /* 方塊只留框上真的有像素的格子（框很細，大部分格子是空的；效果本來就只畫在框的像素上，結果一樣，只是少畫很多） */
+  tilesOf(M) {
+    if (M.dieTiles) return M.dieTiles;
+    if (!M.img.complete || !M.img.naturalWidth) return this.tiles;
+    try {
+      const n = this.w;
+      const cv = document.createElement('canvas');
+      cv.width = cv.height = n;
+      const g = cv.getContext('2d');
+      g.drawImage(M.img, 0, 0, n, n);
+      const a = g.getImageData(0, 0, n, n).data;
+      const solid = q => {
+        for (let y = Math.floor(q.y); y < Math.min(n, q.y + TILE + 1); y++)
+          for (let x = Math.floor(q.x); x < Math.min(n, q.x + TILE + 1); x++) if (a[(y * n + x) * 4 + 3] > 8) return true;
+        return false;
+      };
+      M.dieTiles = this.tiles.filter(solid);
+    } catch (error) {
+      M.dieTiles = this.tiles;                         // 直接雙擊打開網頁（file://）讀不到像素：全部的格子都畫
+    }
+    return M.dieTiles;
+  },
+};
+const dieFrameImg = name => { const im = new Image(); im.src = dieFrameSrc(name); return im; };
+/* 骰子的框比卡框小得多（骰面一兩百 px，大卡四百多 px），照卡框的強度畫在骰子上，轉起來幾乎看不出變化：
+   骰子的框另外加重（迎光／背光、掃過的反光、亮點、方塊的明暗都比卡框強），背光的一側再壓暗（shade，銀框、璀璨框很亮，只靠柔光看不出明暗），
+   璀璨框再多一層轉動時的彩虹鍍膜（foil，見 drawDieFrame） */
+const DIE_BOOST = {
+  silver: { light: 1, sheen: .9, glint: 1.5, tiles: .55, twinkle: .6, shade: .55 },   // 方塊（tiles、twinkle）只加一點：骰子的框比卡片粗，方塊相對變大，太強會一格一格的
+  gold: { light: 1, sheen: .85, glint: 1.5, tiles: .55, twinkle: .6, shade: .45 },
+  shiny: { light: 1, sheen: .9, glint: 1.7, tiles: .5, twinkle: .65, shade: .5, foil: 1 },
+};
+const DIE_MATERIALS = Object.fromEntries(Object.keys(DIE_FRAMES).map(name =>
+  [name, { ...MATERIALS[name], ...DIE_BOOST[name], img: dieFrameImg(name), cache: null }]));
+
+/* 畫一面的邊框：卡框的那一套（js/card/frame.js 的 drawFrame）。璀璨框再鍍一層彩虹，和閃耀卡的彩虹鍍膜（css/tcg/card.css 的 .card__foil）
+   同一道光譜、同樣的算法：一道光譜斜斜地橫跨整面（左紅右紫），整道光譜的色相跟著這一面的傾斜偏移；光照到的地方最濃，往外淡到一半；
+   只在轉動的時候看得到（shine：一動就是 1，停下來後 SHINE_FADE 毫秒內淡掉，和卡片一樣）。只鍍在邊框上，骰面的圖不變。
+   卡片的鍍膜是疊在彩色的插圖上；骰子的框很亮，只用 overlay 顏色太淡，所以先用 color 混合染一點色（DIE_FOIL_TINT 成），再疊 overlay */
+const DIE_FOIL = [[0, 0, 100, 60], [.17, 30, 100, 58], [.33, 55, 100, 56], [.5, 130, 85, 52], [.67, 190, 100, 56], [.83, 225, 100, 62], [1, 275, 95, 64]];   // [位置, 色相, 飽和度, 亮度]
+const DIE_FOIL_TINT = .4;
+
+function drawDieFrame(cv, t, v, M, shine) {
+  if (!drawFrame(cv, t, v, M, DIE_FRAME_GEO)) return false;
+  if (!M.foil || shine < .01) return true;
+  const { w: FW, h: FH } = DIE_FRAME_GEO;
+  const shift = v.px * 70 - v.py * 35;                // 光譜的色相跟著傾斜偏移（度）
+  const alpha = M.foil * (.45 + .45 * v.hyp) * shine;
+  const g0 = cv.getContext('2d');
+  const img = frameBitmap(M, cv.width, cv.height);
+  const paint = g => {
+    const a = 100 * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a);   // CSS 的 linear-gradient(100deg)：往右、稍微往下
+    const half = (FW * Math.abs(dx) + FH * Math.abs(dy)) / 2;
+    const spectrum = g.createLinearGradient(FW / 2 - dx * half, FH / 2 - dy * half, FW / 2 + dx * half, FH / 2 + dy * half);
+    for (const [at, h, s, l] of DIE_FOIL) spectrum.addColorStop(at, `hsl(${(((h + shift) % 360) + 360) % 360},${s}%,${l}%)`);
+    g.fillStyle = spectrum;
+    g.fillRect(0, 0, FW, FH);
+    const mx = (.5 + v.px * .45) * FW, my = (.5 - v.py * .45) * FH;   // 光照到的地方（和 drawFrame 的迎光同一點）
+    const fade = g.createRadialGradient(mx, my, 0, mx, my, Math.hypot(Math.max(mx, FW - mx), Math.max(my, FH - my)));
+    fade.addColorStop(0, 'rgba(0,0,0,1)');
+    fade.addColorStop(.38, 'rgba(0,0,0,.8)');
+    fade.addColorStop(1, 'rgba(0,0,0,.5)');
+    g.globalCompositeOperation = 'destination-in';
+    g.fillStyle = fade;
+    g.fillRect(0, 0, FW, FH);
+    g.globalCompositeOperation = 'source-over';
+  };
+  overlay(g0, img, 'color', alpha * DIE_FOIL_TINT, paint, DIE_FRAME_GEO);
+  overlay(g0, img, 'overlay', alpha, paint, DIE_FRAME_GEO);
+  return true;
+}
+
+/* 骰子剛轉過多久：一動就是 1，停下來後 SHINE_FADE 毫秒內降到 0（彩虹鍍膜的濃淡，和閃耀卡的 --shine 一樣，js/tcg/fx.js 的 tiltCard） */
+function dieShine(die, rows, now) {
+  const last = die._lastRows;
+  die._lastRows = rows;
+  if (last && rows.some((row, i) => row.some((n, j) => Math.abs(n - last[i][j]) > 1e-4))) die._movedAt = now;
+  return die._movedAt ? Math.max(0, 1 - (now - die._movedAt) / SHINE_FADE) : 0;
+}
+
+/* 第 face 面現在的傾斜（和卡片的 _tilt 同一種格式）：rows 是骰子現在的方向 */
+function faceTilt(rows, face) {
+  const k = 1 / Math.sin(DIE_TILT_MAX * Math.PI / 180);
+  const clamp = v => Math.max(-1, Math.min(1, v));
+  const px = clamp(-apply(rows, face.x)[2] * k);      // 右方往畫面裡偏 = 往右傾（卡片 rotateY 正）
+  const py = clamp(apply(rows, cross(face.n, face.x))[2] * k);   // 下方往畫面外偏 = 往上傾（卡片 rotateX 正）
+  return { rx: py * TILT_MAX, ry: px * TILT_MAX, px, py, hyp: Math.min(1, Math.hypot(px, py)) };
+}
+
+/* 骰子現在的方向：停著的時候是 die.rows；正在播動畫（擲骰、轉正）就讀畫面上算出來的 transform */
+function liveRows(die) {
+  if (!die._body.getAnimations().length) return die.rows;
+  const m = getComputedStyle(die._body).transform;
+  if (!m || m === 'none') return die.rows;
+  const v = m.slice(m.indexOf('(') + 1, -1).split(',').map(Number);
+  if (v.length === 16) return [0, 1, 2].map(i => [v[i], v[4 + i], v[8 + i]]);
+  return [[v[0], v[2], 0], [v[1], v[3], 0], [0, 0, 1]];
+}
+
+/* 每幀：每一顆看得到的骰子，看得到的面重畫邊框（銅框畫一次就好）。骰子離開畫面兩秒就不再理會 */
+const liveDice = new Set();
+const dieSeen = die => (die.checkVisibility ? die.checkVisibility({ opacityProperty: true, visibilityProperty: true }) : die.getClientRects().length > 0);
+
+function dieFrameLoop(now) {
+  requestAnimationFrame(dieFrameLoop);
+  const t = now / 1000;
+  const scale = canvasScale();
+  for (const die of liveDice) {
+    if (!die.isConnected) {
+      die._gone = die._gone || now;
+      if (now - die._gone > 2000) liveDice.delete(die);
+      continue;
+    }
+    die._gone = 0;
+    if (!dieSeen(die)) continue;
+    const name = die.dataset.frame;
+    const M = DIE_MATERIALS[name];
+    const px = Math.round(parseFloat(die.style.getPropertyValue('--size')) * scale);
+    const rows = liveRows(die);
+    const shine = dieShine(die, rows, now);
+    for (const f of die._frames) {
+      if (apply(rows, f.face.n)[2] < .02) continue;     // 背對畫面的面不用畫
+      if (f.cv.width !== px) { f.cv.width = f.cv.height = px; f.done = null; }
+      if (!M.light) {                                   // 銅框：畫一次
+        if (f.done !== name && drawFrame(f.cv, t, REST, M, DIE_FRAME_GEO)) f.done = name;
+        continue;
+      }
+      f.done = null;
+      drawDieFrame(f.cv, t, faceTilt(rows, f.face), M, shine);
+    }
+  }
+}
+requestAnimationFrame(dieFrameLoop);
 
 /* 把骰子轉到 rows（只有旋轉，記在 die.rows），lift 是往畫面外推多少（擲骰時骰子中心離牌桌的高度） */
 function turnDie(die, value, rows, lift = 0) {
@@ -146,11 +385,13 @@ function turnDie(die, value, rows, lift = 0) {
   die.querySelectorAll('.die3d__shade').forEach((shade, i) => { shade.style.opacity = faceShade(rows, DIE_FACES[i]); });
 }
 
-/* 骰子欄的小骰子：直接貼骰面的圖 */
-function railDie(value) {
+/* 骰子欄的小骰子：直接貼骰面（邊框 + 圖）；i 是我方第幾顆普通骰子（用那一顆的外觀） */
+function railDie(value, i = 0) {
   const die = make('li', 'rail-die');
   die.dataset.value = value;
-  die.style.backgroundImage = `url("${DIE_ART[value]}")`;
+  const art = dieFaceArt(value, dieLookAt('normal', i).frame);
+  die.style.backgroundImage = art.image;
+  die.style.backgroundSize = art.size;
   return die;
 }
 
@@ -177,7 +418,7 @@ const PHYSICS = {
   gravity: 4000,        // 重力（px/s²）。照真的 1.6 公分骰子換算是 6 萬：這裡的骰子大顆得多，掉得也慢（影片也是這樣）
   step: 1 / 300,        // 每一步多久（秒）
   ahead: 8,             // 差這麼多（px）就先當作接觸點（只准靠近到剛好碰到），掉得快的骰子才不會陷進桌面
-  round: .1,            // 稜角圓弧的半徑（邊長的比例）
+  round: .1,            // 稜角圓弧的半徑（邊長的比例；畫面上的圓角是 css/tcg/fx.css 的 --round，跟著骰子邊框的外緣是 7.3%，差一點看不出來）
   table: { bounce: .32, friction: .5 },   // 牌桌是絨布，彈得低
   dice: { bounce: .5, friction: .25 },
   bounceFrom: 40,       // 撞上去的速度超過這個（px/s）才會彈：不然放著不動的骰子會一直抖
@@ -217,6 +458,51 @@ function quatMultiply([aw, ax, ay, az], [bw, bx, by, bz]) {
     aw * by - ax * bz + ay * bw + az * bx,
     aw * bz + ax * by - ay * bx + az * bw,
   ];
+}
+
+/* 繞 axis（單位向量，世界座標）轉 angle 弧度 */
+function axisQuat(axis, angle) {
+  const s = Math.sin(angle / 2);
+  return [Math.cos(angle / 2), axis[0] * s, axis[1] * s, axis[2] * s];
+}
+
+/* 旋轉矩陣（一列一列）換成四元數：quatRows 反過來 */
+function rowsQuat(m) {
+  const trace = m[0][0] + m[1][1] + m[2][2];
+  let q;
+  if (trace > 0) {
+    const s = Math.sqrt(trace + 1) * 2;
+    q = [s / 4, (m[2][1] - m[1][2]) / s, (m[0][2] - m[2][0]) / s, (m[1][0] - m[0][1]) / s];
+  } else if (m[0][0] > m[1][1] && m[0][0] > m[2][2]) {
+    const s = Math.sqrt(1 + m[0][0] - m[1][1] - m[2][2]) * 2;
+    q = [(m[2][1] - m[1][2]) / s, s / 4, (m[0][1] + m[1][0]) / s, (m[0][2] + m[2][0]) / s];
+  } else if (m[1][1] > m[2][2]) {
+    const s = Math.sqrt(1 + m[1][1] - m[0][0] - m[2][2]) * 2;
+    q = [(m[0][2] - m[2][0]) / s, (m[0][1] + m[1][0]) / s, s / 4, (m[1][2] + m[2][1]) / s];
+  } else {
+    const s = Math.sqrt(1 + m[2][2] - m[0][0] - m[1][1]) * 2;
+    q = [(m[1][0] - m[0][1]) / s, (m[0][2] + m[2][0]) / s, (m[1][2] + m[2][1]) / s, s / 4];
+  }
+  const length = Math.hypot(...q);
+  return q.map(n => n / length);
+}
+
+/* 從方向 a 轉到 b 的中間（t = 0～1，等速轉），走比較近的那一邊 */
+function slerpQuat(a, b, t) {
+  let d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+  if (d < 0) {
+    b = b.map(n => -n);
+    d = -d;
+  }
+  if (d > .9995) {
+    const q = a.map((n, i) => n + (b[i] - n) * t);
+    const length = Math.hypot(...q);
+    return q.map(n => n / length);
+  }
+  const theta = Math.acos(d);
+  const s0 = Math.sin((1 - t) * theta) / Math.sin(theta);
+  const s1 = Math.sin(t * theta) / Math.sin(theta);
+  return a.map((n, i) => n * s0 + b[i] * s1);
 }
 
 /* 隨機的方向（每個方向機率一樣） */
@@ -471,9 +757,6 @@ function seededRandom(seed) {
 
 let diceRandom = seededRandom(DICE_SEED);
 
-/* 擲 count 顆骰子的點數（每顆 1～6） */
-const randomDice = count => Array.from({ length: count }, () => 1 + Math.floor(diceRandom() * 6));
-
 /* ------------------------------------------------------------
    丟一把
    ------------------------------------------------------------ */
@@ -555,13 +838,14 @@ function makeShadow(size) {
 
 /* 在 stage（.dice-stage）丟出 values 這幾顆骰子。整段物理先算好（在黑畫面的時候算，算的那一下卡頓看不到），
    骰子先擺在第一格的樣子；回傳 { dice, play }，play() 開始播、回傳全部停下來的 Promise。
-   settle 是最後一顆停下來的時間（秒）要落在哪裡 */
-function prepareRoll(stage, values, { size = DIE_SIZE.roll, area = ROLL_AREA, bounds = ROLL_BOUNDS, settle = [1.4, 1.8] } = {}) {
+   settle 是最後一顆停下來的時間（秒）要落在哪裡；stickers[i] 有寫的那顆是事件骰子（六面的裝備貼紙，values[i] 是朝上那面 +1）；
+   frames[i] 是那一顆的邊框（每一顆骰子的外觀不一樣，見 DIE_LOOKS） */
+function prepareRoll(stage, values, { size = DIE_SIZE.roll, area = ROLL_AREA, bounds = ROLL_BOUNDS, settle = [1.4, 1.8], stickers = [], frames = [] } = {}) {
   const { world, shadows } = diceWorld(stage);
   const plans = planRoll(values, { size, area, bounds, settle });
   const dice = plans.map((plan, i) => {
     const rest = plan.frames[plan.frames.length - 1];
-    const die = makeDie(values[i], size);
+    const die = makeDie(values[i], size, stickers[i] || null, frames[i] || null);
     const shadow = makeShadow(size);
     for (const node of [die, shadow]) {
       node.style.left = `${rest.p[0]}px`;

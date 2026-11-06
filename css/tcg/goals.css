@@ -1,0 +1,109 @@
+/* ------------------------------------------------------------
+   挑戰目標（對局選單的「挑戰目標」，js/tcg/goals.js）：照原版的彈出畫面——
+   深藍灰的框（icons/tcg/goals-frame.svg：飾線、淡紋章、四角金色飾角），米金色的標題、右上角米色的 ×；
+   中間一列一列的目標（比底色淺一點的長條：左邊名字和灰色的進度「0 / 1」，右邊狀態），游標移上去那一列稍微放大、變亮；
+   底下灰字「完成挑戰目標以獲得獎勵」。原版每列右邊還有獎勵的卡，這裡不放。
+   尺寸照原版截圖量（截圖裡框寬 2125 → 這裡 1240，約 ÷1.71）
+   ------------------------------------------------------------ */
+.goals {
+  position: absolute;
+  inset: 0;
+  z-index: 34;
+  background: rgba(10, 18, 24, .45);
+}
+
+.goals__box {
+  position: absolute;
+  left: 340px;
+  top: 102px;
+  width: 1240px;
+  height: 876px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .5);
+}
+
+.goals__frame {                     /* 比框大一圈（四邊各 30px） */
+  position: absolute;
+  left: -30px;
+  top: -30px;
+  width: 1300px;
+  height: 936px;
+}
+
+.goals__title {
+  position: absolute;
+  left: 0;
+  top: 18px;
+  width: 100%;
+  margin: 0;
+  font-size: 42px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  line-height: 58px;
+  text-align: center;
+  color: #e2d1a5;
+}
+
+.goals__close {
+  position: absolute;
+  left: 1146px;
+  top: 26px;
+  width: 44px;
+  height: 44px;
+  transition: transform .1s linear;
+}
+.goals__close:hover { transform: scale(1.1); }
+.goals__close img { width: 100%; height: 100%; }
+
+.goals__list {                      /* 兩條飾線（y 89、761）中間，從上往下排 */
+  position: absolute;
+  left: 82px;
+  top: 121px;
+  width: 1076px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.goals__row {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  height: 130px;
+  margin-bottom: 10px;
+  padding-left: 26px;
+  background: rgba(78, 86, 105, .62);
+  transition: transform .12s ease-out, background-color .12s, box-shadow .12s;
+}
+.goals__row:hover {                 /* 原版：游標下的那一列稍微放大、變亮，外圍一圈深色 */
+  transform: scale(1.017);
+  background: rgba(84, 93, 114, .9);
+  box-shadow: 0 0 0 3px rgba(40, 45, 57, .55);
+}
+
+.goals__text { flex: 1; min-width: 0; }
+.goals__name { font-size: 27px; font-weight: 700; color: #ece5d8; }
+.goals__count { margin-top: 4px; font-size: 26px; font-weight: 700; letter-spacing: 1px; color: #a2a7b3; }
+
+.goals__state {                     /* 狀態：在列的右邊，中心離右端約 85px */
+  width: 170px;
+  font-size: 27px;
+  font-weight: 700;
+  text-align: center;
+  color: #ece5d8;
+}
+.goals__row.is-done .goals__state { color: #a6e07f; }
+.goals__row.is-fail .goals__state,
+.goals__row.is-fail .goals__name { color: #9a9faa; }
+
+.goals__note {
+  position: absolute;
+  left: 0;
+  top: 800px;
+  width: 100%;
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 34px;
+  text-align: center;
+  color: #a5aab5;
+}

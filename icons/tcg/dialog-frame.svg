@@ -1,0 +1,80 @@
+<!-- 彈出確認框的共用外框（放棄對局、出戰牌組、牌組未達出戰要求…，css/tcg/panels.css 的 .tcg-dialog）。框 906×579，這張圖四邊各多 24px（954×627），放在框的 (-24, -24)。
+     照原版的樣子：米白底、外圍兩圈細邊、內側細框和四角小方塊、中間一個很淡的紋章（上下尖拱、左右翼、斜角菱形、內外圈、中間的菱形）、
+     標題下和按鈕上的飾線（兩端是四芒星和往內的小尖角）、四角發光的金色飾角（L 形的角片 + 四芒星）。
+     字、兩顆按鈕（css/tcg/panels.css 的 .tcg-dialog）另外疊上去 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="954" height="627" viewBox="-24 -24 954 627">
+  <defs>
+    <linearGradient id="box-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1ede5"/><stop offset="1" stop-color="#e9e4da"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff1c4"/><stop offset=".5" stop-color="#ecc56e"/><stop offset="1" stop-color="#c9973f"/>
+    </linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffe7a6" stop-opacity=".95"/><stop offset=".45" stop-color="#f6c96a" stop-opacity=".45"/><stop offset="1" stop-color="#f6c96a" stop-opacity="0"/></radialGradient>
+    <!-- 四芒星 -->
+    <path id="star" d="M0,-17 C2.5,-5 5,-2.5 17,0 C5,2.5 2.5,5 0,17 C-2.5,5 -5,2.5 -17,0 C-5,-2.5 -2.5,-5 0,-17Z"/>
+    <!-- 飾角（左上角，中心在框的角）：光暈、L 形角片、四芒星；其他三個角用鏡像 -->
+    <g id="corner">
+      <circle r="40" fill="url(#glow)"/>
+      <path d="M-10,-10 H30 L24,-2 H-2 V24 L-10,30 Z" fill="url(#gold)" stroke="#b9873a" stroke-width="1"/>
+      <path d="M-6,-6 H22 M-6,-6 V22" stroke="#fff6d8" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>
+      <use href="#star" transform="translate(4,4) scale(1.15)" fill="#fffaf0" stroke="#e2b55a" stroke-width="1"/>
+    </g>
+    <!-- 飾線兩端：四芒星和往內的小尖角 -->
+    <g id="tip" fill="#cfc5b0">
+      <use href="#star" transform="scale(.5)"/>
+      <path d="M14,0 L24,-5 L21,0 L24,5 Z"/>
+    </g>
+  </defs>
+
+  <!-- 外圍兩圈細邊 -->
+  <rect x="-3" y="-3" width="912" height="585" fill="none" stroke="#96805a" stroke-opacity=".35" stroke-width="2"/>
+  <rect x="-1" y="-1" width="908" height="581" fill="none" stroke="#e6dcc3" stroke-width="2"/>
+  <rect width="906" height="579" fill="url(#box-bg)"/>
+
+  <!-- 內側細框，四角各一個小方塊 -->
+  <rect x="16" y="16" width="874" height="547" fill="none" stroke="#dcd3c1" stroke-width="1.5"/>
+  <g fill="none" stroke="#d3c9b4" stroke-width="1.4">
+    <rect x="10" y="10" width="12" height="12"/><rect x="884" y="10" width="12" height="12"/>
+    <rect x="10" y="557" width="12" height="12"/><rect x="884" y="557" width="12" height="12"/>
+  </g>
+
+  <!-- 中間很淡的紋章（中心 453, 262） -->
+  <g transform="translate(453,262)" fill="none" stroke="#ddd4c2" stroke-linejoin="round" opacity=".75">
+    <circle r="92" stroke-width="7"/>
+    <circle r="70" stroke-width="2.5"/>
+    <!-- 上下的尖拱 -->
+    <path d="M-26,-90 C-24,-120 -12,-140 0,-160 C12,-140 24,-120 26,-90" stroke-width="7"/>
+    <path d="M-26,90 C-24,120 -12,140 0,160 C12,140 24,120 26,90" stroke-width="7"/>
+    <path d="M-12,-104 L0,-128 L12,-104 Z" fill="#e2dacb" stroke-width="2"/>
+    <path d="M-12,104 L0,128 L12,104 Z" fill="#e2dacb" stroke-width="2"/>
+    <!-- 左右的翼 -->
+    <path d="M-90,-30 C-118,-26 -134,-12 -150,0 C-134,12 -118,26 -90,30" stroke-width="7"/>
+    <path d="M90,-30 C118,-26 134,-12 150,0 C134,12 118,26 90,30" stroke-width="7"/>
+    <path d="M-104,-10 L-124,0 L-104,10 Z" fill="#e2dacb" stroke-width="2"/>
+    <path d="M104,-10 L124,0 L104,10 Z" fill="#e2dacb" stroke-width="2"/>
+    <!-- 斜角的菱形 -->
+    <g stroke-width="5">
+      <rect x="-13" y="-13" width="26" height="26" transform="rotate(45) translate(0,-112)"/>
+      <rect x="-13" y="-13" width="26" height="26" transform="rotate(135) translate(0,-112)"/>
+      <rect x="-13" y="-13" width="26" height="26" transform="rotate(225) translate(0,-112)"/>
+      <rect x="-13" y="-13" width="26" height="26" transform="rotate(315) translate(0,-112)"/>
+    </g>
+    <!-- 內圈裡的菱形和中間的小菱形 -->
+    <path d="M0,-58 L34,0 L0,58 L-34,0 Z" stroke-width="5"/>
+    <path d="M0,-30 L17,0 L0,30 L-17,0 Z" fill="#e4ddcf" stroke-width="2.5"/>
+    <path d="M-58,0 H-34 M34,0 H58 M0,-70 V-58 M0,58 V70" stroke-width="3"/>
+  </g>
+
+  <!-- 標題下面（y 80）、按鈕上面（y 449）的飾線 -->
+  <g stroke="#d6cdb9" stroke-width="2">
+    <line x1="100" y1="80" x2="806" y2="80"/>
+    <line x1="100" y1="449" x2="806" y2="449"/>
+  </g>
+  <use href="#tip" transform="translate(74,80)"/><use href="#tip" transform="translate(832,80) scale(-1,1)"/>
+  <use href="#tip" transform="translate(74,449)"/><use href="#tip" transform="translate(832,449) scale(-1,1)"/>
+
+  <!-- 四角發光的金色飾角 -->
+  <use href="#corner"/>
+  <use href="#corner" transform="translate(906,0) scale(-1,1)"/>
+  <use href="#corner" transform="translate(0,579) scale(1,-1)"/>
+  <use href="#corner" transform="translate(906,579) scale(-1,-1)"/>
+</svg>

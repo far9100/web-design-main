@@ -1,13 +1,35 @@
-<!-- 受傷時蓋在生命值水滴上的紅色水滴（錄影 64.27–64.6）：和 hp.svg 的金色水滴同一個形狀、同一個座標 -->
-<svg xmlns="http://www.w3.org/2000/svg" width="66" height="79" viewBox="644 618 66 79">
+<!-- 受傷時蓋在生命值上的紅色水滴（錄影 64.27–64.6）：和 hp.svg 同一個水滴、同一個座標（卡寬 164px 時的 px），
+     兩道珍珠白的月牙照樣畫在上面（閃紅的只有水滴） -->
+<svg xmlns="http://www.w3.org/2000/svg" width="66" height="79" viewBox="0 0 66 79">
   <defs>
-    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ff7a5c"/>
+    <path id="drop" d="M33,2 C36.5,8.5 44,15.5 50.5,22.5 C58.5,31 63.5,40 63.5,50 C63.5,64 50,74.5 33,74.5
+                       C16,74.5 2.5,64 2.5,50 C2.5,40 7.5,31 15.5,22.5 C22,15.5 29.5,8.5 33,2Z"/>
+    <radialGradient id="r" gradientUnits="userSpaceOnUse" cx="31" cy="34" r="44">
+      <stop offset="0" stop-color="#ff8a6a"/>
       <stop offset=".45" stop-color="#e2382c"/>
-      <stop offset="1" stop-color="#b41d18"/>
+      <stop offset="1" stop-color="#a51a16"/>
+    </radialGradient>
+    <linearGradient id="shine" gradientUnits="userSpaceOnUse" x1="0" y1="4" x2="0" y2="44">
+      <stop offset="0" stop-color="#fff" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pearl-l" gradientUnits="userSpaceOnUse" x1="4" y1="20" x2="30" y2="78">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".5" stop-color="#f2eee7"/>
+      <stop offset="1" stop-color="#cbc1b2"/>
+    </linearGradient>
+    <linearGradient id="pearl-r" gradientUnits="userSpaceOnUse" x1="62" y1="20" x2="50" y2="68">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".55" stop-color="#eee9e1"/>
+      <stop offset="1" stop-color="#c9bfb0"/>
     </linearGradient>
   </defs>
-  <path d="M678,619.5 C681,624 686,628 690,632 C696,639 699.5,648 699.5,658 C699.5,672 690,684 676,684
-           C662,684 653,673 653,660 C653,648 660,638 667,631 C671,627 675,623.5 678,619.5Z" fill="url(#r)" stroke="#6e1410" stroke-width="1.3"/>
-  <path d="M676,627 C672,633 664,641 661,651 C664,645 670,638 676,633Z" fill="#fff" opacity=".35"/>
+  <use href="#drop" fill="url(#r)" stroke="#6e1410" stroke-width="1.2" stroke-linejoin="round"/>
+  <path d="M33,5 C35.5,11 40.5,17.5 42.5,25 C44,31.5 40,37 33,38.5 C26,37 22,31.5 23.5,25 C25.5,17.5 30.5,11 33,5Z" fill="url(#shine)"/>
+  <g stroke="#6b5640" stroke-width=".8" stroke-linejoin="round">
+    <path d="M19,7.5 C13,16 5,30 2.2,44 C0.5,56 5,68.5 17,73.5 C24,76.5 32,77 40,78.3
+             C33,75.6 26,73.5 20.5,71 C11,66.5 7.8,57 8.5,46 C9.2,35 13.5,22 19,7.5Z" fill="url(#pearl-l)"/>
+    <path d="M47,7.5 C53,16 61,29 63.8,43 C65.3,51.5 63.5,60 58.5,66.5
+             C60,59 60.2,51 58,43.5 C55.5,33 51.5,21 47,7.5Z" fill="url(#pearl-r)"/>
+  </g>
 </svg>

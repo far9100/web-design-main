@@ -6,14 +6,10 @@
    VS、換牌、選出戰角色、擲骰這些畫面還是 js/tcg/phases.js 的，這裡負責對局本身。
    要在 phases.js 之後載入
    ============================================================ */
-const BATTLE = { g: null, view: null, lineup: [[], []], input: null, select: null };
+const BATTLE = { g: null, view: null, lineup: [[], []], input: null, select: null, used: null };
 
 const WEAPON_TAGS = { 單手劍: 'sword', 雙手劍: 'claymore', 長柄武器: 'polearm', 弓: 'bow', 法器: 'catalyst' };
 const KIND_NAMES = { event: '事件牌', support: '支援牌', equip: '裝備牌' };
-const ELEMENT_COLORS = {
-  physical: '#f2f2f2', piercing: '#c9c9c9', cryo: '#9fe8f5', hydro: '#4fb6ff', pyro: '#ff9a5c', electro: '#d49bff',
-  anemo: '#7fe6c8', geo: '#f5cc5b', dendro: '#a5dd52',
-};
 const folderOf = path => path.split('/').pop();
 
 /* ------------------------------------------------------------
@@ -50,11 +46,41 @@ function splitNotes(text) {
   return [markup(main.trim()), notes];
 }
 
+/* X元素傷害的規則解釋照原版的樣子標記（js/tcg/render.js 的 richText 畫）：
+     「附著草元素」→ 草元素前面一個元素圖示（字不上色）；
+     「【草元素+水元素】綻放：…」→ 兩個元素圖示，反應的名字是粗體白字 */
+function elementRuleText(text) {
+  return String(text || '').trim()
+    .replace(/^附著([冰水火雷風岩草])元素/, '附著【$1】$1元素')
+    .replace(/^(【[^】]+】)([^：:\n＊]+)([：:])/gm, '$1＊$2$3＊');
+}
+
 function fighterData(path, wiki) {
   const rules = CHAR_RULES[path];
   const info = charInfo(path);
+  /* wiki 上這張卡用到的規則解釋（原版說明裡有底線、可以點開的字）：
+       「規則解釋」條目：好幾段，每段第一行是名字（物理傷害、持續回合、可用次數、護盾…），一段一個關鍵字；
+       「X元素傷害」條目：附著元素、可發生的元素反應；其他（召喚物、狀態）也照名字登記。
+     data/tcg-data.js 已經寫好的（例如照這裡規則改過的重擊）優先；英文的條目不用 */
   for (const item of wiki) {
     if (!item.title || !item.text || ['normal', 'skill', 'burst', 'passive'].includes(item.kind)) continue;
+    if (/^[A-Za-z]/.test(item.title)) continue;
+    if (/^[冰水火雷風岩草]元素傷害$/.test(item.title)) {   // X元素傷害：照 wiki（和原版一樣，例如有月綻放），蓋過 data/tcg-data.js 舊的
+      const [first, ...more] = item.text.split(/\n\s*\n/);
+      TCG.keywords[item.title] = elementRuleText(first);
+      for (const block of more) {                       // 後面幾段是反應生成的狀態、召喚物（草原核、激化領域…）
+        const [title, ...lines] = block.trim().split('\n');
+        if (title && lines.length && !TCG.keywords[title.trim()]) TCG.keywords[title.trim()] = lines.join('\n');
+      }
+      continue;
+    }
+    if (item.title === '規則解釋') {
+      for (const block of item.text.split(/\n\s*\n/)) {
+        const [title, ...lines] = block.trim().split('\n');
+        if (title && lines.length && !/^[A-Za-z]/.test(title) && !TCG.keywords[title.trim()]) TCG.keywords[title.trim()] = lines.join('\n');
+      }
+      continue;
+    }
     if (!TCG.keywords[item.title]) TCG.keywords[item.title] = item.text;
   }
   const index = (CARD_INDEX || []).find(c => c.card === path) || {};
@@ -96,13 +122,15 @@ async function loadFighter(path) {
    開局：雙方角色、牌組，開一局（beginMatch 會洗牌、各抓 5 張）
    ------------------------------------------------------------ */
 function ownLineup() {
-  if (FULL_MATCH.enabled) return { chars: [...FULL_MATCH.own], cards: FULL_MATCH.deck.flatMap(([id, n]) => Array(n).fill(id)) };
+  if (FULL_MATCH.enabled) return { chars: [...FULL_MATCH.own], cards: FULL_MATCH.deck.flatMap(([id, n]) => Array(n).fill(id)), eventDice: [] };
   const replay = typeof VIDEO_PROFILE !== 'undefined' && VIDEO_PROFILE.enabled;
-  const deck = typeof DK !== 'undefined' ? DK.decks[replay ? 3 : DK.active] : null;
+  const deck = typeof DK !== 'undefined' ? DK.decks[replay ? 0 : DK.active] : null;
   const chars = deck ? deck.characters.filter(Boolean) : [];
   return {
-    chars: chars.length === 3 ? chars : ['Invokation/Furina', 'Invokation/Columbina', 'Invokation/Lauma'],
+    chars: chars.length === 3 ? chars : ['invokation/sangonomiya-kokomi', 'invokation/mona', 'invokation/nahida'],
     cards: deck ? deck.actions.flatMap(([id, n]) => Array(n).fill(id)) : [],
+    eventDice: replay || !deck ? [] : deck.eventDice,   // 事件骰子的裝備貼紙；比對錄影的 profile 不擲事件骰子（骰子點數照舊）；沒有牌組就是空白的
+    diceLook: deck && deck.diceLook,                    // 每一顆骰子的外觀：邊框、底圖（牌組的「更改骰子外觀」）
   };
 }
 
@@ -111,17 +139,22 @@ async function setupBattle() {
   BATTLE.result = null;
   if(VIDEO_PROFILE.enabled || FULL_MATCH.enabled) diceRandom=seededRandom(DICE_SEED);
   const own = ownLineup();
+  DIE_LOOKS.normal = own.diceLook?.normal || [];       // 這一局我方每一顆骰子的外觀（js/tcg/dice.js）
+  DIE_LOOKS.event = own.diceLook?.event || [];
+  own.chars = own.chars.filter(isAllowedCharacter);   // 暫時拿掉的角色（js/tcg/content.js 的 HIDDEN_CHARACTERS）不上場，少的人下面補
   const ownOk = await Promise.all(own.chars.map(loadFighter));
   own.chars.forEach((path, i) => { if (!ownOk[i]) console.warn(`${path} 還沒有規則檔（js/tcg/chars/${folderOf(path)}.js）`); });
 
   /* 對方：隨機三位（還沒有規則檔的跳過） */
   const replay = typeof VIDEO_PROFILE !== 'undefined' && VIDEO_PROFILE.enabled;
-  const fixed = replay ? VIDEO_PROFILE.opponent : FULL_MATCH.enabled ? FULL_MATCH.opponent : null;
-  const pool = fixed ? [...fixed] : CARD_INDEX.map(c => c.card);
-  for (let i = fixed ? 0 : pool.length - 1; i > 0; i--) {
+  const fixed = (replay ? VIDEO_PROFILE.opponent : FULL_MATCH.enabled ? FULL_MATCH.opponent : []).filter(isAllowedCharacter);
+  /* 固定陣容（拿掉暫時隱藏的角色）排前面，不夠的從可以用的角色隨機補；我方已經有的不重複 */
+  const rest = CARD_INDEX.map(c => c.card).filter(path => !fixed.includes(path) && !own.chars.includes(path));
+  for (let i = rest.length - 1; i > 0; i--) {
     const j = Math.floor(diceRandom() * (i + 1));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
+    [rest[i], rest[j]] = [rest[j], rest[i]];
   }
+  const pool = [...fixed, ...rest];
   const opp = [];
   for (const path of pool) {
     if (opp.length >= 3) break;
@@ -131,22 +164,26 @@ async function setupBattle() {
     }
   }
   const mine = own.chars.filter((path, i) => ownOk[i]);
-  while (mine.length < 3) mine.push(opp[mine.length]);
+  for (const path of pool) {                         // 我方不滿三位：從對方沒用到的角色補
+    if (mine.length >= 3) break;
+    if (!mine.includes(path) && !opp.includes(path) && (CHAR_RULES[path] || await loadFighter(path))) mine.push(path);
+  }
 
   // 對手的名稱、肖像照挑戰資料（js/tcg/content.js 的 MATCH_CONFIG），換挑戰時不會留下上一場的
   TCG.players.opp = { name: MATCH_CONFIG.npc.name, avatar: MATCH_CONFIG.npc.avatar || opp[0] };
   BATTLE.lineup = [mine, opp];
+  BATTLE.used = null;
   BATTLE.g = createGame({
     players: [
-      { name: TCG.players.own.name, chars: mine, deck: own.cards.filter(id => CARD_RULES[id]) },
-      { name: TCG.players.opp.name, chars: opp, deck: FULL_MATCH.enabled ? FULL_MATCH.opponentDeck : GENERIC_DECK },
+      { name: TCG.players.own.name, chars: mine, deck: own.cards.filter(id => CARD_RULES[id]), eventDice: own.eventDice },
+      { name: TCG.players.opp.name, chars: opp, deck: FULL_MATCH.enabled ? FULL_MATCH.opponentDeck : GENERIC_DECK,
+        eventDice: [] },   // 對手沒有事件骰子（原本自己擬的那一組事件貼紙 2026-11-06 拿掉了）
     ],
     first: MATCH.first === 'opp' ? 1 : 0,
     rand: diceRandom,
     dice: MATCH.dice || 8,
   });
   beginMatch(BATTLE.g);
-  if (replay) VIDEO_PROFILE.arrange(BATTLE.g);
   takeEvents(BATTLE.g);                 // 起手的 5 張由換牌畫面自己演
   BATTLE.view = viewOf(BATTLE.g);
 }
@@ -179,10 +216,10 @@ function buildFields() {
 /* 狀態的圖示（名稱 → 圖）：照錄影的樣子——普世歡騰、狂歡值有專用圖，其他出戰狀態（霜林聖域、另一側的霜月…）是橘色的通用出戰狀態圖示。
    圖是從錄影（03:46、05:28 角色詳情）裁下來的（icons/tcg/status/）；名稱照引擎的實體名稱，換翻譯也找得到 */
 const STATUS_ICONS = {
-  '普世歡騰': 'icons/tcg/status/universal-revelry.png', '狂歡值': 'icons/tcg/status/revelry-value.png',
-  '敏捷切換': 'icons/tcg/status/agile-switch.png',   // 06:22 雅珂達詳情裡的圖示；對照表見 docs/full-match-compare/status-icons.md
+  '普世歡騰': 'icons/tcg/status/universal-revelry.svg', '狂歡值': 'icons/tcg/status/revelry-value.svg',
+  '敏捷切換': 'icons/tcg/status/agile-switch.svg',   // 06:22 雅珂達詳情裡的圖示；對照表見 docs/full-match-compare/status-icons.md
 };
-const COMBAT_ICON = 'icons/tcg/status/combat.png';
+const COMBAT_ICON = 'icons/tcg/status/combat.svg';
 
 /* 狀態的小圖示：有專用圖的用圖，有元素的用元素圖示，沒有的用名字的第一個字；右下角是次數（護盾是護盾值）或持續回合 */
 function entityChip(e) {
@@ -200,8 +237,65 @@ function entityChip(e) {
   return chip;
 }
 
-/* 角色牌上方附著的元素：錄影（04:26）是有顏色、發光的元素圖示；圖檔是白色的，用網頁裡的 SVG 濾鏡（#tint-元素）上色
-   （不用 CSS mask：用 file:// 開網頁時遮罩圖會被當成跨來源擋掉） */
+/* 裝備格的徽章：天賦、武器、聖遺物照原版是一個通用的圖示（icons/tcg/equip-*.svg，tools/draw-equip-badges.py 畫的），
+   不是那件裝備自己的圖；是哪一件看滑鼠移上去的說明、角色詳情。其他的裝備（特技…）照舊用狀態的小圖示 */
+const EQUIP_SLOTS = ['talent', 'weapon', 'artifact'];
+function equipBadge(e) {
+  if (!EQUIP_SLOTS.includes(e.slot)) return entityChip(e);
+  const badge = make('span', 'chip chip--equip equip-badge');
+  badge.dataset.uid = e.uid;
+  badge.dataset.name = e.name;
+  badge.dataset.scope = e.scope || '';
+  badge.dataset.slot = e.slot;
+  const n = e.usage != null ? e.usage : e.duration;
+  if (n != null) make('b', 'chip__num', badge, String(n));
+  return badge;
+}
+/* 由上往下：天賦、武器、聖遺物，其他的排最後（2026-11-06 使用者） */
+const equipOrder = list => [...list].sort((a, b) => (EQUIP_SLOTS.indexOf(a.slot) + 1 || 9) - (EQUIP_SLOTS.indexOf(b.slot) + 1 || 9));
+
+/* 卡片下方的一排狀態（角色狀態、陣營出戰狀態各一排）：最多四格；五個以上時第四格換成「…」，右下角的數字是裡面收了幾個
+   （2026-11-06 使用者的截圖）。全部的狀態點角色看詳情；滑鼠移到「…」上列出收起來的那幾個 */
+const CHIP_ROW_MAX = 4;
+function chipRow(list) {
+  if (list.length <= CHIP_ROW_MAX) return list.map(entityChip);
+  const shown = list.slice(0, CHIP_ROW_MAX - 1);
+  const rest = list.slice(CHIP_ROW_MAX - 1);
+  const more = make('span', 'chip chip--more');
+  more.dataset.uids = rest.map(e => e.uid).join(',');
+  more.setAttribute('aria-label', `還有 ${rest.length} 個效果：${rest.map(e => e.name).join('、')}`);
+  make('i', 'chip__dots', more);
+  make('b', 'chip__num', more, String(rest.length));
+  return [...shown.map(entityChip), more];
+}
+
+/* 「…」的說明：收起來的每一個效果（名字、次數或持續回合、說明） */
+function moreTip(node) {
+  const tip = make('div', 'sheet card-tip more-tip');
+  tip.dataset.uids = node.dataset.uids;
+  const list = node.dataset.uids.split(',').map(Number).map(findEntityView).filter(Boolean);
+  make('div', 'sheet__name', tip, `其他 ${list.length} 個效果`);
+  for (const e of list) {
+    const n = e.usage != null ? `（${e.shield ? '護盾' : '次數'} ${e.usage}）` : e.duration != null ? `（${e.duration} 回合）` : '';
+    make('div', 'more-tip__name', tip, `${e.name}${n}`);
+    richBlock('card-tip__text', markup(entityText(e.name, e.scope, e)), tip);
+  }
+  return tip;
+}
+
+/* 滑鼠移到「…」上：說明欄換成 moreTip（一般的狀態說明在 js/tcg/phases.js，那邊找不到名字會清掉說明欄，這裡在它之後再補上） */
+tcgRoot.addEventListener('mousemove', event => {
+  const more = event.target.closest('.chip--more');
+  const slot = $tcg('.tip-slot');
+  if (more) {
+    if (!slot.firstChild || slot.firstChild.dataset.uids !== more.dataset.uids) slot.replaceChildren(moreTip(more));
+  } else if (slot.firstChild && slot.firstChild.classList.contains('more-tip')) slot.replaceChildren();
+});
+
+/* 角色牌上方附著的元素：和載入進度條同一個元素圖示（形狀、陰影一樣，只有大小不同），整個塗成該元素的顏色。
+   顏色是 js/tcg/render.js 的 ELEMENT_COLORS（原神七元素主題色）。
+   圖檔是白色的，用網頁裡的 SVG 濾鏡（#tint-元素）上色；不用 CSS mask：用 file:// 開網頁時遮罩圖會被當成跨來源擋掉 */
+
 (function tintFilters() {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('width', '0');
@@ -215,8 +309,7 @@ function entityChip(e) {
 function auraIcon(element) {
   const icon = elementIcon(element);
   icon.className = 'aura-icon';
-  icon.style.setProperty('--tint', `url(#tint-${element})`);
-  icon.style.setProperty('--el', ELEMENT_COLORS[element] || '#fff');
+  if (ELEMENT_COLORS[element]) icon.style.setProperty('--tint', `url(#tint-${element})`);
   return icon;
 }
 
@@ -254,12 +347,14 @@ function syncFields() {
       const box = card.querySelector('.card__statuses');
       if (box.dataset.key !== chipsKey(cv.statuses)) {
         box.dataset.key = chipsKey(cv.statuses);
-        box.replaceChildren(...cv.statuses.map(entityChip));
+        box.replaceChildren(...chipRow(cv.statuses));
       }
       const gear = card.querySelector('.card__equips');
       if (gear && gear.dataset.key !== chipsKey(cv.equips)) {
+        const had = new Set([...gear.children].map(el => el.dataset.uid));
         gear.dataset.key = chipsKey(cv.equips);
-        gear.replaceChildren(...cv.equips.map(entityChip));
+        gear.replaceChildren(...equipOrder(cv.equips).map(equipBadge));
+        if (had.size || S.phase === 'action') for (const el of gear.children) if (!had.has(el.dataset.uid)) el.classList.add('is-new');   // 新裝上的亮一下
       }
       const tag = card.querySelector('.card__tag');
       tag.textContent = cv.label ? '✦' : '';
@@ -270,12 +365,10 @@ function syncFields() {
     const combat = $tcg(`.combat--${who ? 'opp' : 'own'}`);
     if (combat.dataset.key !== chipsKey(pv.combat)) {
       combat.dataset.key = chipsKey(pv.combat);
-      combat.replaceChildren(...pv.combat.map(entityChip));
+      combat.replaceChildren(...chipRow(pv.combat));
     }
-    combat.style.left = `${[668, 878, 1088][Math.max(0, pv.active)] - 8}px`;
-    /* 對方的出戰狀態：貼在對方出戰角色牌的下面（錄影 03:46），角色狀態那一排的再下面 */
-    const activeCard = who && seatCard(1, Math.max(0, pv.active));
-    if (activeCard) { const b = stageBox(activeCard); combat.style.top = `${Math.round(b.y + b.h + (pv.chars[Math.max(0, pv.active)].statuses.length ? 40 : 10))}px`; }
+    /* 陣營出戰狀態：出戰角色牌的正下方（對方是朝中線那一邊），第一顆和卡片上的角色狀態對齊（css/tcg/battle.css 的 .combat） */
+    combat.style.left = `${[668, 878, 1088][Math.max(0, pv.active)]}px`;
     syncZone($tcg(`.summons--${who ? 'opp' : 'own'}`), pv.summons, summonCard);
     syncZone($tcg(who ? '.supports--opp' : '.status-zone'), pv.supports, supportCard);
     syncDeco(who, pv);
@@ -443,9 +536,11 @@ function renderSkills() {
     const button = make('button', 'skill');
     button.type = 'button';
     button.dataset.skill = index;
+    button.dataset.type = skill.type;
     button.setAttribute('aria-label', skill.name);
     const action = legal.find(a => a.type === 'skill' && a.skill === index);
     button.classList.toggle('is-locked', !action);
+    button.classList.toggle('is-used', BATTLE.used === index);
     const disc = make('span', 'skill__disc', button);
     const icon = make('img', '', disc);
     skillIcon(icon, data, shown);
@@ -464,6 +559,7 @@ function renderSkills() {
     button.dataset.technique = '1';
     button.setAttribute('aria-label', spec.name);
     button.classList.toggle('is-locked', !legal.some(a => a.type === 'technique'));
+    button.classList.toggle('is-used', BATTLE.used === 'technique');
     const disc = make('span', 'skill__disc', button);
     make('span', 'skill__glyph', disc, [...spec.name][0]);
     button.append(costRow(spec.cost, 'skill__cost'));
@@ -471,8 +567,7 @@ function renderSkills() {
   }
   box.replaceChildren(...buttons);
   markDrafted();
-  const bar = $tcg('.switch-btn');
-  bar.classList.toggle('is-on', BATTLE.select != null);
+  syncSwitch();
 }
 
 /* ------------------------------------------------------------
@@ -505,11 +600,8 @@ function shake(node) {
 
 const isOwn = who => who === 0;
 
-/* 傷害數字的顏色（照錄影 79.4、246.9、235.7 的米白圓盤）：物理、穿透是深灰褐，水是淺藍，草是黃綠；其他元素照同樣的深淺 */
-const DAMAGE_TEXT = {
-  physical: '#5b524a', piercing: '#4f4842', cryo: '#4ab4d8', hydro: '#4d98e6', pyro: '#e8603a', electro: '#a868e0',
-  anemo: '#2fb594', geo: '#d6981e', dendro: '#8cc21c',
-};
+/* 傷害數字的顏色（照錄影 79.4、246.9、235.7 的米白圓盤）：物理、穿透是深灰褐；七元素用 js/tcg/render.js 的 ELEMENT_COLORS */
+const DAMAGE_TEXT = { physical: '#5b524a', piercing: '#4f4842', ...ELEMENT_COLORS };
 
 /* 傷害、治療的數字（79.2–80.7）：在命中點出現，先放大到 1.6 倍、0.3 秒後縮回原本大小，停 1 秒左右，原地淡出。
    同一張牌上一個數字還在的話先收掉，不會兩個疊在一起 */
@@ -594,7 +686,7 @@ async function showEvent(ev) {
       await settleAttack();
       syncFields();
       if (card) {
-        /* 主動技能：橫幅標出技能種類；卡牌蓄力（普通攻擊只有動作，戰技、爆發邊框冒出元素特效），等第一段傷害才射出 */
+        /* 主動技能：橫幅標出技能種類；卡牌蓄力（有傷害的話邊框散發傷害元素的特效、轉向目標），等第一段傷害才撞過去 */
         const path = BATTLE.lineup[ev.who][ev.idx];
         if (ev.who === 1 && ev.type === 'burst') npcLine('burst');
         showBanner(ev.who ? 'opp' : 'own', path, ev.name, ev.type);
@@ -603,7 +695,7 @@ async function showEvent(ev) {
         const target = hit ? seatCard(hit.who, hit.idx) : null;
         const windup = attackWindup(card, target, ev.type, el, path);
         BATTLE.lastSkill = { who: ev.who, idx: ev.idx, type: ev.type, path, el, windup };
-        addLog(`${ev.who ? '對方' : '我方'}${ev.view.players[ev.who].chars[ev.idx].name}使用「${ev.name}」`);
+        addLog(`${ev.who ? '對方' : '我方'}${ev.view.players[ev.who].chars[ev.idx].name}使用「${ev.name}」${ev.charged ? '（重擊）' : ''}`);
         await windup.ready;
         if (!hit) await attackFinish(windup);           // 沒有傷害的技能：蓄力完一亮、回到原位
         return null;
@@ -732,6 +824,18 @@ async function showEvent(ev) {
       }
       return wait(path ? 900 : 200);
     }
+    case 'equipEnter':                                 // 擲骰階段裝上的裝備（事件骰子的貼紙）：進入行動階段時入場，入場時的效果是後面的 events
+      syncFields();
+      if (card) popText(card, `裝備：${ev.name}`, 'pop--skill', { dy: isOwn(ev.who) ? -170 : 170 });
+      addLog(`${ev.who ? '對方' : '我方'}${ev.char}裝備：${ev.name}`);
+      return wait(500);
+    case 'equip':                                      // 行動階段開始時才照預設裝上的（擲骰畫面已經選過的不會在這裡出現）
+      syncFields();
+      addLog(`${ev.who ? '對方' : '我方'}裝備：${ev.name} → ${ev.char}`);
+      return null;
+    case 'equipWasted':
+      addLog(`${ev.who ? '對方' : '我方'}裝備貼紙作廢：${ev.name}（沒有角色能裝備）`);
+      return null;
     case 'prepare':
       if (card) popText(card, `準備中：${ev.name}`, 'pop--skill', { dy: isOwn(ev.who) ? -170 : 170 });
       return wait(600);
@@ -757,11 +861,6 @@ async function showEvent(ev) {
       return null;
   }
 }
-
-const hexRgb = hex => {
-  const n = parseInt((hex || '#ffffff').slice(1), 16);
-  return `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`;
-};
 
 /* 牌的事件：抓牌、生成、打出、捨棄… */
 async function showCardEvent(ev) {
@@ -810,7 +909,7 @@ async function showCardEvent(ev) {
     syncFields();
     renderOppHand(oppView().hand.length);
     if (ev.op === 'play' || ev.op === 'burn') {
-      addLog(`對方打出「${name}」`);
+      addLog(ev.auto ? `對方直接使用「${name}」` : `對方打出「${name}」`);
       const p = LAYOUT.playedOpp;
       const big = onFlyLayer(actionCard(ev.id, { width: p.w }), p.x, p.y);
       const light = afxCardLight(big);                 // 110.8–111.7 的金光
@@ -832,7 +931,7 @@ async function showCardEvent(ev) {
   }
   const before = new Map([...$tcg('.hand').children].map(el => [Number(el.dataset.uid), stageBox(el)]));
   if (ev.op === 'play') {
-    addLog(`我方打出「${name}」`);
+    addLog(ev.auto ? `我方直接使用「${name}」` : `我方打出「${name}」`);
     syncHand();
     syncFields();
     const p = LAYOUT.playedOwn;
@@ -977,7 +1076,7 @@ async function playEventsNow(events) {
         if(ev.t==='banner')groups.push([]);
         groups[groups.length-1].push(ev);
       }
-      const order=['Invokation/Columbina','Invokation/Lauma','Invokation/Chasca','Invokation/Furina'];
+      const order=['invokation/columbina','invokation/lauma','invokation/chasca','invokation/furina'];
       groups.sort((a,b)=>order.indexOf(BATTLE.lineup[a[0].who][a[0].idx])-order.indexOf(BATTLE.lineup[b[0].who][b[0].idx]));
       events=[...events.slice(0,first),...groups.flat(),...events.slice(end)];
     }
@@ -1034,41 +1133,38 @@ function findEntityView(uid) {
   return null;
 }
 
+/* 狀態目前的數字：可用次數（護盾是護盾值）、持續回合，一行一個。說明卡、角色詳情、技能預覽都寫成這樣，
+   和技能附註裡的「可用次數：2」同一種寫法（可用次數、持續回合是底線字，點了有規則解釋） */
+function entityCounts(e) {
+  return [e.usage != null ? `${e.shield ? '護盾' : '可用次數'}：${e.usage}` : '', e.duration != null ? `持續回合：${e.duration}` : ''].filter(Boolean);
+}
+
+/* 狀態的整段說明（已加上標記）：說明＋目前的數字 */
+function entityRich(e, scope) {
+  return markup([entityText(e.name, scope || e.scope, e), ...entityCounts(e)].filter(Boolean).join('\n'));
+}
+
 function entityTip(node) {
   const e = findEntityView(Number(node.dataset.uid)) || { name: node.dataset.name, kind: '', scope: node.dataset.scope };
   const tip = make('div', 'sheet card-tip');
   make('div', 'sheet__name', tip, e.name);
   make('div', 'sheet__kind', tip, [ZONE_NAMES[e.kind], e.label].filter(Boolean).join('　'));
-  richBlock('card-tip__text', markup(entityText(e.name, e.scope || node.dataset.scope, e)), tip);
-  const counts = [e.usage != null ? `${e.shield ? '護盾' : '可用次數'}：${e.usage}` : '', e.duration != null ? `持續回合：${e.duration}` : ''].filter(Boolean);
-  if (counts.length) make('div', 'sheet__kind', tip, counts.join('　'));
+  richBlock('card-tip__text', entityRich(e, e.scope || node.dataset.scope), tip);
   return tip;
 }
 
-/* 技能鈕的說明：名字、種類、費用、說明（和角色詳情裡展開的一樣） */
-function skillTip(button) {
-  const tip = make('div', 'sheet card-tip');
-  const ch = BATTLE.g && activeOf(BATTLE.g.players[0]);
-  if (!ch) return tip;
-  if (button.dataset.technique) {
-    const tech = techniqueOf(ch);
-    const spec = tech ? tech.def.technique : {};
-    make('div', 'sheet__name', tip, spec.name || '');
-    make('div', 'sheet__kind', tip, '特技');
-    richBlock('card-tip__text', markup(spec.text || (tech && tech.def.text) || ''), tip);
-    return tip;
-  }
-  const skill = ch.def.skills[Number(button.dataset.skill)];
-  const shown = TCG.characters[ch.path].skills.find(s => s.name === skill.name) || skill;
-  make('div', 'sheet__name', tip, skill.name);
-  make('div', 'sheet__kind', tip, SKILL_TYPES[skill.type] || '');
-  tip.append(costRow(skill.cost, 'card-tip__costs'));
-  richBlock('card-tip__text', shown.text || '', tip);
-  for (const note of shown.notes || []) {
-    make('div', 'sheet__kind', tip, note.title);
-    richBlock('card-tip__text', note.text, tip);
-  }
-  return tip;
+/* 狀態列（角色詳情的狀態、技能預覽的陣營出戰狀態）：圖示（數字在圖示右下角，照錄影 05:34）、名字、展開箭頭；
+   點了展開說明（js/tcg/phases.js 的點擊；技能預覽裡是 clickDraft） */
+function statusRow(e, parent) {
+  const row = make('div', 'status-list__row', parent);
+  row.dataset.uid = e.uid;
+  const head = make('button', 'status-list__head', row);
+  head.type = 'button';
+  head.append(entityChip(e));
+  make('b', 'status-list__name', head, [e.name, e.label].filter(Boolean).join('・'));   // 有標籤的寫在名字後面（錄影 05:34「另一側的霜月・生效中」）
+  make('i', '', head, '▾');
+  richBlock('status-list__text', entityRich(e), row);
+  return row;
 }
 
 function appendStatusSheet(sheet, { who, idx }) {
@@ -1076,23 +1172,13 @@ function appendStatusSheet(sheet, { who, idx }) {
   const pv = BATTLE.view.players[who];
   const cv = pv && pv.chars[idx];
   if (!cv) return;
-  /* 分成角色狀態、裝備、出戰狀態（陣營出戰狀態只列在出戰角色下面）；每一列點標題展開說明，長的可以捲動 */
-  const groups = [['角色狀態', cv.statuses], ['裝備', cv.equips], ['陣營出戰狀態', pv.active === idx ? pv.combat : []]].filter(([, list]) => list.length);
+  /* 照原版的順序和標題：角色裝備、角色狀態、陣營出戰狀態（陣營出戰狀態只列在出戰角色下面）；每一列點標題展開說明，長的可以捲動 */
+  const groups = [['角色裝備', cv.equips], ['角色狀態', cv.statuses], ['陣營出戰狀態', pv.active === idx ? pv.combat : []]].filter(([, list]) => list.length);
   if (!groups.length) return;
   const box = make('div', 'status-list', sheet);
   for (const [title, list] of groups) {
     make('div', 'status-list__title', box, title);
-    for (const e of list) {
-      const row = make('div', 'status-list__row', box);
-      const head = make('button', 'status-list__head', row);
-      head.type = 'button';
-      head.append(entityChip(e));
-      const n = e.usage != null ? `（${e.shield ? '護盾' : '次數'} ${e.usage}）` : e.duration != null ? `（${e.duration} 回合）` : '';
-      make('b', '', head, `${e.name}${n}`);
-      make('i', '', head, '▾');
-      head.addEventListener('click', event => { event.stopPropagation(); row.classList.toggle('is-open'); });
-      richBlock('status-list__text', markup(entityText(e.name, e.scope, e)), row);
-    }
+    for (const e of list) statusRow(e, box);
   }
 }
 
@@ -1123,6 +1209,7 @@ function myAction() {
     BATTLE.select = null;
     BATTLE.target = null;
     BATTLE.draft = null;
+    BATTLE.used = null;
     tcgRoot.classList.add('is-my-turn');
     renderSkills();
     markPlayable();
@@ -1134,6 +1221,9 @@ function finishInput(action) {
   const input = BATTLE.input;
   if (!input) return;                               // 連點：第二次什麼都不做
   BATTLE.input = null;
+  const pressed = action && DIRECT_TYPES.includes(action.type) ? tcgRoot.querySelector('.skill.is-drafted .skill__disc') : null;
+  const flashAt = pressed && stageBox(pressed);      // 切換角色鈕收起來前先記下位置
+  BATTLE.used = action && action.type === 'skill' ? action.skill : action && action.type === 'technique' ? 'technique' : null;
   closeDraft();
   BATTLE.select = null;
   clearTargeting();
@@ -1141,6 +1231,7 @@ function finishInput(action) {
   for (const card of tcgRoot.querySelectorAll('.field .card')) card.classList.remove('is-focus');
   syncSwitch();
   renderSkills();
+  if (flashAt) flashButton(flashAt);
   markPlayable();
   input.resolve(action);
 }
@@ -1151,17 +1242,19 @@ function cancelInput() {
   BATTLE.select = null;
   closeDraft();
   clearTargeting();
+  syncSwitch();
   if (input) input.reject(STOP);
 }
 
-/* 切換角色的鈕：選了後臺角色時出現在技能鈕左邊，下面是要花幾顆骰子 */
+/* 切換角色的鈕：選了後臺角色時技能鈕收起來，這顆出現在右下角，下面是要花幾顆骰子（任意元素的灰骰子） */
 function syncSwitch() {
   const btn = $tcg('.switch-btn');
-  const action = BATTLE.input && BATTLE.select != null
-    ? legalActions(BATTLE.g, 0).find(a => a.type === 'switch' && a.to === BATTLE.select) : null;
-  btn.classList.toggle('is-on', Boolean(BATTLE.input && BATTLE.select != null));
+  const on = Boolean(BATTLE.input && BATTLE.select != null);
+  const action = on ? legalActions(BATTLE.g, 0).find(a => a.type === 'switch' && a.to === BATTLE.select) : null;
+  btn.classList.toggle('is-on', on);
   btn.classList.toggle('is-locked', !action);
-  btn.querySelector('.switch-btn__cost').textContent = action ? action.dice : '';
+  tcgRoot.classList.toggle('is-switching', on);
+  btn.querySelector('.skill__cost').replaceChildren(...(action ? [costBadge(['same', action.dice])] : []));
   for (const card of tcgRoot.querySelectorAll('.field--own .card')) card.classList.toggle('is-focus', Number(card.dataset.idx) === BATTLE.select);
 }
 
@@ -1178,7 +1271,7 @@ function draftLabel(action) {
   const p = g.players[0];
   if (action.type === 'skill') {
     const skill = activeOf(p).def.skills[action.skill];
-    return { kind: SKILL_KIND[skill.type] || '技能', title: skill.name };
+    return { kind: SKILL_KIND[skill.type] || '技能', title: skillTitle(skill.name) };
   }
   if (action.type === 'technique') return { kind: '特技', title: techniqueOf(activeOf(p)).def.technique.name };
   if (action.type === 'switch') return { kind: '切換角色', title: `切換為「${p.chars[action.to].name}」` };
@@ -1199,20 +1292,44 @@ function draftBaseCost(action) {
 }
 
 /* 確認畫面（照錄影 01:27、04:26、05:34）：
-     左邊固定的說明欄：這個技能／手牌的說明＋我方陣營出戰狀態（目前的數字），下面一小段預計結果——游標移到別處也不會消失
+     左邊固定的說明欄：這個技能／手牌的說明＋我方陣營出戰狀態（目前的數字）——游標移到別處也不會消失
      右邊金棕色的骰子抽屜：要付的骰子自動選好，可以點換；右下圓鈕是「確認」（技能圖示＋費用）
      牌桌上：目標角色牌中間一個大金勾、外圈發光，其他角色變暗；畫面中間一條說明（「將所選角色切換為出戰角色」…）
-   need 顆骰子先自動選好（和引擎沒指定時一樣：點數最小的） */
+   need 顆骰子先自動選好（和引擎沒指定時一樣：剛好夠的；普通攻擊湊得出重擊就湊） */
 function openDraft(action) {
   const dice = ownView().dice;
   const need = action.type === 'tune' ? 1 : action.dice || 0;
   const order = sortedOrder(dice);                  // 畫面上的順序（點數大的在前）
-  BATTLE.draft = { action, need, order, pay: new Set(order.slice(Math.max(0, order.length - need))) };
+  /* 先挑好夠點數和的（js/tcg/engine.js 的 skillPay）：剛好夠、點數小的；普通攻擊湊得出重擊就挑剛好夠重擊的 */
+  const values = action.type === 'tune' ? null : skillPay(dice, need, action.match || 0, draftSkill(action));
+  let pay = order.slice(Math.max(0, order.length - need));
+  if (values) {
+    pay = [];
+    for (const v of values) pay.push(order.find(i => dice[i] === v && !pay.includes(i)));
+  }
+  BATTLE.draft = { action, need, order, pay: new Set(pay) };
   hideTip();
+  clearDraftInfo();                                 // 換了操作：說明欄從頭畫（不沿用上一個的展開狀態、規則解釋）
   renderDraft();
   showPart('draft', true);
   tcgRoot.classList.add('is-drafting');
   markDrafted();
+}
+
+/* 預覽中的技能（不是技能就是 null） */
+function draftSkill(action) {
+  if (action.type !== 'skill') return null;
+  const ch = activeOf(BATTLE.g.players[0]);
+  return ch ? ch.def.skills[action.skill] : null;
+}
+
+/* 選的骰子能不能付：數量要剛好；點數和要夠（元素骰每顆 4 點、其他每顆 1 點，js/tcg/engine.js 的 payNeed）。可以就回傳 ''，不行回傳原因 */
+function draftProblem(draft) {
+  if (draft.pay.size !== draft.need) return `請選擇 ${draft.need} 顆骰子`;
+  const dice = ownView().dice;
+  const values = [...draft.pay].map(i => dice[i]);
+  if (!payFits(values, draft.action.match || 0)) return `點數和要 ≥ ${payNeed(draft.need, draft.action.match || 0)}（目前 ${sumOf(values)}）`;
+  return '';
 }
 
 /* 這個操作的目標角色牌和中間那條說明 */
@@ -1238,20 +1355,41 @@ function renderDraft() {
   const box = $tcg('.draft');
   const dice = ownView().dice;
   const { kind, title } = draftLabel(draft.action);
-  const pv = draft.action.type === 'tune' ? null : previewAction(BATTLE.g, 0, draft.action);
+  /* 預覽用選好的骰子算（普通攻擊看點數決定是不是重擊）；數量不對時照引擎自動挑的 */
+  const chosen = [...draft.pay].map(i => dice[i]);
+  const pv = draft.action.type === 'tune' ? null
+    : previewAction(BATTLE.g, 0, draftProblem(draft) ? draft.action : Object.assign({}, draft.action, { pay: chosen }));
   renderDraftInfo(box.querySelector('.draft__info'), draft.action, kind, title);
+  const skill = draftSkill(draft.action);
+  if (skill && skill.type === 'normal' && draft.need && chosen.length === draft.need) {   // 說明欄：普通攻擊付的點數平均 > 4 就是重擊
+    const charged = isChargedPay(chosen);
+    const refund = charged ? chargeRefund(BATTLE.g, BATTLE.g.players[0], activeOf(BATTLE.g.players[0]), skill) : 0;
+    const line = make('div', 'draft__roll', box.querySelector('.draft__head'));
+    line.title = `普通攻擊付的骰子點數平均超過 ${CHARGE_AVG}（${draft.need} 顆：點數和 ≥ ${chargeNeed(draft.need)}）就是重擊`;
+    const word = make('span', TCG.keywords['重擊'] ? 'kw' : '', line, '重擊');   // 底線字：點了打開重擊的規則解釋
+    word.dataset.keyword = '重擊';
+    make('b', charged ? 'is-up' : '', line, `${sumOf(chosen)} / ${chargeNeed(draft.need)}　${charged ? '是重擊' : '不是重擊'}`);
+    if (refund) make('span', '', line, `點數最小的 ${refund} 顆退回`);
+  }
+  const match = draft.action.match || 0;
+  if (match > 0 && chosen.length === draft.need) {   // 說明欄：付的骰子點數和
+    const line = make('div', 'draft__roll', box.querySelector('.draft__head'));
+    make('span', '', line, '點數和');
+    make('b', payFits(chosen, match) ? 'is-up' : 'is-down', line, `${sumOf(chosen)} / ${payNeed(draft.need, match)}`);
+  }
   /* 骰子抽屜 */
   const need = box.querySelector('.draft__need');
   const base = draftBaseCost(draft.action);
   need.replaceChildren(make('b', '', null, `${draft.pay.size}/${draft.need}`));
   if (base != null && base !== draft.need) need.append(make('small', 'draft__base', null, `原本 ${base}`));
-  need.classList.toggle('is-short', draft.pay.size !== draft.need);
+  const problem = draftProblem(draft);
+  need.classList.toggle('is-short', Boolean(problem));
   box.querySelector('.draft__dice').replaceChildren(...draft.order.map(i => {
     const li = make('li');
     const button = make('button', 'draft__die', li);
     button.type = 'button';
     button.dataset.die = i;
-    button.append(railDie(dice[i]));
+    button.append(railDie(dice[i], i));
     button.classList.toggle('is-picked', draft.pay.has(i));
     button.setAttribute('aria-pressed', String(draft.pay.has(i)));
     button.setAttribute('aria-label', `點數 ${dice[i]} 的骰子（萬能）`);
@@ -1259,7 +1397,7 @@ function renderDraft() {
   }));
   /* 右下的確認圓鈕：技能是技能圖示，其他是文字；下面是要付幾顆 */
   const go = box.querySelector('.draft__go');
-  go.setAttribute('aria-disabled', String(draft.pay.size !== draft.need));
+  go.setAttribute('aria-disabled', String(Boolean(problem)));
   const disc = go.querySelector('.draft__go-disc');
   disc.replaceChildren();
   const ch = activeOf(BATTLE.g.players[0]);
@@ -1275,9 +1413,11 @@ function renderDraft() {
   const tune = box.querySelector('.draft__tune');
   const uid = draft.action.uid != null ? draft.action.uid : null;
   tune.hidden = !(uid != null && draft.action.type === 'card' && legalActions(BATTLE.g, 0).some(a => a.type === 'tune' && a.uid === uid));
-  box.querySelector('.draft__note').textContent = draft.action.type === 'tune'
+  const note = box.querySelector('.draft__note');
+  note.classList.toggle('is-short', Boolean(problem));
+  note.textContent = draft.action.type === 'tune'
     ? '所有骰子都視為萬能骰：調和只會捨棄這張手牌，骰子的數量和點數不變。（快速行動）'
-    : draft.pay.size !== draft.need ? `請選擇 ${draft.need} 顆骰子` : '';
+    : problem;
   /* 牌桌：目標的金勾、其他角色變暗、中間的說明 */
   const target = draftTarget(draft.action, pv);
   markTarget(target.card);
@@ -1287,45 +1427,42 @@ function renderDraft() {
   renderPreview(pv);
 }
 
-/* 左邊的說明欄：這個操作的說明（技能、手牌、切換、調和）＋我方陣營出戰狀態（目前的數字，可以展開）＋預計結果 */
+/* 左邊的說明欄：這個操作的說明（技能、手牌、切換、調和）＋我方陣營出戰狀態（目前的數字，可以展開）。原版沒有「預計結果」，只在牌桌上標。
+   技能和角色詳情的技能列是同一個（js/tcg/render.js 的 skillRow，照錄影 04:26、05:34：圖示、名字、費用，展開是種類、說明、附註），
+   陣營出戰狀態和角色詳情的狀態列也是同一個（statusRow）：字級、底線字（點了打開規則解釋）都一樣。
+   換骰子時整欄重畫：技能列收起來、狀態列展開的維持原樣（換別的操作時 openDraft 先清掉） */
 function renderDraftInfo(info, action, kind, title) {
   const head = info.querySelector('.draft__head');
+  const list = info.querySelector('.draft__status');
+  const folded = Boolean(head.querySelector('.skill-row:not(.is-open)'));
+  const opened = new Set([...list.querySelectorAll('.status-list__row.is-open')].map(row => row.dataset.uid));
   head.replaceChildren();
   const p = BATTLE.g.players[0];
   const ch = activeOf(p);
-  make('div', 'draft__kind', head, kind);
-  make('div', 'draft__title', head, title);
   if (action.type === 'skill' && ch) {
     const skill = ch.def.skills[action.skill];
-    const shown = TCG.characters[ch.path].skills.find(s => s.name === skill.name) || skill;
-    head.append(costRow(skill.cost, 'draft__cost'));
-    richBlock('draft__text', shown.text || '', head);
-    for (const note of shown.notes || []) {
-      make('div', 'draft__note-title', head, note.title);
-      richBlock('draft__text', note.text, head);
+    const data = TCG.characters[ch.path];
+    const index = data.skills.findIndex(s => s.name === skill.name);
+    const row = skillRow(index >= 0 ? data.skills[index] : skill, index, data);
+    row.classList.toggle('is-open', !folded);
+    head.append(row);
+  } else {
+    const label = make('div', 'draft__kind', head, kind);
+    if (TCG.keywords[kind]) { label.classList.add('kw'); label.dataset.keyword = kind; }   // 有規則解釋的種類（特技…）：和技能列的種類一樣是底線字
+    make('div', 'draft__title', head, title);
+    if (action.type === 'card' || action.type === 'tune') {
+      const card = p.hand.find(c => c.uid === action.uid);
+      const data = card && TCG.cards[card.id];
+      if (data) { head.append(costRow(data.cost || [], 'draft__cost')); richBlock('draft__text', data.text || '', head); }
+    } else if (action.type === 'switch') {           // 戰鬥行動、快速行動是底線字（規則解釋：輪不輪到對方）
+      richBlock('draft__text', `將出戰角色切換為${p.chars[action.to].name}。這次切換是〔${action.fast ? '快速行動' : '戰鬥行動'}〕。`, head);
     }
-  } else if (action.type === 'card' || action.type === 'tune') {
-    const card = p.hand.find(c => c.uid === action.uid);
-    const data = card && TCG.cards[card.id];
-    if (data) { head.append(costRow(data.cost || [], 'draft__cost')); richBlock('draft__text', data.text || '', head); }
-  } else if (action.type === 'switch') {
-    richBlock('draft__text', `將出戰角色切換為${p.chars[action.to].name}。${action.fast ? '（這次切換是快速行動）' : ''}`, head);
   }
-  const list = info.querySelector('.draft__status');
   list.replaceChildren();
   const combat = ownView().combat;
   if (combat.length) {
-    make('div', 'draft__section', list, '陣營出戰狀態');
-    for (const e of combat) {
-      const row = make('div', 'status-list__row', list);
-      const button = make('button', 'status-list__head', row);
-      button.type = 'button';
-      button.append(entityChip(e));
-      const n = e.usage != null ? `（${e.shield ? '護盾' : '次數'} ${e.usage}）` : e.duration != null ? `（${e.duration} 回合）` : '';
-      make('b', '', button, `${e.name}${n}`);
-      make('i', '', button, '▾');
-      richBlock('status-list__text', markup(entityText(e.name, e.scope, e)), row);
-    }
+    make('div', 'status-list__title', list, '陣營出戰狀態');
+    for (const e of combat) statusRow(e, list).classList.toggle('is-open', opened.has(String(e.uid)));
   }
 }
 
@@ -1335,10 +1472,7 @@ function renderDraftInfo(info, action, kind, title) {
 function renderPreview(pv) {
   clearBadges();
   const draft = BATTLE.draft;
-  const list = $tcg('.draft__preview');
-  list.replaceChildren();
   if (!draft || draft.action.type === 'tune' || !pv || !pv.ok) return;
-  const names = (who, idx) => `${who ? '對方' : '我方'}${BATTLE.view.players[who].chars[idx].name}`;
   for (const x of pv.chars) {
     const card = seatCard(x.who, x.idx);
     const total = x.damage.reduce((n, d) => n + d.value, 0);
@@ -1349,18 +1483,7 @@ function renderPreview(pv) {
       make('b', '', badge, net > 0 ? `+${net}` : `-${-net}`);
     }
     if (card && x.aura) renderAuraPreview(card, x.aura);
-    for (const d of x.damage) {
-      make('li', 'is-dmg', list, `${names(x.who, x.idx)} −${d.value}${d.piercing ? '（穿透）' : ''}${d.reaction ? `（${REACTION_NAMES[d.reaction]}）` : ''}${d.src ? `［${d.src.name}］` : ''}`);
-    }
-    if (x.heal) make('li', 'is-heal', list, `${names(x.who, x.idx)} 治療 +${x.heal}`);
-    if (x.energy) make('li', '', list, `${names(x.who, x.idx)} 充能 ${x.energy > 0 ? '+' : ''}${x.energy}`);
   }
-  for (const e of pv.entities) make('li', '', list, `${e.who ? '對方' : '我方'}生成「${e.name}」`);
-  if (pv.hand > 0) make('li', '', list, `手牌 +${pv.hand}`);
-  if (pv.needsPick) make('li', '', list, '之後要挑選一張牌：選完才結算的效果沒有列在這裡');
-  if (pv.waits.some(x => x.kind === 'active')) make('li', '', list, `${pv.waits.some(x => x.kind === 'active' && x.who === 1) ? '對方' : '我方'}出戰角色被擊倒，要先選新的出戰角色：之後的效果沒有列在這裡`);
-  if (pv.uncertain) make('li', '', list, '含隨機效果：結果可能不同');
-  if (list.children.length) list.prepend(make('li', 'draft__section', null, '預計結果'));
 }
 
 /* 目標上方的元素預覽（錄影 265.8、293.4）：原本的附著圖示換成一個深色半透明的膠囊，裝著會反應的兩個元素（原本的＋打進去的），
@@ -1412,11 +1535,29 @@ function markDrafted() {
     const on = Boolean(a && ((a.type === 'skill' && !button.dataset.technique && Number(button.dataset.skill) === a.skill) || (a.type === 'technique' && button.dataset.technique)));
     button.classList.toggle('is-drafted', on);
   }
+  $tcg('.switch-btn').classList.toggle('is-drafted', Boolean(a && a.type === 'switch'));
+  if (a) $tcg('.draft').classList.toggle('is-direct', DIRECT_TYPES.includes(a.type));   // 收起來時不改：淡出中不會冒出確認圓鈕
   for (const el of $tcg('.hand').children) el.classList.toggle('is-drafted', Boolean(a && a.uid != null && Number(el.dataset.uid) === a.uid));
+}
+
+/* 執行時按下去的鈕閃一下（舞台座標的方框；鈕本身會重畫或收起來，所以閃光另外蓋一層） */
+function flashButton(box) {
+  const flash = make('span', 'skill-flash', tcgRoot);
+  Object.assign(flash.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px` });
+  flash.addEventListener('animationend', () => flash.remove(), { once: true });
+}
+
+/* 說明欄清空、點底線字打開的規則解釋收起來 */
+function clearDraftInfo() {
+  $tcg('.draft__head').replaceChildren();
+  $tcg('.draft__status').replaceChildren();
+  $tcg('.draft > .rule-sheet')?.remove();
 }
 
 function closeDraft() {
   BATTLE.draft = null;
+  $tcg('.draft > .rule-sheet')?.remove();
+  $tcg('.draft__drawer').classList.remove('is-folded');
   clearBadges();
   markTarget(null);
   showPart('draft', false);
@@ -1439,9 +1580,37 @@ function cancelDraft() {
   return true;
 }
 
+/* 技能、切換角色的鈕（照 2026-11-05 01-08-27 錄影）：滑鼠移上去不會有反應；點一下才發光、進入預覽
+   （骰子抽屜選好骰子、目標標出預計傷害，可以點骰子換、點別的技能換預覽、點牌桌空白處取消），
+   再點同一顆發光的鈕才執行，不用右下的確認鈕 */
+const ARM_BUTTONS = '.skills .skill, .switch-btn.is-on';
+const DIRECT_TYPES = ['skill', 'technique', 'switch'];
+
+function buttonAction(button, legal = legalActions(BATTLE.g, 0)) {
+  if (button.classList.contains('switch-btn')) return legal.find(a => a.type === 'switch' && a.to === BATTLE.select);
+  if (button.dataset.technique) return legal.find(a => a.type === 'technique');
+  return legal.find(a => a.type === 'skill' && a.skill === Number(button.dataset.skill));
+}
+
+function isDrafted(action) {
+  const d = BATTLE.draft && BATTLE.draft.action;
+  return Boolean(d && d.type === action.type && (d.skill ?? null) === (action.skill ?? null) && (d.to ?? null) === (action.to ?? null));
+}
+
+/* 讓鈕發光：已經是這個動作就不動（保留換過的骰子）；不能用的鈕不發光 */
+function armButton(button) {
+  const input = BATTLE.input;
+  if (!input || input.run !== run || BATTLE.target || BATTLE.dragged) return false;
+  if (BATTLE.draft && !DIRECT_TYPES.includes(BATTLE.draft.action.type)) return false;   // 手牌、調和的確認面板開著：不搶
+  const action = buttonAction(button);
+  if (!action || isDrafted(action)) return false;
+  openDraft(action);
+  return true;
+}
+
 function confirmDraft() {
   const draft = BATTLE.draft;
-  if (!draft || !BATTLE.input || draft.pay.size !== draft.need) return;
+  if (!draft || !BATTLE.input || draftProblem(draft)) return;
   const dice = ownView().dice;
   const pay = [...draft.pay].map(i => dice[i]);
   /* 送出前再問一次引擎：目標、費用還有效才送，不然回到預備前 */
@@ -1467,11 +1636,14 @@ function clickDraft(event) {
     renderDraft();
     return;
   }
-  const head = event.target.closest('.status-list__head');
+  const kw = event.target.closest('.kw');           // 說明欄、規則解釋裡的底線字（和角色詳情一樣，js/tcg/phases.js 的 clickKeyword）
+  if (kw) { clickKeyword(kw); return; }
+  const head = event.target.closest('.status-list__head, .skill-row__head');
   if (head) { head.parentElement.classList.toggle('is-open'); return; }
   const button = event.target.closest('[data-draft]');
   if (!button || button.getAttribute('aria-disabled') === 'true') return;
   if (button.dataset.draft === 'cancel') cancelDraft();
+  else if (button.dataset.draft === 'fold') $tcg('.draft__drawer').classList.toggle('is-folded');
   else if (button.dataset.draft === 'ok') confirmDraft();
   else if (button.dataset.draft === 'tune' && draft) openDraft({ type: 'tune', uid: draft.action.uid, dice: 1 });
 }
@@ -1545,21 +1717,20 @@ tcgRoot.addEventListener('click', event => {
     if (!event.target.closest('.hand .card, .skills .skill')) { event.stopPropagation(); return; }
   }
 
-  const skill = event.target.closest('.skills .skill');
-  if (skill) {
-    const index = Number(skill.dataset.skill);
-    const action = skill.dataset.technique ? legal.find(a => a.type === 'technique') : legal.find(a => a.type === 'skill' && a.skill === index);
-    if (!action) { hint(skill.dataset.technique ? '目前無法使用特技' : whyNot(BATTLE.g, 0, { type: 'skill', skill: index })); return; }
-    /* 已經預備的技能再點一次：保持預備（不會直接送出，免得連點跳過檢查）；要送出請按右下的確認鈕 */
-    const d = BATTLE.draft && BATTLE.draft.action;
-    if (d && d.type === action.type && (d.skill ?? null) === (action.skill ?? null)) return;
-    openDraft(action);
-    return;
-  }
-  if (event.target.closest('.switch-btn')) {
-    const action = legal.find(a => a.type === 'switch' && a.to === BATTLE.select);
-    if (action) openDraft(action);
-    else if (BATTLE.select != null) hint(whyNot(BATTLE.g, 0, { type: 'switch', to: BATTLE.select }));
+  /* 技能、切換角色的鈕：第一下發光進入預覽（armButton），點發光中的同一顆才執行 */
+  const armable = event.target.closest(ARM_BUTTONS);
+  if (armable) {
+    const action = buttonAction(armable, legal);
+    if (!action) {
+      if (armable.dataset.technique) hint('目前無法使用特技');
+      else if (armable.classList.contains('switch-btn')) { if (BATTLE.select != null) hint(whyNot(BATTLE.g, 0, { type: 'switch', to: BATTLE.select })); }
+      else hint(whyNot(BATTLE.g, 0, { type: 'skill', skill: Number(armable.dataset.skill) }));
+      return;
+    }
+    if (!isDrafted(action)) { armButton(armable); return; }
+    const problem = draftProblem(BATTLE.draft);
+    if (problem) { hint(problem); return; }
+    confirmDraft();
     return;
   }
   if (event.target.closest('.turn-btn')) return finishInput({ type: 'end' });
@@ -1588,6 +1759,9 @@ tcgRoot.addEventListener('click', event => {
     hint('請選擇目標角色');
     return;
   }
+
+  /* 技能、切換角色發光中點牌桌其他地方：收起來，照常處理這一下（例如改選別的後臺角色） */
+  if (BATTLE.draft && DIRECT_TYPES.includes(BATTLE.draft.action.type)) closeDraft();
 
   /* 確認面板開著時，點牌桌其他地方不會穿透（不開角色詳情、不選角色），要先取消 */
   if (BATTLE.draft) {
@@ -1647,7 +1821,7 @@ async function chooseCardReroll(pend) {
   const row=make('div','card-reroll__dice',panel);
   const selected=new Set();
   ownView().dice.forEach((value,i)=>{
-    const button=make('button','card-reroll__die',row);button.type='button';button.append(railDie(value));button.setAttribute('aria-label','選擇第'+(i+1)+'顆骰子，點數'+value);button.setAttribute('aria-pressed','false');
+    const button=make('button','card-reroll__die',row);button.type='button';button.append(railDie(value,i));button.setAttribute('aria-label','選擇第'+(i+1)+'顆骰子，點數'+value);button.setAttribute('aria-pressed','false');
     button.onclick=()=>{if(selected.has(i))selected.delete(i);else selected.add(i);button.classList.toggle('is-picked',selected.has(i));button.setAttribute('aria-pressed',String(selected.has(i)));};
   });
   const confirm=make('button','card-reroll__confirm',panel,'確定');confirm.type='button';
@@ -1668,17 +1842,14 @@ function pickDetail(option, scope) {
   const id = pickOptionId(option);
   const label = typeof option === 'string' ? option : (option && option.name) || '';
   let tip;
-  let text;
-  if (id && TCG.cards[id]) {
-    tip = cardTip(id);
-    text = TCG.cards[id].text || '';
-  } else {
+  if (id && TCG.cards[id]) tip = cardTip(id);
+  else {
     tip = make('div', 'sheet card-tip');
     make('div', 'sheet__name', tip, label);
-    text = entityText(label, scope);
-    richBlock('card-tip__text', markup(text), tip);
+    richBlock('card-tip__text', markup(entityText(label, scope)), tip);
   }
-  const words = Object.keys(TCG.keywords).filter(word => String(text).includes(word)).slice(0, 6);
+  /* 規則解釋列的是說明裡的底線字（和角色詳情、技能預覽一樣）；點說明裡的底線字標亮那一段（js/tcg/phases.js 的 clickKeyword） */
+  const words = keywordsIn(tip);
   box.replaceChildren(tip, ...(words.length ? [ruleSheet(words)] : []));
 }
 
@@ -1805,6 +1976,7 @@ async function battleLoop() {
 async function nextRound() {
   const g = BATTLE.g;
   rollPhase(g);
+  aiReroll(g, 1);                                   // 對手重擲：1–3 點的重擲（js/tcg/ai.js）
   takeEvents(g);
   BATTLE.view = viewOf(g);
   hideTip();
@@ -1973,10 +2145,18 @@ function resetBattleUi() {
   $tcg('.pick-screen__detail').replaceChildren();
 }
 
-/* 重擲：把選到的那幾顆（點數）交給引擎重擲，回傳新的點數（和選的順序一樣） */
+/* 重擲：把選到的那幾顆的點數交給引擎重擲，回傳新的點數（和選的順序一樣） */
 function rerollValues(values) {
   const fresh = reroll(BATTLE.g, 0, values);
   takeEvents(BATTLE.g);
   BATTLE.view = viewOf(BATTLE.g);
   return fresh;
+}
+
+/* 重擲我方的事件骰子：indices 是第幾顆，回傳重擲後朝上的面（0～5）；擲到裝備貼紙的話引擎已經撕下來放進 equipQueue（js/tcg/phases.js 的 peelQueue） */
+function rerollEventFaces(indices) {
+  const faces = rerollEventDice(BATTLE.g, 0, indices);
+  takeEvents(BATTLE.g);
+  BATTLE.view = viewOf(BATTLE.g);
+  return faces;
 }
